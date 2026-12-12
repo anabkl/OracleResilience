@@ -1,0 +1,95 @@
+# OracleResilience — dedicated Docker Compose environment.
+#
+# Safety notes (see docs/decisions/0001-*.md and docs/decisions/0002-*.md):
+#   - Uses distinct host ports (1522/1523) so it never collides with the
+#     user's separate `oracle-free` container (port 1521), which must be
+#     stopped manually by the user before bringing this stack up.
+#   - The recovery environment (`db-recovery`) is gated behind the
+#     `recovery` profile and is NEVER started by a bare `docker compose up`.
+#   - No Docker socket is mounted into any service.
+#
+# Usage:
+#   docker compose up -d db-primary                 # day-to-day work
+#   docker compose --profile recovery up -d db-recovery   # DR Lab only
+
+services:
+  db-primary:
+    image: ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
+    container_name: oracleresilience-db-primary
+    hostname: db-primary
+    restart: unless-stopped
+    mem_limit: "2200m"
+    memswap_limit: "2200m"
+    ports:
+      - "${ORACLE_PRIMARY_HOST_PORT:-1522}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PRIMARY_PASSWORD}
+      ORACLE_DATABASE: ${ORACLE_PRIMARY_PDB:-RESILPDB}
+      APP_USER: ${APP_SCHEMA_USER}
+      APP_USER_PASSWORD: ${APP_SCHEMA_PASSWORD}
+      BACKUP_OPERATOR_USER: ${BACKUP_OPERATOR_USER}
+      BACKUP_OPERATOR_PASSWORD: ${BACKUP_OPERATOR_PASSWORD}
+      RESILIENCE_MONITOR_USER: ${RESILIENCE_MONITOR_USER}
+      RESILIENCE_MONITOR_PASSWORD: ${RESILIENCE_MONITOR_PASSWORD}
+      FRA_SIZE_GB: ${FRA_SIZE_GB:-4}
+    volumes:
+      - db_primary_data:/opt/oracle/oradata
+      - backup_primary:${BACKUP_PRIMARY_PATH:-/backups/primary}
+      - backup_secondary:${BACKUP_SECONDARY_PATH:-/backups/secondary}
+      - ./docker/primary/initdb:/container-entrypoint-initdb.d:ro
+      - ./docker/primary/startup:/container-entrypoint-startdb.d:ro
+      - ./rman:/rman:ro
+      - ./scripts:/scripts:ro
+      - ./config:/config:ro
+      - ./database:/database:ro
+    networks:
+      - oracleresilience-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+  db-recovery:
+    image: ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
+    container_name: oracleresilience-db-recovery
+    hostname: db-recovery
+    profiles: ["recovery"]
+    mem_limit: "2200m"
+    memswap_limit: "2200m"
+    ports:
+      - "${ORACLE_RECOVERY_HOST_PORT:-1523}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_RECOVERY_PASSWORD}
+    volumes:
+      - db_recovery_data:/opt/oracle/oradata
+      # Recovery reads both backup copies but must never write/delete them.
+      - backup_primary:${BACKUP_PRIMARY_PATH:-/backups/primary}:ro
+      - backup_secondary:${BACKUP_SECONDARY_PATH:-/backups/secondary}:ro
+      - ./rman:/rman:ro
+      - ./scripts:/scripts:ro
+      - ./config:/config:ro
+    networks:
+      - oracleresilience-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+volumes:
+  db_primary_data:
+    name: oracleresilience_db_primary_data
+  db_recovery_data:
+    name: oracleresilience_db_recovery_data
+  backup_primary:
+    name: oracleresilience_backup_primary
+  backup_secondary:
+    name: oracleresilience_backup_secondary
+
+networks:
+  oracleresilience-net:
+    name: oracleresilience-net
+    driver: bridge

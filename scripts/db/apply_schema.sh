@@ -1,0 +1,53 @@
+#!/bin/bash
+# OracleResilience — applies the insurance schema (tablespaces, quotas,
+# tables, indexes, reporting role) to the running db-primary container, in
+# the correct dependency order. Safe to re-run: every DDL script is
+# idempotent (checks dba_tablespaces/user_tables/user_indexes before
+# creating anything, never drops existing objects).
+#
+# Usage: scripts/db/apply_schema.sh
+set -Eeuo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/common.sh
+source "${SCRIPT_DIR}/../lib/common.sh"
+
+load_env
+
+CONTAINER="oracleresilience-db-primary"
+PDB="${ORACLE_PRIMARY_PDB:-RESILPDB}"
+APP_USER="${APP_SCHEMA_USER:?APP_SCHEMA_USER must be set in .env}"
+APP_PASSWORD="${APP_SCHEMA_PASSWORD:?APP_SCHEMA_PASSWORD must be set in .env}"
+
+require_container_running "${CONTAINER}"
+
+log_info "Applying schema to PDB '${PDB}' in container '${CONTAINER}'..."
+
+run_as_sysdba() {
+  local script="$1"; shift
+  log_info "  [sysdba] ${script} $*"
+  docker_exec_sqlplus "${CONTAINER}" "/ as sysdba" "@/database/${script}" "$@"
+}
+
+run_as_app_user() {
+  local script="$1"
+  log_info "  [${APP_USER}] ${script}"
+  docker exec -i "${CONTAINER}" sqlplus -s "${APP_USER}/${APP_PASSWORD}@//localhost:1521/${PDB}" "@/database/${script}"
+}
+
+# 1. Tablespaces (sysdba, inside the PDB)
+run_as_sysdba "tablespaces/01_create_tablespaces.sql" "${PDB}"
+
+# 2. Quotas / privileges for the app schema owner (sysdba, inside the PDB)
+run_as_sysdba "users/01_grant_schema_quotas.sql" "${PDB}" "${APP_USER}"
+
+# 3. Tables + indexes (as the app schema owner itself)
+run_as_app_user "ddl/01_clients.sql"
+run_as_app_user "ddl/02_policies.sql"
+run_as_app_user "ddl/03_claims.sql"
+run_as_app_user "ddl/04_payments.sql"
+run_as_app_user "ddl/05_transaction_audit.sql"
+
+# 4. Read-only reporting role — must run after tables exist (sysdba, inside the PDB)
+run_as_sysdba "users/02_create_reporting_role.sql" "${PDB}" "${APP_USER}"
+
+log_info "Schema applied successfully."

@@ -1,0 +1,94 @@
+#!/bin/bash
+# OracleResilience — shared Bash framework sourced by every orchestration
+# script in scripts/ and scheduler/. Pure helpers only: no RMAN/SQL logic
+# lives here (see .claude/skills/oracle-rman-engineering/SKILL.md for why
+# that separation is enforced).
+#
+# Usage: source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+
+set -Eeuo pipefail
+
+ORACLERESILIENCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LOG_DIR="${ORACLERESILIENCE_ROOT}/evidence/logs"
+mkdir -p "${LOG_DIR}"
+
+# --- logging -----------------------------------------------------------
+_log() {
+  local level="$1"; shift
+  printf '%s [%s] %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%S.%3NZ')" "${level}" "$*"
+}
+log_info()  { _log "INFO"  "$*"; }
+log_warn()  { _log "WARN"  "$*" >&2; }
+log_error() { _log "ERROR" "$*" >&2; }
+
+die() {
+  log_error "$*"
+  exit 1
+}
+
+# --- env loading ---------------------------------------------------------
+# Loads OracleResilience/.env without leaking it into the parent shell's
+# exported vars beyond this process (set -a scopes to this script's forked
+# subshell callers too, which is the intended behavior for orchestration).
+load_env() {
+  local env_file="${ORACLERESILIENCE_ROOT}/.env"
+  [ -f "${env_file}" ] || die "Missing ${env_file} — copy .env.example to .env and fill in real values first."
+  set -a
+  # shellcheck disable=SC1090
+  source "${env_file}"
+  set +a
+}
+
+# --- locking (prevents overlapping RMAN/job runs) -------------------------
+# Portable mkdir-based lock: works under the stock macOS bash 3.2 (no
+# `exec {fd}>...` auto-allocation) and without `flock`, which macOS does not
+# ship. `mkdir` is atomic on every POSIX filesystem, so this is race-free.
+LOCK_DIR="${ORACLERESILIENCE_ROOT}/evidence/.locks"
+mkdir -p "${LOCK_DIR}"
+
+# acquire_lock <job_name> — fails fast (does not block) if another instance
+# of the same job is already running. A lock held by a process that is no
+# longer alive is detected and reclaimed automatically (stale-lock
+# recovery). The lock is released on process exit via the trap below.
+acquire_lock() {
+  local job_name="$1"
+  local lock_path="${LOCK_DIR}/${job_name}.lockdir"
+  local pid_file="${lock_path}/pid"
+
+  if ! mkdir "${lock_path}" 2>/dev/null; then
+    local held_pid=""
+    [ -f "${pid_file}" ] && held_pid="$(cat "${pid_file}" 2>/dev/null || true)"
+    if [ -n "${held_pid}" ] && kill -0 "${held_pid}" 2>/dev/null; then
+      die "Job '${job_name}' is already running (pid ${held_pid}, lock: ${lock_path}). Refusing to start a concurrent run."
+    fi
+    log_warn "Found stale lock for '${job_name}' (pid ${held_pid:-unknown} not running) — reclaiming."
+    rm -rf "${lock_path}"
+    mkdir "${lock_path}" || die "Could not reclaim stale lock at ${lock_path}."
+  fi
+
+  echo "$$" > "${pid_file}"
+  trap "rm -rf '${lock_path}'" EXIT
+  log_info "Acquired lock for job '${job_name}' (pid $$)."
+}
+
+# --- container helpers -----------------------------------------------------
+container_running() {
+  local name="$1"
+  docker ps --filter "name=^${name}$" --filter "status=running" --format '{{.Names}}' | grep -qx "${name}"
+}
+
+require_container_running() {
+  local name="$1"
+  container_running "${name}" || die "Container '${name}' is not running. Start it first (docker compose up -d <service>)."
+}
+
+# docker_sqlplus <container> <connect_as> <args...> <script_path_in_container>
+# connect_as examples: "/ as sysdba", "insurance_app/${APP_SCHEMA_PASSWORD}@RESILPDB"
+docker_exec_sqlplus() {
+  local container="$1"; shift
+  local connect_as="$1"; shift
+  docker exec -i "${container}" sqlplus -s "${connect_as}" "$@"
+}
+
+# --- timing helpers (used by measurement scripts) -------------------------
+now_epoch_ms() { python3 -c 'import time; print(int(time.time()*1000))'; }
