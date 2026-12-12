@@ -1,0 +1,50 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+wallet/
+*.p12
+
+# Oracle / RMAN runtime data (never commit real backups or datafiles)
+**/*.dbf
+**/*.ctl
+**/*.rdo
+**/*.arc
+rman/**/*.log
+evidence/logs/*.log
+backup_primary/
+backup_secondary/
+fra/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+.pnpm-store/
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Local Claude Code settings override
+.claude/settings.local.json
+
+# Large generated evidence (keep structure, not bulk binary outputs)
+evidence/screenshots/*.png
+!evidence/screenshots/.gitkeep
