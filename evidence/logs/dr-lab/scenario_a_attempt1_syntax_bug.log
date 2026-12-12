@@ -1,0 +1,49 @@
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Sat Dec 12 18:33:30 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: FREE (DBID=1514744599)
+
+RMAN> SHUTDOWN IMMEDIATE;
+using target database control file instead of recovery catalog
+database closed
+database dismounted
+Oracle instance shut down
+
+
+RMAN> STARTUP NOMOUNT;
+connected to target database (not started)
+Oracle instance started
+
+Total System Global Area    1603392144 bytes
+
+Fixed Size                     5026448 bytes
+Variable Size                603979776 bytes
+Database Buffers             989855744 bytes
+Redo Buffers                   4530176 bytes
+
+
+RMAN> 1514744599 /
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-00558: error encountered while parsing input commands
+RMAN-01006: error signaled during parse
+RMAN-02001: unrecognized punctuation symbol "/"
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_442_0.trc
+@/rman/recovery/restore_full_database.rman 1514744599 /backups/secondary
+
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-00558: error encountered while parsing input commands
+RMAN-01009: syntax error: found "@": expecting one of: "double-quoted-string, identifier, integer, single-quoted-string"
+RMAN-01007: at line 0 column 1 file: standard input
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_442_1.trc
+
+RMAN> 
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_442_2.trc
+
+Recovery Manager complete.

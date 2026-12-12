@@ -22,6 +22,7 @@
 # &2 = path inside db-recovery holding the copied backup pieces, e.g. /backups/secondary
 
 SET DBID &1;
+SET CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '&2/autobackup_%F.bkp';
 RESTORE CONTROLFILE FROM AUTOBACKUP;
 ALTER DATABASE MOUNT;
 CATALOG START WITH '&2' NOPROMPT;

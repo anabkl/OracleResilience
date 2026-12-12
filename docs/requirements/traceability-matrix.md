@@ -25,7 +25,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` (RESTORE ... VALIDATE) executed successfully; real restore+recover verification still pending (Task #10) |
 | TS-6 | Error notifications | Done — `scripts/backup/notify.sh` (webhook-based, graceful no-op when unconfigured) wired into every job run |
 | TS-7 | Separate backup storage | Done — `scripts/backup/sync_secondary.py`: `docker cp` export + independent SHA-256 verification; executed for real, 22/22 pieces verified (docs/runbooks/03-backup-automation-engine.md) |
-| TS-8 | Documented restoration procedures | Not Started |
+| TS-8 | Documented restoration procedures | Done — `docs/runbooks/05-disaster-recovery-lab.md` |
 
 ## C. Implementation Steps (mandated order)
 
@@ -35,17 +35,17 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | IMPL-2 | Define RPO/RTO targets | Pending (docs/architecture) |
 | IMPL-3 | Configure RMAN and ARCHIVELOG | Done — ARCHIVELOG+FRA enabled, RMAN persistent config applied, core backup/validation command files written and executed against oracle-free |
 | IMPL-4 | Automate backups | Done — full pipeline (preflight, retry, crosscheck, secondary sync, job history, notification) executed end-to-end; Cron wiring written, not yet installed into the system crontab |
-| IMPL-5 | Simulate datafile loss and recovery incidents | Not Started |
-| IMPL-6 | Measure recovery performance | Not Started |
+| IMPL-5 | Simulate datafile loss and recovery incidents | Done — Scenario B, real OS-level datafile deletion + RMAN restore/recover |
+| IMPL-6 | Measure recovery performance | Done — RTO measured via V$RMAN_STATUS for all 3 scenarios (46s/6s/37s) |
 
 ## D. Acceptance Criteria (Project 02 — the actual grading bar)
 
 | ID | Criterion | Status |
 |----|---|---|
 | AC-1 | Automated backups complete successfully | Done — `scripts/backup/run_backup_job.sh` executed end-to-end against oracle-free with real success evidence (docs/runbooks/03-backup-automation-engine.md) |
-| AC-2 | Recovery tests prove usability (not `RESTORE VALIDATE` only — actual restore+recover) | Not Started |
-| AC-3 | Full, datafile, and point-in-time recovery scenarios are demonstrated | Not Started |
-| AC-4 | Observed RPO/RTO are measured against defined targets | Not Started |
+| AC-2 | Recovery tests prove usability (not `RESTORE VALIDATE` only — actual restore+recover) | Done — real restore+recover+open+business-data-verify for all 3 scenarios |
+| AC-3 | Full, datafile, and point-in-time recovery scenarios are demonstrated | Done — Scenarios A/B/C all executed for real, see `docs/runbooks/05-disaster-recovery-lab.md` |
+| AC-4 | Observed RPO/RTO are measured against defined targets | Done — all 3 scenarios within ≤60min RTO target; Scenario A surfaced a real RPO boundary (unarchived current redo log) |
 
 ## E. Deliverables (Project 02 + General Guidelines §6)
 

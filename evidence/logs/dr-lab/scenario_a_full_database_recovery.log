@@ -1,0 +1,242 @@
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Sat Dec 12 18:34:17 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: FREE (not mounted)
+
+RMAN> @/tmp/restore_full_database.rman
+RMAN> # OracleResilience — DR Lab Scenario A: Full Database Recovery.
+2> #
+3> # TARGET: db-recovery ONLY. Never run against oracle-free — the live
+4> # instance already has the data; this script's premise is "the primary is
+5> # gone and we're rebuilding a working database from backups alone" on a
+6> # separate, freshly-initialized Oracle Free instance that has never
+7> # connected to oracle-free's controlfile. This is the real RMAN
+8> # disaster-recovery workflow (SET DBID + RESTORE CONTROLFILE FROM
+9> # AUTOBACKUP + CATALOG), not a Docker volume/snapshot substitute.
+10> #
+11> # Preconditions (handled by the orchestration script, not here):
+12> #   - db-recovery is up, instance in NOMOUNT state (freshly started, no
+13> #     existing controlfile for this DBID).
+14> #   - oracle-free's backup pieces (datafile backups, archivelog backups,
+15> #     controlfile autobackup) are reachable at the path below — via the
+16> #     read-only secondary-copy bind mount (backups/secondary -> /backups/secondary).
+17> #
+18> # CDB-level: restores the whole container database as a single RMAN
+19> # operation (CDB$ROOT + FREEPDB1), matching how the backup was taken.
+20> #
+21> # 1514744599 = oracle-free's DBID (from V$DATABASE.DBID, captured at backup time)
+22> # /backups/secondary = path inside db-recovery holding the copied backup pieces, e.g. /backups/secondary
+23> 
+24> SET DBID 1514744599;
+executing command: SET DBID
+
+RMAN> SET CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/backups/secondary/autobackup_%F.bkp';
+executing command: SET CONTROLFILE AUTOBACKUP FORMAT
+
+RMAN> RESTORE CONTROLFILE FROM AUTOBACKUP;
+Starting restore at 12-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=37 device type=DISK
+
+channel ORA_DISK_1: looking for AUTOBACKUP on day: 20261212
+channel ORA_DISK_1: AUTOBACKUP found: /backups/secondary/autobackup_c-1514744599-20261212-0c.bkp
+channel ORA_DISK_1: restoring control file from AUTOBACKUP /backups/secondary/autobackup_c-1514744599-20261212-0c.bkp
+channel ORA_DISK_1: control file restore from AUTOBACKUP complete
+output file name=/opt/oracle/oradata/FREE/control01.ctl
+output file name=/opt/oracle/oradata/FREE/control02.ctl
+Finished restore at 12-DEC-26
+
+RMAN> ALTER DATABASE MOUNT;
+released channel: ORA_DISK_1
+Statement processed
+
+RMAN> CATALOG START WITH '/backups/secondary' NOPROMPT;
+searching for all files that match the pattern /backups/secondary
+
+List of Files Unknown to the Database
+=====================================
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0a.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-07.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-06.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0b.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-04.bkp
+File Name: /backups/secondary/FREE_L1DIFF_0bd13odd_11_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-05.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0c.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-01.bkp
+File Name: /backups/secondary/FREE_ARC_0r9i4pu8_27_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0oee4pqe_24_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0mad3opa_22_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-02.bkp
+File Name: /backups/secondary/FREE_ARC_0di13odi_13_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-03.bkp
+File Name: /backups/secondary/FREE_L1DIFF_0aa13oda_10_1_1.bkp
+File Name: /backups/secondary/FREE_L0_035t2o95_3_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0i223oe2_18_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0p0h4psv_25_1_1.bkp
+File Name: /backups/secondary/FREE_CTL_0tfi4pue_29_1_1.bkp
+File Name: /backups/secondary/FREE_CTL_08ht2o9g_8_1_1.bkp
+File Name: /backups/secondary/FREE_L1CUM_0fp13odp_15_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_06dt2o9d_6_1_1.bkp
+File Name: /backups/secondary/FREE_L0_048t2o98_4_1_1.bkp
+File Name: /backups/secondary/manifest.json
+File Name: /backups/secondary/FREE_ARC_0k723oe7_20_1_1.bkp
+File Name: /backups/secondary/FREE_L0_02ms2o8m_2_1_1.bkp
+File Name: /backups/secondary/FREE_L1CUM_0gs13ods_16_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-08.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-09.bkp
+cataloging files...
+cataloging done
+
+List of Cataloged Files
+=======================
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0a.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-07.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-06.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0b.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-04.bkp
+File Name: /backups/secondary/FREE_L1DIFF_0bd13odd_11_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-05.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-0c.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-01.bkp
+File Name: /backups/secondary/FREE_ARC_0r9i4pu8_27_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0oee4pqe_24_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0mad3opa_22_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-02.bkp
+File Name: /backups/secondary/FREE_ARC_0di13odi_13_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-03.bkp
+File Name: /backups/secondary/FREE_L1DIFF_0aa13oda_10_1_1.bkp
+File Name: /backups/secondary/FREE_L0_035t2o95_3_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0i223oe2_18_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0p0h4psv_25_1_1.bkp
+File Name: /backups/secondary/FREE_CTL_0tfi4pue_29_1_1.bkp
+File Name: /backups/secondary/FREE_CTL_08ht2o9g_8_1_1.bkp
+File Name: /backups/secondary/FREE_L1CUM_0fp13odp_15_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_06dt2o9d_6_1_1.bkp
+File Name: /backups/secondary/FREE_L0_048t2o98_4_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0k723oe7_20_1_1.bkp
+File Name: /backups/secondary/FREE_L0_02ms2o8m_2_1_1.bkp
+File Name: /backups/secondary/FREE_L1CUM_0gs13ods_16_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-08.bkp
+File Name: /backups/secondary/autobackup_c-1514744599-20261212-09.bkp
+
+List of Files Which Were Not Cataloged
+=======================================
+File Name: /backups/secondary/manifest.json
+  RMAN-07517: Reason: The file header is corrupted
+
+RMAN> RESTORE DATABASE;
+Starting restore at 12-DEC-26
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=37 device type=DISK
+
+skipping datafile 2; already restored to file /opt/oracle/oradata/FREE/pdbseed/system01.dbf
+skipping datafile 4; already restored to file /opt/oracle/oradata/FREE/pdbseed/sysaux01.dbf
+skipping datafile 20; already restored to file /opt/oracle/oradata/FREE/pdbseed/undotbs01.dbf
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00001 to /opt/oracle/oradata/FREE/system01.dbf
+channel ORA_DISK_1: restoring datafile 00003 to /opt/oracle/oradata/FREE/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00007 to /opt/oracle/oradata/FREE/users01.dbf
+channel ORA_DISK_1: restoring datafile 00018 to /opt/oracle/oradata/FREE/undotbs01.dbf
+channel ORA_DISK_1: reading from backup piece /opt/oracle/oracleresilience_backups/primary/FREE_L0_0oee4pqe_24_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/opt/oracle/oracleresilience_backups/primary/FREE_L0_0oee4pqe_24_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0oee4pqe_24_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:16
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00021 to /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+channel ORA_DISK_1: restoring datafile 00022 to /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00023 to /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00024 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: restoring datafile 00026 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+channel ORA_DISK_1: reading from backup piece /opt/oracle/oracleresilience_backups/primary/FREE_L0_0p0h4psv_25_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/opt/oracle/oracleresilience_backups/primary/FREE_L0_0p0h4psv_25_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0p0h4psv_25_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:15
+Finished restore at 12-DEC-26
+
+RMAN> RECOVER DATABASE;
+Starting recover at 12-DEC-26
+using channel ORA_DISK_1
+
+starting media recovery
+
+archived log for thread 1 with sequence 10 is already on disk as file /opt/oracle/oradata/FREE/redo02.log
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=44
+channel ORA_DISK_1: reading from backup piece /opt/oracle/oracleresilience_backups/primary/FREE_ARC_0r9i4pu8_27_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/opt/oracle/oracleresilience_backups/primary/FREE_ARC_0r9i4pu8_27_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_0r9i4pu8_27_1_1.bkp tag=ARCHLOG
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-12 18:26:22
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_44_1242687960.dbf thread=1 sequence=44
+unable to find archived log
+archived log thread=1 sequence=45
+RMAN Command Id : 2026-12-12T18:34:17
+RMAN Command Id : 2026-12-12T18:34:17
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03002: failure of recover command at 12/12/2026 18:34:58
+RMAN-06054: media recovery requesting unknown archived log for thread 1 with sequence 45 and starting SCN of 6330844
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_671_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_701.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_685.trc
+
+RMAN> ALTER DATABASE OPEN RESETLOGS;
+Statement processed
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T174123
+2       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+3       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+4       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+5       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180011
+6       B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+7       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180014
+8       B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+9       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180018
+10      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+11      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+12      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180224
+13      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+14      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180227
+15      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+16      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+17      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180240
+18      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+19      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180243
+20      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+21      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180248
+22      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+23      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180844
+24      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+25      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+26      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182813
+27      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+28      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182828
+29      B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+30      B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T182832
+
+RMAN> **end-of-file**
+
+
+RMAN> 
+
+Recovery Manager complete.

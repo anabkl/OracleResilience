@@ -1,0 +1,118 @@
+2026-12-12T18:41:00.3NZ [INFO] Acquired lock for job 'recovery_rman_restore_tablespace' (pid 73636).
+2026-12-12T18:41:00.3NZ [INFO] Copying rman/recovery/restore_tablespace.rman (substituted: 27) into oracleresilience-db-recovery:/tmp/oracleresilience_restore_tablespace.rman...
+2026-12-12T18:41:00.3NZ [INFO] Running RMAN (rman/recovery/restore_tablespace.rman) as / AS SYSDBA against oracleresilience-db-recovery...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Sat Dec 12 18:41:00 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (DBID=1514744599)
+
+RMAN> @/tmp/oracleresilience_restore_tablespace.rman
+RMAN> # OracleResilience — DR Lab Scenario B: Datafile/Tablespace Recovery.
+2> #
+3> # TARGET: db-recovery ONLY, run AFTER restore_full_database.rman has
+4> # brought db-recovery to an open, working clone of oracle-free's database.
+5> # Simulates losing one datafile while the rest of the database stays up —
+6> # the realistic case (a single bad disk/corrupt file), as opposed to
+7> # Scenario A's total-loss case. Uses a dedicated throwaway tablespace
+8> # created specifically for this drill (never a tablespace holding real
+9> # insurance data), so the underlying OS file can be safely deleted to
+10> # simulate the failure without risking anything else.
+11> #
+12> # PDB-level in effect: the tablespace named below lives inside FREEPDB1.
+13> # RMAN connected at the CDB root cannot resolve a PDB-local tablespace by
+14> # name for BACKUP/RESTORE/RECOVER (tried "TABLESPACE 27" and the
+15> # documented "TABLESPACE \"FREEPDB1:27\"" syntax — both gave RMAN-06019
+16> # "could not translate tablespace name", see
+17> # evidence/logs/dr-lab/scenario_b_*.log); RESTORE/RECOVER DATAFILE by
+18> # absolute file number (unique across the whole CDB) works reliably and
+19> # is what this script uses. ALTER TABLESPACE OFFLINE/ONLINE still needs
+20> # the name, which SQL* can resolve fine since it runs inside the target
+21> # session, not through RMAN's own tablespace-translation layer.
+22> #
+23> # RMAN's own SQL command also runs against whatever container RMAN is
+24> # connected to (root), so it hits the same ORA-00959 "tablespace does not
+25> # exist" resolving a PDB-local tablespace name. ALTER TABLESPACE
+26> # OFFLINE/ONLINE is therefore done outside this file, via a plain sqlplus
+27> # session with `ALTER SESSION SET CONTAINER = FREEPDB1` first (see
+28> # scripts/recovery/run_recovery_rman.sh's caller in
+29> # docs/runbooks/05-disaster-recovery-lab.md). This file only does the
+30> # part RMAN resolves unambiguously at root scope: restore+recover by
+31> # absolute datafile number.
+32> #
+33> # 27 = absolute datafile number (from V$DATAFILE.FILE#, unique CDB-wide)
+34> 
+35> RESTORE DATAFILE 27;
+Starting restore at 12-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=223 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00027 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_dr_drill01.dbf
+channel ORA_DISK_1: reading from backup piece /tmp/drill_backup/12275qj1_34_1_1.bkp
+channel ORA_DISK_1: piece handle=/tmp/drill_backup/12275qj1_34_1_1.bkp tag=DRILL_TBS_BACKUP
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+Finished restore at 12-DEC-26
+
+RMAN> RECOVER DATAFILE 27;
+Starting recover at 12-DEC-26
+using channel ORA_DISK_1
+
+starting media recovery
+media recovery complete, elapsed time: 00:00:00
+
+Finished recover at 12-DEC-26
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T174123
+2       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+3       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+4       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+5       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180011
+6       B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+7       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180014
+8       B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+9       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180018
+10      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+11      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+12      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180224
+13      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+14      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180227
+15      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+16      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+17      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180240
+18      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+19      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180243
+20      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+21      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180248
+22      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+23      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180844
+24      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+25      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+26      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182813
+27      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+28      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182828
+29      B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+30      B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T182832
+31      B  F  A DISK        12-DEC-26       1       1       NO         DRILL_TBS_BACKUP
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-12T18:41:08.3NZ [INFO] Recovery RMAN job 'recovery_rman_restore_tablespace' finished.

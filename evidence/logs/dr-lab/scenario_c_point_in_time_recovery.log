@@ -1,0 +1,147 @@
+2026-12-12T18:42:43.3NZ [INFO] Acquired lock for job 'recovery_rman_restore_pitr' (pid 73739).
+2026-12-12T18:42:43.3NZ [INFO] Copying rman/recovery/restore_pitr.rman (substituted: 6333910) into oracleresilience-db-recovery:/tmp/oracleresilience_restore_pitr.rman...
+2026-12-12T18:42:43.3NZ [INFO] Running RMAN (rman/recovery/restore_pitr.rman) as / AS SYSDBA against oracleresilience-db-recovery...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Sat Dec 12 18:42:43 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (DBID=1514744599, not open)
+
+RMAN> @/tmp/oracleresilience_restore_pitr.rman
+RMAN> # OracleResilience — DR Lab Scenario C: Point-in-Time Recovery (PITR).
+2> #
+3> # TARGET: db-recovery ONLY. In-place PITR: the instance is shut down and
+4> # remounted (not rebuilt from scratch — that's Scenario A's job, and
+5> # composable with SET UNTIL SCN if a from-scratch PITR is ever needed).
+6> # This is the more common real-world PITR shape: "something bad just
+7> # happened, roll this same database back to just before it." Caller is
+8> # responsible for SHUTDOWN IMMEDIATE + STARTUP MOUNT before running this
+9> # (not done here, so the same file could be reused for a from-scratch
+10> # variant later without editing it).
+11> #
+12> # CDB-level, same scope as restore_full_database.rman. RESETLOGS is
+13> # mandatory after any incomplete recovery — it starts a new incarnation.
+14> #
+15> # 6333910 = target SCN to recover to (from a TRANSACTION_AUDIT.event_scn or,
+16> #      as in this drill, DBMS_FLASHBACK.GET_SYSTEM_CHANGE_NUMBER() captured
+17> #      right before the bad event)
+18> 
+19> RUN {
+20>   SET UNTIL SCN 6333910;
+21>   RESTORE DATABASE;
+22>   RECOVER DATABASE;
+23> }
+executing command: SET until clause (SCN)
+
+Starting restore at 12-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=198 device type=DISK
+
+skipping datafile 2; already restored to file /opt/oracle/oradata/FREE/pdbseed/system01.dbf
+skipping datafile 4; already restored to file /opt/oracle/oradata/FREE/pdbseed/sysaux01.dbf
+skipping datafile 20; already restored to file /opt/oracle/oradata/FREE/pdbseed/undotbs01.dbf
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00001 to /opt/oracle/oradata/FREE/system01.dbf
+channel ORA_DISK_1: restoring datafile 00003 to /opt/oracle/oradata/FREE/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00007 to /opt/oracle/oradata/FREE/users01.dbf
+channel ORA_DISK_1: restoring datafile 00018 to /opt/oracle/oradata/FREE/undotbs01.dbf
+channel ORA_DISK_1: reading from backup piece /opt/oracle/oracleresilience_backups/primary/FREE_L0_0oee4pqe_24_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/opt/oracle/oracleresilience_backups/primary/FREE_L0_0oee4pqe_24_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0oee4pqe_24_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:07
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00021 to /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+channel ORA_DISK_1: restoring datafile 00022 to /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00023 to /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00024 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: restoring datafile 00026 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+channel ORA_DISK_1: reading from backup piece /opt/oracle/oracleresilience_backups/primary/FREE_L0_0p0h4psv_25_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/opt/oracle/oracleresilience_backups/primary/FREE_L0_0p0h4psv_25_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0p0h4psv_25_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:03
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00027 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_dr_drill01.dbf
+channel ORA_DISK_1: reading from backup piece /tmp/drill_backup/12275qj1_34_1_1.bkp
+channel ORA_DISK_1: piece handle=/tmp/drill_backup/12275qj1_34_1_1.bkp tag=DRILL_TBS_BACKUP
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+Finished restore at 12-DEC-26
+
+Starting recover at 12-DEC-26
+using channel ORA_DISK_1
+
+starting media recovery
+
+archived log for thread 1 with sequence 10 is already on disk as file /opt/oracle/product/26ai/dbhomeFree/dbs/arch1_10_1242687960.dbf
+archived log for thread 1 with sequence 44 is already on disk as file /opt/oracle/product/26ai/dbhomeFree/dbs/arch1_44_1242687960.dbf
+archived log for thread 1 with sequence 1 is already on disk as file /opt/oracle/product/26ai/dbhomeFree/dbs/arch1_1_1251830099.dbf
+archived log for thread 1 with sequence 2 is already on disk as file /opt/oracle/product/26ai/dbhomeFree/dbs/arch1_2_1251830099.dbf
+recovery status time_needed 2026-12-12 18:26:22
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_44_1242687960.dbf thread=1 sequence=44
+recovery status time_needed 2026-12-12 18:34:59
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_1_1251830099.dbf thread=1 sequence=1
+media recovery complete, elapsed time: 00:00:00
+Finished recover at 12-DEC-26
+
+RMAN> 
+RMAN> ALTER DATABASE OPEN RESETLOGS;
+Statement processed
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T174123
+2       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+3       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+4       B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+5       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180011
+6       B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+7       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180014
+8       B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+9       B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180018
+10      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+11      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_DIFFERENTIAL
+12      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180224
+13      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+14      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180227
+15      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+16      B  1  A DISK        12-DEC-26       1       2       NO         LEVEL1_CUMULATIVE
+17      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180240
+18      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+19      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180243
+20      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+21      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180248
+22      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG_ONLY
+23      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T180844
+24      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+25      B  0  A DISK        12-DEC-26       1       2       NO         LEVEL0_FULL
+26      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182813
+27      B  A  A DISK        12-DEC-26       1       2       NO         ARCHLOG
+28      B  F  A DISK        12-DEC-26       1       2       NO         TAG20261212T182828
+29      B  F  A DISK        12-DEC-26       1       2       NO         CONTROLFILE
+30      B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T182832
+31      B  F  A DISK        12-DEC-26       1       1       NO         DRILL_TBS_BACKUP
+32      B  F  A DISK        12-DEC-26       1       1       NO         TAG20261212T184319
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-12T18:43:23.3NZ [INFO] Recovery RMAN job 'recovery_rman_restore_pitr' finished.
