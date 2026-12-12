@@ -12,10 +12,10 @@ wallet/
 **/*.ctl
 **/*.rdo
 **/*.arc
+**/*.bkp
 rman/**/*.log
 evidence/logs/*.log
-backup_primary/
-backup_secondary/
+backups/
 fra/
 
 # Python

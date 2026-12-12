@@ -1,0 +1,1 @@
+{"job_id": "archivelog_20261212T180837Z", "job_type": "archivelog", "recorded_at": "2026-12-12T18:13:53Z", "start_ms": 1797098917986, "end_ms": 1797099233482, "duration_ms": 315496, "attempts": 1, "backup_status": "SUCCESS", "sync_status": "SUCCESS", "overall_status": "SUCCESS", "backup_bytes_added": 20149760}

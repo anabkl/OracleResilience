@@ -1,0 +1,32 @@
+# OracleResilience — Cron schedule for the backup automation engine.
+#
+# NOT installed automatically — this project edits files, never a user's
+# system crontab, without being asked to. To install:
+#
+#   crontab -l > /tmp/mycron 2>/dev/null; true
+#   cat scheduler/crontab.oracleresilience >> /tmp/mycron
+#   # edit the OR_REPO path below to match your checkout first
+#   crontab /tmp/mycron
+#
+# To remove later: `crontab -e` and delete these lines, or `crontab -r`
+# to clear everything (only if you have nothing else in your crontab).
+#
+# Frequencies are driven by docs/architecture/rpo-rto-targets.md:
+#   - archivelog-only every 15 min: this is what actually bounds RPO
+#     (RPO_TARGET_MINUTES=15 in .env) — see docs/runbooks/02-rman-backup-engine.md.
+#   - Level 1 differential hourly, cumulative daily: cheap incrementals
+#     that keep restore time bounded without a full Level 0 every run.
+#   - Level 0 weekly: the baseline the incrementals build on.
+#   - crosscheck/cleanup runs as part of every run_backup_job.sh call
+#     already (see the script) — no separate cron line needed for it.
+#
+# cron runs with a minimal environment, so every line uses an absolute
+# path and sources .env itself inside run_backup_job.sh (via load_env) —
+# nothing here depends on an interactive shell's PATH or env.
+
+OR_REPO=/Users/info/Desktop/Oracle_Projet/OracleResilience
+
+*/15 * * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh archivelog           >> evidence/logs/cron_archivelog.log 2>&1
+0    *   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_differential  >> evidence/logs/cron_level1_differential.log 2>&1
+0    6   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_cumulative    >> evidence/logs/cron_level1_cumulative.log 2>&1
+0    2   * * 0  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level0               >> evidence/logs/cron_level0.log 2>&1

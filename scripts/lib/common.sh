@@ -44,13 +44,22 @@ load_env() {
 # a container, etc.) each need to run on exit. A single `trap ... EXIT`
 # would silently replace any earlier one, so every cleanup step is
 # registered here instead and run together by one trap set once below.
+# A trap handler's own exit status becomes the script's exit status under
+# `set -e`, so this must capture the real exit status before running
+# anything (every cleanup statement is `|| true`-guarded) and explicitly
+# return it at the end — otherwise a successful script with an empty
+# cleanup list reports failure just from `[ -n "" ]` evaluating false.
 _CLEANUP_CMDS=()
 register_cleanup() { _CLEANUP_CMDS+=("$1"); }
 _run_cleanup() {
   local cmd
+  local exit_status=$?
   for cmd in "${_CLEANUP_CMDS[@]:-}"; do
-    [ -n "${cmd}" ] && eval "${cmd}"
+    if [ -n "${cmd}" ]; then
+      eval "${cmd}" || true
+    fi
   done
+  return "${exit_status}"
 }
 trap _run_cleanup EXIT
 

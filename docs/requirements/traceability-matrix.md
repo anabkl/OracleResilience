@@ -20,11 +20,11 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 |----|---|---|
 | TS-1 | Full and incremental backups | Done — Level 0 + Level 1 cumulative/differential, real executed backups against oracle-free (`rman/backup/`, docs/runbooks/02-rman-backup-engine.md) |
 | TS-2 | Archived redo log management | Done — ARCHIVELOG mode + 4GB FRA enabled on oracle-free; `rman/backup/archivelog_only.rman` backs up unbacked redo on demand |
-| TS-3 | Automated scheduling | Not Started (Task #9 — Cron wiring) |
+| TS-3 | Automated scheduling | Done — `scripts/backup/run_backup_job.sh` is the single entry point Cron calls; schedule defined in `scheduler/crontab.oracleresilience` (not auto-installed; see its header) |
 | TS-4 | Retention policies | Done — `CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS` applied and verified via `SHOW ALL` |
 | TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` (RESTORE ... VALIDATE) executed successfully; real restore+recover verification still pending (Task #10) |
-| TS-6 | Error notifications | Not Started |
-| TS-7 | Separate backup storage | Not Started |
+| TS-6 | Error notifications | Done — `scripts/backup/notify.sh` (webhook-based, graceful no-op when unconfigured) wired into every job run |
+| TS-7 | Separate backup storage | Done — `scripts/backup/sync_secondary.py`: `docker cp` export + independent SHA-256 verification; executed for real, 22/22 pieces verified (docs/runbooks/03-backup-automation-engine.md) |
 | TS-8 | Documented restoration procedures | Not Started |
 
 ## C. Implementation Steps (mandated order)
@@ -34,7 +34,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | IMPL-1 | Assess data loss risks | In Progress (this doc + architecture.md) |
 | IMPL-2 | Define RPO/RTO targets | Pending (docs/architecture) |
 | IMPL-3 | Configure RMAN and ARCHIVELOG | Done — ARCHIVELOG+FRA enabled, RMAN persistent config applied, core backup/validation command files written and executed against oracle-free |
-| IMPL-4 | Automate backups | Not Started |
+| IMPL-4 | Automate backups | Done — full pipeline (preflight, retry, crosscheck, secondary sync, job history, notification) executed end-to-end; Cron wiring written, not yet installed into the system crontab |
 | IMPL-5 | Simulate datafile loss and recovery incidents | Not Started |
 | IMPL-6 | Measure recovery performance | Not Started |
 
