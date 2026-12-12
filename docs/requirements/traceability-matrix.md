@@ -42,7 +42,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 
 | ID | Criterion | Status |
 |----|---|---|
-| AC-1 | Automated backups complete successfully | Not Started |
+| AC-1 | Automated backups complete successfully | Done — `scripts/backup/run_backup_job.sh` executed end-to-end against oracle-free with real success evidence (docs/runbooks/03-backup-automation-engine.md) |
 | AC-2 | Recovery tests prove usability (not `RESTORE VALIDATE` only — actual restore+recover) | Not Started |
 | AC-3 | Full, datafile, and point-in-time recovery scenarios are demonstrated | Not Started |
 | AC-4 | Observed RPO/RTO are measured against defined targets | Not Started |

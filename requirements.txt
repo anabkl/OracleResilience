@@ -1,0 +1,10 @@
+# OracleResilience — Python dependencies for the synthetic data generator
+# and measurement framework.
+#
+# python-oracledb runs in "thin" mode by default (pure Python, no Oracle
+# Instant Client / ORACLE_HOME needed on the host) — deliberately chosen
+# so these scripts run from the host Mac while Oracle itself stays inside
+# the oracle-free container.
+#
+# Setup: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+oracledb>=2.0
