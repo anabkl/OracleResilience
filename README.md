@@ -4,7 +4,7 @@
 
 Master 1 — Information Systems and Artificial Intelligence (SIIA), Université Sultan Moulay Slimane. Oracle Database Administration course, Project 02 of 22.
 
-> Status: Week 1 (Analysis & Design) in progress. This README will be filled in incrementally as each milestone lands — see `docs/roadmap.md` for the live checklist and `docs/requirements/traceability-matrix.md` for the authoritative requirements this project is graded against.
+> Status: core backup-and-recovery engine implemented, tested, and proven — see `docs/requirements/traceability-matrix.md` for the authoritative, per-requirement status. **Done and evidenced:** insurance schema live with a real synthetic dataset (2000 clients / 3000 policies / 1500 claims / 3714 payments, fully audited); ARCHIVELOG + FRA configured; RMAN Level 0/1/archivelog backup, validation, and crosscheck engine; Bash/Python/Cron automation (preflight, retry, SHA-256-verified secondary copy, job history, notifications); all three mandatory DR Lab scenarios (full database recovery, datafile recovery, point-in-time recovery) **executed for real** against an on-demand recovery sandbox, each with measured RTO and verified business-data outcomes — see `docs/runbooks/05-disaster-recovery-lab.md`. **Not yet built:** the FastAPI/Next.js monitoring dashboard (deliberately last, per the project's own dependency order) and Cron is not installed into the system crontab (written, not activated).
 
 ## What this is
 
@@ -40,7 +40,14 @@ See `CLAUDE.md` for the full map and the rules governing this repository (securi
 
 ## Quick start
 
-Not yet available — the Docker Compose environment, schema, and RMAN engine are being built in that order (Week 2 of the roadmap). This section will be completed with real, tested instructions once `docker compose up` brings up a working primary database.
+This project reuses an existing, separately managed `oracle-free` container as its database (see ADR-0003) rather than provisioning its own — so there is no single `docker compose up` that creates a primary database from scratch. For the recovery-sandbox side (the only container this project owns):
+
+```
+docker compose --profile recovery up -d db-recovery   # on-demand DR Lab sandbox only
+docker compose --profile recovery down                # tear down after a drill
+```
+
+See `docs/runbooks/` for the actual, executed procedures (schema setup, RMAN backup engine, automation engine, synthetic data generator, DR Lab) — each runbook documents the real commands run and real output obtained, not a planned procedure.
 
 ## Academic context
 
