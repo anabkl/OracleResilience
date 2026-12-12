@@ -1,0 +1,32 @@
+# OracleResilience — DR Lab Scenario A: Full Database Recovery.
+#
+# TARGET: db-recovery ONLY. Never run against oracle-free — the live
+# instance already has the data; this script's premise is "the primary is
+# gone and we're rebuilding a working database from backups alone" on a
+# separate, freshly-initialized Oracle Free instance that has never
+# connected to oracle-free's controlfile. This is the real RMAN
+# disaster-recovery workflow (SET DBID + RESTORE CONTROLFILE FROM
+# AUTOBACKUP + CATALOG), not a Docker volume/snapshot substitute.
+#
+# Preconditions (handled by the orchestration script, not here):
+#   - db-recovery is up, instance in NOMOUNT state (freshly started, no
+#     existing controlfile for this DBID).
+#   - oracle-free's backup pieces (datafile backups, archivelog backups,
+#     controlfile autobackup) are reachable at the path below — via the
+#     read-only secondary-copy bind mount (backups/secondary -> /backups/secondary).
+#
+# CDB-level: restores the whole container database as a single RMAN
+# operation (CDB$ROOT + FREEPDB1), matching how the backup was taken.
+#
+# &1 = oracle-free's DBID (from V$DATABASE.DBID, captured at backup time)
+# &2 = path inside db-recovery holding the copied backup pieces, e.g. /backups/secondary
+
+SET DBID &1;
+RESTORE CONTROLFILE FROM AUTOBACKUP;
+ALTER DATABASE MOUNT;
+CATALOG START WITH '&2' NOPROMPT;
+RESTORE DATABASE;
+RECOVER DATABASE;
+ALTER DATABASE OPEN RESETLOGS;
+
+LIST BACKUP SUMMARY;

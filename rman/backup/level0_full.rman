@@ -1,0 +1,22 @@
+# OracleResilience — Level 0 (baseline) incremental backup.
+# CDB-level: backs up the whole container database (CDB$ROOT + every PDB,
+# including FREEPDB1's insurance schema and the pre-existing coursework
+# schemas) in one consistent backup set, plus all archived redo not yet
+# backed up, plus a controlfile/SPFILE snapshot.
+#
+# &1 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+
+BACKUP INCREMENTAL LEVEL 0 DATABASE
+  FORMAT '&1/%d_L0_%U.bkp'
+  TAG 'LEVEL0_FULL';
+
+BACKUP ARCHIVELOG ALL
+  FORMAT '&1/%d_ARC_%U.bkp'
+  TAG 'ARCHLOG'
+  NOT BACKED UP 1 TIMES;
+
+BACKUP CURRENT CONTROLFILE
+  FORMAT '&1/%d_CTL_%U.bkp'
+  TAG 'CONTROLFILE';
+
+LIST BACKUP SUMMARY;

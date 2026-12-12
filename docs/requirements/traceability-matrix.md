@@ -18,11 +18,11 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 
 | ID | Requirement | Status |
 |----|---|---|
-| TS-1 | Full and incremental backups | Not Started |
-| TS-2 | Archived redo log management | Not Started |
-| TS-3 | Automated scheduling | Not Started |
-| TS-4 | Retention policies | Not Started |
-| TS-5 | Backup verification | Not Started |
+| TS-1 | Full and incremental backups | Done — Level 0 + Level 1 cumulative/differential, real executed backups against oracle-free (`rman/backup/`, docs/runbooks/02-rman-backup-engine.md) |
+| TS-2 | Archived redo log management | Done — ARCHIVELOG mode + 4GB FRA enabled on oracle-free; `rman/backup/archivelog_only.rman` backs up unbacked redo on demand |
+| TS-3 | Automated scheduling | Not Started (Task #9 — Cron wiring) |
+| TS-4 | Retention policies | Done — `CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS` applied and verified via `SHOW ALL` |
+| TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` (RESTORE ... VALIDATE) executed successfully; real restore+recover verification still pending (Task #10) |
 | TS-6 | Error notifications | Not Started |
 | TS-7 | Separate backup storage | Not Started |
 | TS-8 | Documented restoration procedures | Not Started |
@@ -33,7 +33,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 |----|---|---|
 | IMPL-1 | Assess data loss risks | In Progress (this doc + architecture.md) |
 | IMPL-2 | Define RPO/RTO targets | Pending (docs/architecture) |
-| IMPL-3 | Configure RMAN and ARCHIVELOG | Not Started |
+| IMPL-3 | Configure RMAN and ARCHIVELOG | Done — ARCHIVELOG+FRA enabled, RMAN persistent config applied, core backup/validation command files written and executed against oracle-free |
 | IMPL-4 | Automate backups | Not Started |
 | IMPL-5 | Simulate datafile loss and recovery incidents | Not Started |
 | IMPL-6 | Measure recovery performance | Not Started |

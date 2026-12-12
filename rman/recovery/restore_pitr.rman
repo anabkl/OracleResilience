@@ -1,0 +1,29 @@
+# OracleResilience — DR Lab Scenario C: Point-in-Time Recovery (PITR).
+#
+# TARGET: db-recovery ONLY. Run from NOMOUNT on a fresh db-recovery
+# instance (same SET DBID / RESTORE CONTROLFILE / CATALOG preamble as
+# restore_full_database.rman), but stops recovery short of the last
+# committed redo at a chosen SCN instead of applying everything — proving
+# the ability to roll back to "just before" a known-bad event. The SCN is
+# chosen from a TRANSACTION_AUDIT row recorded just before the simulated
+# failure, which is how RPO (transactions lost between that SCN and the
+# failure point) is actually measured, not estimated.
+#
+# CDB-level, same scope as restore_full_database.rman. RESETLOGS is
+# mandatory after any incomplete recovery — it starts a new incarnation,
+# which is itself part of what must be captured as evidence.
+#
+# &1 = oracle-free's DBID (from V$DATABASE.DBID, captured at backup time)
+# &2 = path inside db-recovery holding the copied backup pieces, e.g. /backups/secondary
+# &3 = target SCN to recover to (from the chosen TRANSACTION_AUDIT.event_scn)
+
+SET DBID &1;
+RESTORE CONTROLFILE FROM AUTOBACKUP;
+ALTER DATABASE MOUNT;
+CATALOG START WITH '&2' NOPROMPT;
+SET UNTIL SCN &3;
+RESTORE DATABASE;
+RECOVER DATABASE;
+ALTER DATABASE OPEN RESETLOGS;
+
+LIST BACKUP SUMMARY;

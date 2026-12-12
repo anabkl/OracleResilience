@@ -1,0 +1,14 @@
+# OracleResilience — non-destructive integrity validation.
+#
+# IMPORTANT: this is NOT a substitute for an actual restore+recover test.
+# `RESTORE ... VALIDATE` reads backup pieces and checks block checksums
+# without writing any datafile back to disk — it proves the backup is not
+# corrupt, nothing more. Every DR Lab scenario (rman/recovery/*.rman) must
+# additionally perform a real RESTORE + RECOVER + OPEN + data-verify cycle
+# against db-recovery; conflating the two is the single most common
+# mistake found across the benchmarked reference repos (see
+# docs/benchmark/comparison-matrix.md) and is explicitly forbidden by
+# CLAUDE.md.
+
+RESTORE DATABASE VALIDATE CHECK LOGICAL;
+RESTORE ARCHIVELOG ALL VALIDATE;

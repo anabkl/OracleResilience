@@ -1,0 +1,17 @@
+# OracleResilience — Level 1 differential incremental backup (RMAN's
+# default Level 1 behavior: every block changed since the most recent
+# backup at level 1 or 0, whichever is more recent). Cheapest, fastest
+# backup in the rotation; CDB-level, same scope as level0_full.rman.
+#
+# &1 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+
+BACKUP INCREMENTAL LEVEL 1 DATABASE
+  FORMAT '&1/%d_L1DIFF_%U.bkp'
+  TAG 'LEVEL1_DIFFERENTIAL';
+
+BACKUP ARCHIVELOG ALL
+  FORMAT '&1/%d_ARC_%U.bkp'
+  TAG 'ARCHLOG'
+  NOT BACKED UP 1 TIMES;
+
+LIST BACKUP SUMMARY;

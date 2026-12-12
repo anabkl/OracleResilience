@@ -1,0 +1,18 @@
+# OracleResilience — Level 1 cumulative incremental backup.
+# Backs up every block changed since the last Level 0 backup (not since the
+# last Level 1), so each cumulative backup is self-sufficient for recovery
+# without replaying a whole incremental chain. CDB-level, same scope as
+# level0_full.rman.
+#
+# &1 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+
+BACKUP INCREMENTAL LEVEL 1 CUMULATIVE DATABASE
+  FORMAT '&1/%d_L1CUM_%U.bkp'
+  TAG 'LEVEL1_CUMULATIVE';
+
+BACKUP ARCHIVELOG ALL
+  FORMAT '&1/%d_ARC_%U.bkp'
+  TAG 'ARCHLOG'
+  NOT BACKED UP 1 TIMES;
+
+LIST BACKUP SUMMARY;

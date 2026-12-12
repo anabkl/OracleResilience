@@ -39,6 +39,21 @@ load_env() {
   set +a
 }
 
+# --- cleanup registration --------------------------------------------------
+# Multiple parts of a script (lock release, removing a temp file copied into
+# a container, etc.) each need to run on exit. A single `trap ... EXIT`
+# would silently replace any earlier one, so every cleanup step is
+# registered here instead and run together by one trap set once below.
+_CLEANUP_CMDS=()
+register_cleanup() { _CLEANUP_CMDS+=("$1"); }
+_run_cleanup() {
+  local cmd
+  for cmd in "${_CLEANUP_CMDS[@]:-}"; do
+    [ -n "${cmd}" ] && eval "${cmd}"
+  done
+}
+trap _run_cleanup EXIT
+
 # --- locking (prevents overlapping RMAN/job runs) -------------------------
 # Portable mkdir-based lock: works under the stock macOS bash 3.2 (no
 # `exec {fd}>...` auto-allocation) and without `flock`, which macOS does not
@@ -67,7 +82,7 @@ acquire_lock() {
   fi
 
   echo "$$" > "${pid_file}"
-  trap "rm -rf '${lock_path}'" EXIT
+  register_cleanup "rm -rf '${lock_path}'"
   log_info "Acquired lock for job '${job_name}' (pid $$)."
 }
 

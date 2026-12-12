@@ -1,0 +1,23 @@
+# OracleResilience — one-time (idempotent) RMAN persistent configuration.
+# CDB-level: connect TARGET at the CDB root (service FREE) so these settings
+# apply to the whole container database, including every PDB.
+#
+# Pure RMAN syntax only — no CONNECT TARGET, no credentials. The caller
+# (scripts/backup/run_rman.sh) is responsible for connecting and must pass
+# these two positional values:
+#   &1 = recovery window, in days (RECOVERY_WINDOW_DAYS)
+#   &2 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+#
+# Invocation: scripts/backup/run_rman.sh rman/config/00_configure_environment.rman 7 /opt/oracle/oracleresilience_backups/primary
+# (the wrapper substitutes &1/&2 itself before running this file — see its
+# header comment for why; it does not rely on RMAN's own @file arg syntax)
+
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF &1 DAYS;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '&2/autobackup_%F.bkp';
+CONFIGURE BACKUP OPTIMIZATION ON;
+CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+CONFIGURE DEVICE TYPE DISK PARALLELISM 1;
+CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+
+SHOW ALL;

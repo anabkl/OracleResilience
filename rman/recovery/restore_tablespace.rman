@@ -1,0 +1,23 @@
+# OracleResilience — DR Lab Scenario B: Datafile/Tablespace Recovery.
+#
+# TARGET: db-recovery ONLY, run AFTER restore_full_database.rman has
+# brought db-recovery to an open, working clone of oracle-free's database.
+# Simulates losing one datafile while the rest of the database stays up —
+# the realistic case (a single bad disk/corrupt file), as opposed to
+# Scenario A's total-loss case. Uses a dedicated throwaway tablespace
+# created specifically for this drill (never a tablespace holding real
+# insurance data), so the underlying OS file can be safely deleted to
+# simulate the failure without risking anything else.
+#
+# PDB-level in effect: the tablespace named below lives inside FREEPDB1,
+# but RMAN connected at the CDB root resolves it by absolute datafile
+# number, so no ALTER SESSION SET CONTAINER is needed in this script.
+#
+# &1 = tablespace name (e.g. TBS_DR_DRILL)
+
+SQL "ALTER TABLESPACE &1 OFFLINE IMMEDIATE";
+RESTORE TABLESPACE &1;
+RECOVER TABLESPACE &1;
+SQL "ALTER TABLESPACE &1 ONLINE";
+
+LIST BACKUP SUMMARY;

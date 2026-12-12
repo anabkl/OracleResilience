@@ -1,0 +1,14 @@
+# OracleResilience — crosscheck RMAN's catalog against what's actually on
+# disk (catches pieces deleted/corrupted outside RMAN's knowledge), then
+# remove backups that are genuinely expired or obsolete per the configured
+# retention window (see rman/config/00_configure_environment.rman).
+# Run after every backup job and before every secondary-copy sync.
+
+CROSSCHECK BACKUP;
+CROSSCHECK ARCHIVELOG ALL;
+
+DELETE NOPROMPT EXPIRED BACKUP;
+DELETE NOPROMPT EXPIRED ARCHIVELOG ALL;
+DELETE NOPROMPT OBSOLETE;
+
+LIST BACKUP SUMMARY;

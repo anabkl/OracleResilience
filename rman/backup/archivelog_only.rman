@@ -1,0 +1,13 @@
+# OracleResilience — archivelog-only backup. Run frequently (every few
+# minutes, via cron) between datafile incrementals to keep the gap between
+# "last backed-up redo" and "now" inside the RPO target — this, not the
+# datafile incrementals, is what actually bounds RPO.
+#
+# &1 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+
+BACKUP ARCHIVELOG ALL
+  FORMAT '&1/%d_ARC_%U.bkp'
+  TAG 'ARCHLOG_ONLY'
+  NOT BACKED UP 1 TIMES;
+
+LIST BACKUP SUMMARY;
