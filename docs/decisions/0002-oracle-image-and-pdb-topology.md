@@ -1,7 +1,9 @@
 # ADR-0002: Oracle image pin and CDB/PDB topology
 
-- **Status**: Accepted
+- **Status**: Accepted (partially superseded — see note below)
 - **Date**: 2026-12-12
+
+> **Superseded in part by ADR-0003** (2026-12-12): the user's coursework finished and they explicitly directed this project to reuse their existing `oracle-free` container instead of creating a new `db-primary`. Concretely: there is no new `RESILPDB` — the existing `FREEPDB1` PDB is reused instead; `APP_USER`/`APP_USER_PASSWORD` auto-creation never applies (the `insurance_app` user is created explicitly via `database/users/00_create_app_user.sql`); the image digest pinned below is still used, but only for the on-demand `db-recovery` container. The account topology below (`C##BACKUP_OPERATOR` with SYSBACKUP, `C##RESILIENCE_MONITOR` with SELECT_CATALOG_ROLE) and the SYSBACKUP-over-SYSDBA rationale remain valid and were implemented exactly as decided. This ADR is kept as the historical record of that reasoning; do not edit the body below — see ADR-0003 for the current topology.
 
 ## Context
 

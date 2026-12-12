@@ -83,7 +83,7 @@ require_container_running() {
 }
 
 # docker_sqlplus <container> <connect_as> <args...> <script_path_in_container>
-# connect_as examples: "/ as sysdba", "insurance_app/${APP_SCHEMA_PASSWORD}@RESILPDB"
+# connect_as examples: "/ as sysdba", "insurance_app/${APP_SCHEMA_PASSWORD}@//localhost:1521/FREEPDB1"
 docker_exec_sqlplus() {
   local container="$1"; shift
   local connect_as="$1"; shift

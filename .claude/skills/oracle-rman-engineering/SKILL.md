@@ -30,6 +30,6 @@ Oracle Database Free is multitenant by default. Before writing any backup/recove
 
 ## Safety
 
-- Every destructive command (simulating file loss, `RMAN DELETE`, forced `RESTORE`) must target the isolated `db-recovery` container, confirmed by connection string/SID before execution — never `db-primary`.
+- Every destructive command (simulating file loss, `RMAN DELETE`, forced `RESTORE`) must target the isolated `db-recovery` container, confirmed by connection string/SID before execution — never the live, reused `oracle-free` container (see ADR-0003).
 - Capture RMAN log output in full to `evidence/logs/` for every executed command, success or failure — a failed RMAN run is itself evidence, not something to discard and retry silently.
 - When unsure of an Oracle Free edition limitation (e.g. feature not licensed/available), verify against official Oracle documentation rather than assuming parity with Enterprise Edition.

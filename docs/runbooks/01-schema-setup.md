@@ -2,11 +2,11 @@
 
 ## Objective
 
-Stand up the insurance business schema (CLIENTS, POLICIES, CLAIMS, PAYMENTS, TRANSACTION_AUDIT) inside the project's dedicated PDB, with dedicated tablespaces and least-privilege accounts, so the synthetic data generator and later RMAN backup/recovery scenarios have a realistic, recoverable workload to operate against.
+Stand up the insurance business schema (CLIENTS, POLICIES, CLAIMS, PAYMENTS, TRANSACTION_AUDIT) inside the existing `oracle-free` container's `FREEPDB1` pluggable database (see ADR-0003 — this project reuses the user's pre-existing Oracle instance rather than creating its own), with dedicated tablespaces and least-privilege accounts, so the synthetic data generator and later RMAN backup/recovery scenarios have a realistic, recoverable workload to operate against, alongside the pre-existing coursework schemas (`HR`, `LAB_OWNER`, etc.), which are never touched.
 
 ## Oracle concepts involved
 
-- **CDB/PDB (multitenant architecture)**: Oracle Database Free is CDB-mandatory. The instance (`ORACLE_SID=FREE`) is the Container Database; our schema lives inside a Pluggable Database named `RESILPDB`, created automatically at first boot via the `ORACLE_DATABASE` environment variable on the `gvenzl/oracle-free` image.
+- **CDB/PDB (multitenant architecture)**: Oracle Database Free is CDB-mandatory. The instance (`ORACLE_SID=FREE`) is the Container Database; our schema lives inside the pre-existing Pluggable Database `FREEPDB1` (not a new PDB — `oracle-free` was already running this PDB for the user's coursework before this project began).
 - **Tablespaces**: logical storage containers mapped to physical datafiles. We use two dedicated ones (`TBS_INSURANCE_DATA`, `TBS_INSURANCE_IDX`) instead of the default `USERS` tablespace so that disk usage, I/O, and later a potential partial-restore scenario are all attributable to this project's own schema, not shared system structures.
 - **Quotas**: a schema owner can be granted `UNLIMITED TABLESPACE` (system-wide, dangerous) or a specific quota on named tablespaces only. We explicitly revoke the former and grant only the latter — a concrete, demonstrable least-privilege control for the security section of the report.
 - **Identity columns** (`GENERATED ALWAYS AS IDENTITY`): Oracle 12c+ syntax for auto-incrementing surrogate keys, replacing the older sequence+trigger pattern.
@@ -15,47 +15,63 @@ Stand up the insurance business schema (CLIENTS, POLICIES, CLAIMS, PAYMENTS, TRA
 ## Key commands
 
 ```bash
-# 1. Bring up the primary database (after confirming oracle-free is stopped)
-docker compose up -d db-primary
+# 0. Confirm oracle-free is running (this project never starts/recreates it)
+docker ps --filter "name=oracle-free"
 
-# 2. Watch it become healthy (first boot can take 1-3 minutes)
-docker compose ps
-docker logs -f oracleresilience-db-primary
+# 1. One-time account/ARCHIVELOG/FRA setup (see docs/decisions/0003-*.md) — each
+#    safe to re-run, each invoked by piping the script's own content over stdin
+#    since oracle-free has no bind-mounted paths:
+set -a; source .env; set +a
+docker exec -i -e BACKUP_OPERATOR_USER -e BACKUP_OPERATOR_PASSWORD \
+  oracle-free bash < scripts/db/setup/01_create_backup_operator.sh
+docker exec -i -e RESILIENCE_MONITOR_USER -e RESILIENCE_MONITOR_PASSWORD \
+  oracle-free bash < scripts/db/setup/02_create_monitor_user.sh
+docker exec -i -e FRA_SIZE_GB -e FRA_PATH \
+  oracle-free bash < scripts/db/setup/03_enable_archivelog_and_fra.sh
 
-# 3. Apply the schema (idempotent — safe to re-run)
+# 2. Apply the insurance schema (idempotent — safe to re-run)
 scripts/db/apply_schema.sh
 ```
 
 ## How to reproduce manually (without the wrapper script)
 
-```bash
-docker exec -it oracleresilience-db-primary sqlplus / as sysdba
-SQL> ALTER SESSION SET CONTAINER = RESILPDB;
-SQL> @/database/tablespaces/01_create_tablespaces.sql RESILPDB
-SQL> @/database/users/01_grant_schema_quotas.sql RESILPDB insurance_app
-SQL> exit
+`oracle-free` has no bind-mounted volumes, so SQL files are piped over stdin
+with `@/dev/stdin`, passing positional substitution variables as extra
+arguments — not referenced by an in-container path.
 
-docker exec -it oracleresilience-db-primary sqlplus insurance_app/<password>@//localhost:1521/RESILPDB
-SQL> @/database/ddl/01_clients.sql
-SQL> @/database/ddl/02_policies.sql
-SQL> @/database/ddl/03_claims.sql
-SQL> @/database/ddl/04_payments.sql
-SQL> @/database/ddl/05_transaction_audit.sql
+```bash
+docker exec -i oracle-free sqlplus -s / as sysdba "@/dev/stdin" FREEPDB1 \
+  < database/tablespaces/01_create_tablespaces.sql
+
+docker exec -i oracle-free sqlplus -s / as sysdba "@/dev/stdin" FREEPDB1 insurance_app <password> \
+  < database/users/00_create_app_user.sql
+
+docker exec -i oracle-free sqlplus -s / as sysdba "@/dev/stdin" FREEPDB1 insurance_app \
+  < database/users/01_grant_schema_quotas.sql
+
+docker exec -i oracle-free sqlplus -s "insurance_app/<password>@//localhost:1521/FREEPDB1" "@/dev/stdin" \
+  < database/ddl/01_clients.sql
+# ... 02_policies.sql, 03_claims.sql, 04_payments.sql, 05_transaction_audit.sql, same pattern
+
+docker exec -i oracle-free sqlplus -s / as sysdba "@/dev/stdin" FREEPDB1 insurance_app \
+  < database/users/02_create_reporting_role.sql
 ```
 
 ## Common errors and what they mean
 
-- `ORA-65096: invalid common user or role name` — a `CREATE USER` statement without `C##` prefix was attempted while connected to `CDB$ROOT`. Only common users need the prefix; local (PDB-scoped) users like `insurance_app` don't.
+- `ORA-65096: invalid common user or role name` — a `CREATE USER` statement without `C##` prefix was attempted while connected to `CDB$ROOT`. Only common users (`C##BACKUP_OPERATOR`, `C##RESILIENCE_MONITOR`) need the prefix; the local (PDB-scoped) `insurance_app` user doesn't.
 - `ORA-01950: no privileges on tablespace` — the app user's quota grant (`users/01_grant_schema_quotas.sql`) wasn't applied before trying to create tables; run it first.
+- `ORA-02436: date or system variable wrongly specified in CHECK constraint` — Oracle rejects non-deterministic functions (`SYSDATE`, `USER`, etc.) inside a `CHECK` constraint. Hit this on `CLIENTS.chk_clients_dob`; fixed by removing the CHECK constraint and enforcing that rule at the application layer instead (the synthetic data generator) — see `database/ddl/01_clients.sql`.
 - `ORA-00001: unique constraint violated` on re-running DDL — should not happen; our DDL checks `user_tables`/`user_indexes`/`dba_tablespaces` before creating anything. If it does happen, it means a previous partial run created the object outside of this script's knowledge — inspect with `SELECT object_name, status FROM user_objects;` before taking any corrective action.
-- Connection via `//localhost:1521/RESILPDB` fails from the host (not from inside the container) — expected; the app-user connection script runs `docker exec` *inside* the container's network namespace where port 1521 is the container's own listener port, not the host-mapped 1522.
+- Heredoc into `docker exec` produces no output at all — missing `-i`. `docker exec` only attaches stdin when `-i` is passed; without it, a piped heredoc/script silently never reaches `sqlplus` inside the container.
+- Connection via `//localhost:1521/FREEPDB1` fails from the host but works from inside the container — expected; this runs `docker exec` *inside* the container's own network namespace, where 1521 is the container's own listener port, not the host-mapped port.
 
 ## Evidence to preserve for the report
 
-- `docker logs oracleresilience-db-primary` output showing successful PDB creation and the `01_enable_archivelog.sh` startup script's idempotent check.
-- Output of `scripts/db/apply_schema.sh` (redirect to `evidence/logs/schema_setup_<date>.log`).
+- Output of `docker exec ... scripts/db/setup/*.sh` and `scripts/db/apply_schema.sh` (redirect to `evidence/logs/schema_setup_<date>.log`).
 - `SELECT tablespace_name, bytes/1024/1024 AS mb FROM dba_data_files;` — proves dedicated tablespaces exist with the expected sizing.
 - `SELECT table_name FROM user_tables ORDER BY 1;` run as `insurance_app` — proves all 5 tables exist.
+- A read-only query confirming pre-existing coursework objects (`HR`, `LAB_OWNER`, `LAB_READER`, `TESTUSER`, `PDBADMIN`) are unchanged before and after schema deployment.
 
 ## Possible professor questions
 

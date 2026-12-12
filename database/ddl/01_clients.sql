@@ -26,8 +26,11 @@ BEGIN
         CONSTRAINT pk_clients PRIMARY KEY (client_id)
           USING INDEX TABLESPACE TBS_INSURANCE_IDX,
         CONSTRAINT uq_clients_code UNIQUE (client_code)
-          USING INDEX TABLESPACE TBS_INSURANCE_IDX,
-        CONSTRAINT chk_clients_dob CHECK (date_of_birth <= SYSDATE)
+          USING INDEX TABLESPACE TBS_INSURANCE_IDX
+        -- Note: "date_of_birth not in the future" is NOT enforced as a CHECK
+        -- constraint here — Oracle disallows SYSDATE in CHECK constraints
+        -- (ORA-02436, non-deterministic functions are rejected). Enforced
+        -- instead in the synthetic data generator (application layer).
       ) TABLESPACE TBS_INSURANCE_DATA
     ]';
     DBMS_OUTPUT.PUT_LINE('Created table CLIENTS.');

@@ -1,6 +1,12 @@
 #!/bin/bash
-# Runs once, during first-time database initialization only
-# (mounted at /container-entrypoint-initdb.d — see ADR-0002).
+# One-time setup script, run manually via docker exec against the existing
+# `oracle-free` container (see ADR-0003 — this project reuses that instance
+# rather than creating its own, so there is no Compose-managed init hook to
+# auto-run this; it is invoked explicitly, exactly once):
+#
+#   set -a; source .env; set +a
+#   docker exec -i -e BACKUP_OPERATOR_USER -e BACKUP_OPERATOR_PASSWORD \
+#     oracle-free bash < scripts/db/setup/01_create_backup_operator.sh
 #
 # Creates a COMMON user at CDB$ROOT granted the SYSBACKUP administrative
 # privilege. RMAN connects as this account for all backup/recovery

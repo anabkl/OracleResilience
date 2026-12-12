@@ -1,7 +1,9 @@
 # ADR-0001: OracleResilience does not run concurrently with the existing `oracle-free` lab container
 
-- **Status**: Accepted
+- **Status**: Accepted (superseded — see note below)
 - **Date**: 2026-12-12
+
+> **Superseded by ADR-0003** (2026-12-12): the user's coursework finished, and they explicitly directed this project to reuse `oracle-free` directly as its own database rather than running a separate `db-primary`. The "never touch `oracle-free` without asking every time" posture below no longer applies to this project's own non-destructive stop/restart of it (ADR-0003 §8) — `oracle-free` is now this project's database, not an unrelated thing to avoid. The memory-ceiling concurrency problem this ADR solved is also moot: there is no second always-on Oracle instance anymore, only the on-demand `db-recovery` container. Kept as the historical record of the original reasoning; do not edit the body below.
 
 ## Context
 

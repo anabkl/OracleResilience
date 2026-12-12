@@ -1,6 +1,10 @@
 #!/bin/bash
-# Runs once, during first-time database initialization only
-# (mounted at /container-entrypoint-initdb.d — see ADR-0002).
+# One-time setup script, run manually via docker exec against the existing
+# `oracle-free` container (see ADR-0003):
+#
+#   set -a; source .env; set +a
+#   docker exec -i -e RESILIENCE_MONITOR_USER -e RESILIENCE_MONITOR_PASSWORD \
+#     oracle-free bash < scripts/db/setup/02_create_monitor_user.sh
 #
 # Creates a COMMON, read-only monitoring user granted only CREATE SESSION +
 # SELECT_CATALOG_ROLE (no table/DML privileges anywhere). This is the ONLY

@@ -1,9 +1,16 @@
 #!/bin/bash
-# OracleResilience — applies the insurance schema (tablespaces, quotas,
-# tables, indexes, reporting role) to the running db-primary container, in
-# the correct dependency order. Safe to re-run: every DDL script is
-# idempotent (checks dba_tablespaces/user_tables/user_indexes before
-# creating anything, never drops existing objects).
+# OracleResilience — applies the insurance schema (app user, tablespaces,
+# quotas, tables, indexes, reporting role) to the existing, reused
+# `oracle-free` container (see ADR-0003), in the correct dependency order.
+#
+# oracle-free has no bind-mounted volumes, so SQL files are piped over
+# `docker exec -i ... sqlplus ... @/dev/stdin <args>` rather than referenced
+# by an in-container path — this is the pattern proven manually before this
+# script was written (see docs/runbooks/01-schema-setup.md).
+#
+# Safe to re-run: every DDL script is idempotent (checks
+# dba_tablespaces/dba_users/user_tables/user_indexes before creating
+# anything, never drops existing objects).
 #
 # Usage: scripts/db/apply_schema.sh
 set -Eeuo pipefail
@@ -13,8 +20,8 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 
 load_env
 
-CONTAINER="oracleresilience-db-primary"
-PDB="${ORACLE_PRIMARY_PDB:-RESILPDB}"
+CONTAINER="${ORACLE_CONTAINER_NAME:-oracle-free}"
+PDB="${ORACLE_PDB_NAME:-FREEPDB1}"
 APP_USER="${APP_SCHEMA_USER:?APP_SCHEMA_USER must be set in .env}"
 APP_PASSWORD="${APP_SCHEMA_PASSWORD:?APP_SCHEMA_PASSWORD must be set in .env}"
 
@@ -23,16 +30,21 @@ require_container_running "${CONTAINER}"
 log_info "Applying schema to PDB '${PDB}' in container '${CONTAINER}'..."
 
 run_as_sysdba() {
-  local script="$1"; shift
-  log_info "  [sysdba] ${script} $*"
-  docker_exec_sqlplus "${CONTAINER}" "/ as sysdba" "@/database/${script}" "$@"
+  local script_file="$1"; shift
+  log_info "  [sysdba] ${script_file} $*"
+  docker exec -i "${CONTAINER}" sqlplus -s / as sysdba "@/dev/stdin" "$@" < "${ORACLERESILIENCE_ROOT}/database/${script_file}"
 }
 
 run_as_app_user() {
-  local script="$1"
-  log_info "  [${APP_USER}] ${script}"
-  docker exec -i "${CONTAINER}" sqlplus -s "${APP_USER}/${APP_PASSWORD}@//localhost:1521/${PDB}" "@/database/${script}"
+  local script_file="$1"
+  log_info "  [${APP_USER}] ${script_file}"
+  docker exec -i "${CONTAINER}" sqlplus -s "${APP_USER}/${APP_PASSWORD}@//localhost:1521/${PDB}" "@/dev/stdin" < "${ORACLERESILIENCE_ROOT}/database/${script_file}"
 }
+
+# 0. App schema owner (sysdba, inside the PDB) — created explicitly since
+#    oracle-free predates this project and its own first-boot APP_USER
+#    auto-creation never ran for us.
+run_as_sysdba "users/00_create_app_user.sql" "${PDB}" "${APP_USER}" "${APP_PASSWORD}"
 
 # 1. Tablespaces (sysdba, inside the PDB)
 run_as_sysdba "tablespaces/01_create_tablespaces.sql" "${PDB}"

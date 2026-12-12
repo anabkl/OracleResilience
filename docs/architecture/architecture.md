@@ -26,15 +26,17 @@ Every arrow above is a real, executed data flow in this project — not a diagra
 
 ## 2. Component inventory
 
+Per ADR-0003, this project reuses the user's existing `oracle-free` instance directly rather than running a dedicated primary container.
+
 | Component | Role | Technology |
 |---|---|---|
-| `db-primary` | Primary Oracle instance, ARCHIVELOG mode, hosts insurance schema | gvenzl/oracle-free (pinned digest), port 1522 |
-| `db-recovery` | Isolated recovery sandbox, **not started by default** (`--profile recovery`), used only for DR Lab scenarios A/B/C | Same image, separate volume/network, port 1523 |
+| `oracle-free` (reused, not managed by this project's Compose) | Existing Oracle instance (CDB `FREE`, PDB `FREEPDB1`), now ARCHIVELOG mode, hosts the insurance schema alongside pre-existing coursework schemas (`HR`, `LAB_OWNER`, etc., untouched) | gvenzl/oracle-free 23ai, port 1521, managed via `docker exec`/`docker cp` only |
+| `db-recovery` | Isolated recovery sandbox, **not started by default** (`--profile recovery`), used only for DR Lab scenarios A/B/C — the only Oracle container this project actually creates | Same image, pinned by digest, dedicated volume/network, port 1523 |
 | RMAN command files | Backup/restore/recovery/validation logic, pure RMAN syntax | `rman/backup/*.rman`, `rman/recovery/*.rman`, `rman/validation/*.rman` |
 | Orchestration scripts | Preflight checks, locking, retries, manifests, logging — call RMAN, never embed SQL/RMAN logic themselves | Bash (`scripts/`) + Python (`scheduler/`) |
 | Scheduler | Cron-driven automated backup execution | Host or sidecar cron calling `scripts/run_backup.sh` |
-| Primary backup volume | Durable backup storage, RMAN backup sets + autobackups | Docker named volume `oracleresilience_backup_primary` |
-| Secondary backup copy | Independent copy target — lab simulation of an off-host location | Docker named volume `oracleresilience_backup_secondary`, synced via checksum-verified copy, **documented as same-disk simulation, not real DR** |
+| Primary backup storage | RMAN backup sets + autobackups, written inside `oracle-free`'s own writable layer (no bind mounts available — see ADR-0003 §6) | `/opt/oracle/oracleresilience_backups/primary` inside the container |
+| Secondary backup copy | Independently accessible copy, exported via `docker cp` to the host filesystem — readable without Docker/Oracle running at all | `OracleResilience/backups/secondary/` (gitignored), mounted read-only into `db-recovery` |
 | Measurement framework | Collects actual backup/recovery metrics, exports JSON/CSV | Python (`scripts/lib/measurement.py`) |
 | FastAPI backend | Read-only Oracle monitoring + predefined job triggers + evidence APIs | `backend/app/` |
 | Next.js frontend | Dashboard: Overview, Backup Mgmt, DR Lab, Storage, Alerts, Reports, Architecture | `frontend/` |
@@ -46,18 +48,18 @@ Every arrow above is a real, executed data flow in this project — not a diagra
 - No Docker socket mount into frontend or backend containers.
 - No generic/arbitrary SQL, shell, or RMAN command execution exposed through the API — only a fixed set of predefined, parameterized, authenticated operations (start backup job X, fetch job Y status, etc.).
 - Secrets via `.env` (gitignored) + `.env.example` placeholders only; no credentials in Git history, RMAN scripts, or committed logs.
-- Destructive recovery operations in the UI require explicit confirmation + verified isolation of the target environment (the UI will refuse to point a destructive recovery action at `db-primary`; it only operates against `db-recovery`).
+- Destructive recovery operations in the UI require explicit confirmation + verified isolation of the target environment (the UI will refuse to point a destructive recovery action at the live `oracle-free` instance; it only operates against `db-recovery`).
 - Audit logging of job executions and administrative actions.
 
 ## 4. Data and communication flows
 
-1. Python transaction generator → `db-primary` (insurance schema) over the Oracle network, using an application-level DB user (not a DBA account).
-2. Cron → `scripts/run_backup.sh` → RMAN (command files in `rman/backup/`) → primary backup volume. Exit codes and RMAN log parsed for errors.
-3. `scripts/sync_secondary.sh` → checksums (SHA-256) + copies primary backup pieces to the secondary volume, logs sync duration.
+1. Python transaction generator → `oracle-free`/`FREEPDB1` (insurance schema) over the Oracle network, using the `insurance_app` application-level DB user (not a DBA account).
+2. Cron → `scripts/run_backup.sh` → RMAN (command files in `rman/backup/`), connected as `C##BACKUP_OPERATOR AS SYSBACKUP` → primary backup storage inside `oracle-free`'s writable layer. Exit codes and RMAN log parsed for errors.
+3. `scripts/sync_secondary.sh` → `docker cp` export + SHA-256 checksums → `backups/secondary/` on the host filesystem, logs sync duration.
 4. Measurement scripts query `V$RMAN_BACKUP_JOB_DETAILS`, `V$BACKUP_SET`, `V$BACKUP_PIECE`, `V$ARCHIVED_LOG`, backup manifests, and job logs → JSON/CSV under `evidence/metrics/`.
-5. FastAPI backend reads: (a) the same `V$` views via the read-only account, (b) job history / manifests / logs from the filesystem — never raw RMAN output passed through unfiltered to the client.
+5. FastAPI backend reads: (a) the same `V$` views via the `C##RESILIENCE_MONITOR` read-only account, (b) job history / manifests / logs from the filesystem — never raw RMAN output passed through unfiltered to the client.
 6. Next.js dashboard calls FastAPI only; it never touches Oracle or Docker directly.
-7. DR Lab scenarios operate exclusively against `db-recovery`, restored from the secondary (or primary) backup copy, and are independently verified against the business data recorded in `db-primary` at the chosen point.
+7. DR Lab scenarios operate exclusively against `db-recovery`, restored from the host-side secondary backup copy (`backups/secondary/`, mounted read-only), and are independently verified against the business data recorded in `oracle-free` at the chosen point.
 
 ## 5. Reliability / maintainability design choices
 
