@@ -18,25 +18,25 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 
 | ID | Requirement | Status |
 |----|---|---|
-| TS-1 | Full and incremental backups | Done — Level 0 + Level 1 cumulative/differential, real executed backups against oracle-free (`rman/backup/`, docs/runbooks/02-rman-backup-engine.md) |
-| TS-2 | Archived redo log management | Done — ARCHIVELOG mode + 4GB FRA enabled on oracle-free; `rman/backup/archivelog_only.rman` backs up unbacked redo on demand |
-| TS-3 | Automated scheduling | Done — `scripts/backup/run_backup_job.sh` is the single entry point Cron calls; schedule defined in `scheduler/crontab.oracleresilience` (not auto-installed; see its header) |
-| TS-4 | Retention policies | Done — `CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS` applied and verified via `SHOW ALL` |
-| TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` executed successfully, plus real restore+recover+open+business-data verification across all 3 DR Lab scenarios (docs/runbooks/05-disaster-recovery-lab.md) |
-| TS-6 | Error notifications | Done — `scripts/backup/notify.sh` (webhook-based, graceful no-op when unconfigured) wired into every job run |
-| TS-7 | Separate backup storage | Done — `scripts/backup/sync_secondary.py`: `docker cp` export + independent SHA-256 verification; executed for real, 22/22 pieces verified (docs/runbooks/03-backup-automation-engine.md) |
-| TS-8 | Documented restoration procedures | Done — `docs/runbooks/05-disaster-recovery-lab.md` |
+| TS-1 | Full and incremental backups | Verified — Level 0, Level 1 differential, and Level 1 cumulative each executed for real against oracle-free as genuinely distinct RMAN operations (`rman/backup/`, docs/runbooks/08-rman-dr-final-validation.md). An earlier version of this row claimed Level 1 cumulative/differential were already verified when in fact neither had ever succeeded — only failed Cron attempts existed; corrected 2026-12-15 after actually running both. |
+| TS-2 | Archived redo log management | Verified — ARCHIVELOG mode + 4GB FRA enabled on oracle-free; `rman/backup/archivelog_only.rman` now forces `ALTER SYSTEM ARCHIVE LOG CURRENT` before backing up, closing a real RPO gap found during this validation pass (the job previously only backed up logs that had already switched on their own) — see docs/runbooks/08-rman-dr-final-validation.md |
+| TS-3 | Automated scheduling | Implemented, not yet verified live — `scripts/backup/run_backup_job.sh` works correctly when invoked directly (extensively verified, docs/runbooks/07-cron-validation.md), but actual unattended Cron execution is blocked by two machine-side issues not yet resolved: macOS Full Disk Access denies cron exec access under `~/Desktop`, and crontab-write operations hang indefinitely on this machine. Both documented, neither fixable from a script. |
+| TS-4 | Retention policies | Verified — `CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS` confirmed live via `SHOW RETENTION POLICY`, enforced by `DELETE NOPROMPT OBSOLETE/EXPIRED` in `rman/validation/crosscheck_and_cleanup.rman` after every job. Project is only ~3 days old, so actual pruning of aged-out backups has not yet been observed firing — configuration and enforcement mechanism verified, not yet the pruning itself. |
+| TS-5 | Backup verification | Verified — `rman/validation/validate_restore.rman` re-run clean against the current full backup chain (L0+L1diff+L1cum+archivelogs), plus real restore+recover+open+business-data verification across all 3 DR Lab scenarios (docs/runbooks/05-disaster-recovery-lab.md, 08-rman-dr-final-validation.md) |
+| TS-6 | Error notifications | Verified — `scripts/backup/notify.sh` tested end-to-end against a local test HTTP receiver for both SUCCESS and FAILED paths with real job payloads (docs/runbooks/07-cron-validation.md); graceful no-op confirmed when unconfigured |
+| TS-7 | Separate backup storage | Verified — `scripts/backup/sync_secondary.py` (at-copy-time SHA-256 verification) plus a new independent re-verification script `scripts/backup/verify_secondary.py` (re-hashes every on-disk piece against the manifest); latest run: 40/40 pieces verified, 0 mismatches |
+| TS-8 | Documented restoration procedures | Done — `docs/runbooks/05-disaster-recovery-lab.md`, `08-rman-dr-final-validation.md` |
 
 ## C. Implementation Steps (mandated order)
 
 | ID | Step | Status |
 |----|---|---|
-| IMPL-1 | Assess data loss risks | In Progress (this doc + architecture.md) |
-| IMPL-2 | Define RPO/RTO targets | Pending (docs/architecture) |
-| IMPL-3 | Configure RMAN and ARCHIVELOG | Done — ARCHIVELOG+FRA enabled, RMAN persistent config applied, core backup/validation command files written and executed against oracle-free |
-| IMPL-4 | Automate backups | Done — full pipeline (preflight, retry, crosscheck, secondary sync, job history, notification) executed end-to-end; Cron wiring written, not yet installed into the system crontab |
+| IMPL-1 | Assess data loss risks | Done — `docs/architecture/rpo-rto-targets.md` §"Business context" + the forced-log-switch RPO gap found and fixed this session (docs/runbooks/08-rman-dr-final-validation.md) |
+| IMPL-2 | Define RPO/RTO targets | Done — `docs/architecture/rpo-rto-targets.md`: RPO ≤15min, RTO ≤60min, 7-day recovery window, each justified against the fictional insurance-client business context, defined before any recovery experiment ran |
+| IMPL-3 | Configure RMAN and ARCHIVELOG | Done — ARCHIVELOG+FRA enabled, RMAN persistent config applied, all four backup command files (Level 0, Level 1 differential, Level 1 cumulative, archivelog-only) written and executed against oracle-free |
+| IMPL-4 | Automate backups | Done (automation engine) / Not yet live (Cron) — full pipeline (preflight, locking, retry, crosscheck, secondary sync, job history, notification) verified end-to-end for all 4 job types via direct invocation; Cron wiring exists but is blocked from actually firing unattended by two machine-side issues (docs/runbooks/07-cron-validation.md) |
 | IMPL-5 | Simulate datafile loss and recovery incidents | Done — Scenario B, real OS-level datafile deletion + RMAN restore/recover |
-| IMPL-6 | Measure recovery performance | Done — RTO measured via V$RMAN_STATUS for all 3 scenarios (46s/6s/37s) |
+| IMPL-6 | Measure recovery performance | Done — RTO measured via V$RMAN_STATUS for all 3 scenarios (46s/6s/37s core RMAN time), plus total service recovery time including recovery-environment startup (~4min/~6s/~37s) distinguished in docs/runbooks/08-rman-dr-final-validation.md |
 
 ## D. Acceptance Criteria (Project 02 — the actual grading bar)
 
@@ -45,7 +45,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | AC-1 | Automated backups complete successfully | Done — `scripts/backup/run_backup_job.sh` executed end-to-end against oracle-free with real success evidence (docs/runbooks/03-backup-automation-engine.md) |
 | AC-2 | Recovery tests prove usability (not `RESTORE VALIDATE` only — actual restore+recover) | Done — real restore+recover+open+business-data-verify for all 3 scenarios |
 | AC-3 | Full, datafile, and point-in-time recovery scenarios are demonstrated | Done — Scenarios A/B/C all executed for real, see `docs/runbooks/05-disaster-recovery-lab.md` |
-| AC-4 | Observed RPO/RTO are measured against defined targets | Done — all 3 scenarios within ≤60min RTO target; Scenario A surfaced a real RPO boundary (unarchived current redo log) |
+| AC-4 | Observed RPO/RTO are measured against defined targets | Done — all 3 scenarios within ≤60min RTO target, both RMAN execution time and total service recovery time (docs/runbooks/08-rman-dr-final-validation.md); Scenario A surfaced a real RPO boundary (unarchived current redo log), fixed by forcing a log switch before every archivelog backup |
 
 ## E. Deliverables (Project 02 + General Guidelines §6)
 
