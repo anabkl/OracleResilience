@@ -7,6 +7,10 @@ type Scenario = {
   id: string;
   name: string;
   procedure: string;
+  rman_seconds?: number;
+  recovery_env_startup_seconds?: number;
+  total_recovery_seconds?: number;
+  total_recovery_note?: string;
   rto_seconds: number;
   rto_measurement_source: string;
   within_rto_target: boolean;
@@ -21,6 +25,8 @@ type DrLabResults = {
   target?: string;
   rto_target_minutes?: number;
   rpo_target_minutes?: number;
+  rpo_measured_minutes?: number;
+  rpo_measurement_note?: string;
   scenarios?: Scenario[];
 };
 
@@ -102,11 +108,20 @@ export default function DrLabPage() {
         </Panel>
 
         <Panel title="RPO — recovery point objective" recordedAt={data.executed_at}>
-          <Stat label="Target" value={`≤ ${data.rpo_target_minutes} min`} />
+          <div className="flex items-baseline justify-between">
+            <Stat label="Target" value={`≤ ${data.rpo_target_minutes} min`} />
+            <Stat
+              label="Measured (worst case)"
+              value={
+                data.rpo_measured_minutes !== undefined
+                  ? `${data.rpo_measured_minutes} min`
+                  : "Not measured"
+              }
+            />
+          </div>
           <p className="mt-3 text-sm text-muted">
-            Bounded by archived-log backup frequency (every 15 min, see the Cron schedule) and by
-            whether the then-current online redo log itself survives the disaster — Scenario A
-            surfaced this as a real finding, not a bug. See below.
+            {data.rpo_measurement_note ??
+              "Bounded by archived-log backup frequency (every 15 min, see the Cron schedule) and by whether the then-current online redo log itself survives the disaster — Scenario A surfaced this as a real finding, not a bug. See below."}
           </p>
         </Panel>
       </div>
@@ -132,6 +147,15 @@ export default function DrLabPage() {
                   />
                 </div>
               </div>
+              {s.total_recovery_seconds !== undefined && (
+                <div className="grid grid-cols-2 gap-2 rounded border border-border-strong bg-surface-raised p-2">
+                  <Stat label="RMAN execution time" value={`${s.rman_seconds}s`} />
+                  <Stat label="Total recovery time" value={`${s.total_recovery_seconds}s`} />
+                  {s.total_recovery_note && (
+                    <p className="col-span-2 text-xs text-dim">{s.total_recovery_note}</p>
+                  )}
+                </div>
+              )}
               <Stat label="Data loss" value={s.data_loss} mono={false} />
               <div>
                 <div className="mb-1 text-xs text-muted">Procedure</div>

@@ -3,9 +3,37 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Panel, Stat, EmptyState, ErrorState, LoadingPanel, ProgressBar } from "@/components/Panel";
 
+type FreshVerification = {
+  ran_at: string;
+  verified: number;
+  mismatches: number;
+  missing: number;
+  untracked: number;
+  total_checked: number;
+  ok: boolean;
+} | null;
 type ManifestEntry = { sha256: string; size_bytes: number; synced_at: string; verified: boolean };
-type SecondaryManifest = { available: boolean } & Record<string, ManifestEntry | boolean>;
+type SecondaryManifest = { available: boolean; fresh_verification: FreshVerification } & Record<
+  string,
+  ManifestEntry | boolean | FreshVerification
+>;
 type PrimarySize = { available: boolean; total_bytes: number; piece_count: number };
+type Coverage = {
+  primary_piece_count: number;
+  covered_count: number;
+  missing_from_secondary: string[];
+  secondary_only_count: number;
+  secondary_only_bytes: number;
+  fully_covered: boolean;
+};
+type DiskSpace = {
+  total_bytes: number;
+  used_bytes: number;
+  free_bytes: number;
+  level: "ok" | "warn" | "critical";
+  warn_threshold_bytes: number;
+  critical_threshold_bytes: number;
+};
 
 function gb(bytes: number) {
   return (bytes / 1024 / 1024 / 1024).toFixed(2) + " GB";
@@ -14,6 +42,8 @@ function gb(bytes: number) {
 export default function StoragePage() {
   const [manifest, setManifest] = useState<SecondaryManifest | null>(null);
   const [primary, setPrimary] = useState<PrimarySize | null>(null);
+  const [coverage, setCoverage] = useState<Coverage | null>(null);
+  const [disk, setDisk] = useState<DiskSpace | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,10 +53,14 @@ export default function StoragePage() {
     Promise.all([
       apiFetch<SecondaryManifest>("/api/storage/secondary"),
       apiFetch<PrimarySize>("/api/storage/primary-size"),
+      apiFetch<Coverage>("/api/storage/coverage"),
+      apiFetch<DiskSpace>("/api/storage/disk"),
     ])
-      .then(([m, p]) => {
+      .then(([m, p, c, d]) => {
         setManifest(m);
         setPrimary(p);
+        setCoverage(c);
+        setDisk(d);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -58,13 +92,14 @@ export default function StoragePage() {
   }
 
   const pieces = manifest
-    ? (Object.entries(manifest).filter(([k]) => k !== "available") as [string, ManifestEntry][])
+    ? (Object.entries(manifest).filter(([k]) => k !== "available" && k !== "fresh_verification") as [
+        string,
+        ManifestEntry,
+      ][])
     : [];
   const totalSecondaryBytes = pieces.reduce((sum, [, v]) => sum + v.size_bytes, 0);
   const verifiedCount = pieces.filter(([, v]) => v.verified).length;
-  const parity = primary?.available && totalSecondaryBytes > 0
-    ? Math.round((totalSecondaryBytes / primary.total_bytes) * 100)
-    : null;
+  const fresh = manifest?.fresh_verification ?? null;
 
   return (
     <div className="space-y-6">
@@ -82,11 +117,11 @@ export default function StoragePage() {
           )}
         </Panel>
 
-        <Panel title="Secondary copy — SHA-256 verified">
+        <Panel title="Secondary copy — SHA-256">
           {manifest?.available ? (
             <div className="space-y-2">
               <Stat label="Total size" value={gb(totalSecondaryBytes)} />
-              <Stat label="Pieces verified" value={`${verifiedCount} / ${pieces.length}`} />
+              <Stat label="Verified at sync time" value={`${verifiedCount} / ${pieces.length}`} />
             </div>
           ) : (
             <EmptyState message="No data available — secondary sync has not run yet." />
@@ -94,24 +129,87 @@ export default function StoragePage() {
         </Panel>
       </div>
 
-      {parity !== null && (
-        <Panel title="Primary / secondary parity">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Panel title="Backup coverage" live>
+          {coverage && coverage.primary_piece_count > 0 ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted">Primary pieces with a verified secondary copy</span>
+                <span className="font-mono tabular text-text">
+                  {coverage.covered_count} / {coverage.primary_piece_count}
+                </span>
+              </div>
+              <ProgressBar
+                pct={(coverage.covered_count / coverage.primary_piece_count) * 100}
+                tone={coverage.fully_covered ? "ok" : "warn"}
+              />
+              <p className="text-xs text-muted">
+                {coverage.fully_covered
+                  ? "Every backup piece RMAN's catalog currently considers valid has a verified copy in secondary."
+                  : `${coverage.missing_from_secondary.length} piece(s) RMAN currently considers valid have no secondary copy yet: ${coverage.missing_from_secondary.join(", ")}.`}
+              </p>
+              {coverage.secondary_only_count > 0 && (
+                <p className="text-xs text-dim">
+                  Secondary also holds {coverage.secondary_only_count} piece(s) ({gb(coverage.secondary_only_bytes)})
+                  no longer tracked in RMAN&apos;s catalog — safe retention candidates, see{" "}
+                  <code className="font-mono">scripts/backup/retention_secondary.py</code> (dry-run by default).
+                </p>
+              )}
+            </div>
+          ) : (
+            <EmptyState message="No primary pieces in RMAN's catalog yet." />
+          )}
+        </Panel>
+
+        <Panel title="Host disk space (secondary volume)" live>
+          {disk ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted">Free</span>
+                <span className="font-mono tabular text-text">{gb(disk.free_bytes)} / {gb(disk.total_bytes)}</span>
+              </div>
+              <ProgressBar
+                pct={(disk.used_bytes / disk.total_bytes) * 100}
+                tone={disk.level === "critical" ? "crit" : disk.level === "warn" ? "warn" : "ok"}
+              />
+              <p className={`text-xs ${disk.level === "ok" ? "text-muted" : disk.level === "warn" ? "text-warn" : "text-crit-text"}`}>
+                {disk.level === "critical"
+                  ? `Critical: under ${gb(disk.critical_threshold_bytes)} free. The next backup job may fail mid-write — free space or run secondary retention now.`
+                  : disk.level === "warn"
+                    ? `Warning: under ${gb(disk.warn_threshold_bytes)} free. Plan to free space before the next Level 0.`
+                    : "Sufficient free space for upcoming backup jobs."}
+              </p>
+            </div>
+          ) : (
+            <EmptyState message="No data available." />
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="Fresh integrity re-verification" recordedAt={fresh?.ran_at}>
+        {fresh ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted">Secondary total as a share of primary total</span>
-              <span className="font-mono tabular text-text">{parity}%</span>
+              <span className="text-muted">Independent re-hash of every file on disk, matched against the manifest</span>
+              <span className={`font-mono tabular ${fresh.ok ? "text-ok" : "text-crit-text"}`}>
+                {fresh.verified} / {fresh.total_checked} matched
+              </span>
             </div>
-            <ProgressBar pct={Math.min(parity, 100)} tone={parity < 90 ? "warn" : "ok"} />
-            <p className="text-xs text-muted">
-              {parity < 90
-                ? "Secondary is smaller than primary — some current pieces may not be synced yet."
-                : parity > 100
-                  ? "Secondary is larger than primary: it retains every piece ever synced, including ones RMAN's live catalog has since superseded or expired. Not a gap — if anything, a candidate for secondary-side retention cleanup."
-                  : "Secondary matches primary."}
+            {!fresh.ok && (
+              <p className="text-xs text-crit-text">
+                {fresh.mismatches} mismatch(es), {fresh.missing} missing, {fresh.untracked} untracked file(s) found.
+              </p>
+            )}
+            <p className="text-xs text-dim">
+              This is distinct from the &quot;verified at sync time&quot; count above, which only reflects the
+              checksum computed once when each piece was first copied — run{" "}
+              <code className="font-mono">scripts/backup/verify_secondary.sh</code> to refresh this.
             </p>
           </div>
-        </Panel>
-      )}
+        ) : (
+          <EmptyState message="No fresh re-verification has been run yet — scripts/backup/verify_secondary.sh has never executed." />
+        )}
+      </Panel>
 
       <Panel title="Secondary copy manifest">
         {pieces.length === 0 ? (

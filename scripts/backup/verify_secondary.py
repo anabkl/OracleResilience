@@ -14,6 +14,13 @@ its hash, comparing against the manifest, not against oracle-free (which
 may not even be running — this check needs no container, by design, so
 it can also run when verifying what survived a real failure).
 
+Persists its result to verify_report.json next to the manifest (never
+overloading the manifest itself, which records at-sync-time trust, not
+this script's own at-check-time trust) so the dashboard can show *when*
+a fresh re-verification last actually ran and what it found, distinct
+from the manifest's per-piece "verified at sync time" flag — the two are
+different claims and were being conflated in the UI before this change.
+
 Usage: scripts/backup/verify_secondary.py
 Exit codes: 0 = every manifest entry matches a correct, present file.
             1 = at least one mismatch, missing file, or untracked file.
@@ -22,9 +29,11 @@ import hashlib
 import json
 import os
 import sys
+import time
 
 SECONDARY_PATH = os.environ["BACKUP_SECONDARY_PATH"]
 MANIFEST_PATH = os.path.join(SECONDARY_PATH, "manifest.json")
+REPORT_PATH = os.path.join(SECONDARY_PATH, "verify_report.json")
 CHUNK_SIZE = 4 * 1024 * 1024
 
 
@@ -74,6 +83,20 @@ def main() -> int:
 
     print(f"[verify] {ok} verified, {len(mismatches)} mismatch(es), "
           f"{len(missing)} missing, {len(untracked)} untracked.")
+
+    report = {
+        "ran_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "verified": ok,
+        "mismatches": len(mismatches),
+        "missing": len(missing),
+        "untracked": len(untracked),
+        "total_checked": len(manifest),
+        "ok": not (mismatches or missing or untracked),
+    }
+    tmp_path = REPORT_PATH + ".tmp"
+    with open(tmp_path, "w") as f:
+        json.dump(report, f, indent=2)
+    os.replace(tmp_path, REPORT_PATH)
 
     return 1 if (mismatches or missing or untracked) else 0
 

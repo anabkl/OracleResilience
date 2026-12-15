@@ -42,11 +42,19 @@ class Settings(BaseSettings):
         return REPO_ROOT / "evidence" / "metrics" / "dr_lab_results.json"
 
     @property
-    def secondary_manifest_path(self) -> Path:
+    def secondary_dir(self) -> Path:
         relative = Path(self.backup_secondary_path)
         if relative.is_absolute():
-            return relative / "manifest.json"
-        return (REPO_ROOT / relative).resolve() / "manifest.json"
+            return relative
+        return (REPO_ROOT / relative).resolve()
+
+    @property
+    def secondary_manifest_path(self) -> Path:
+        return self.secondary_dir / "manifest.json"
+
+    @property
+    def secondary_verify_report_path(self) -> Path:
+        return self.secondary_dir / "verify_report.json"
 
     @property
     def run_backup_job_script(self) -> Path:

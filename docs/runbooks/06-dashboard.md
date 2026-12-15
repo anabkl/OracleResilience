@@ -116,6 +116,32 @@ fresh, extension-free headless Chromium this session's own Playwright
 tests were using at that moment. Caught live rather than only inferred
 from non-reproduction; the conclusion above stands.
 
+**User-runnable confirmation (added 2026-12-15, in response to the user
+still seeing this in their normal Chrome):** the investigation above is
+inference from logs and a different (extension-free, headless) browser,
+not something done in the user's own browser. Here is a concrete,
+2-minute test the user can run themselves to confirm it independently:
+
+1. Open a Chrome **Incognito window** (`Cmd+Shift+N`) with extensions
+   disabled by default, or: go to `chrome://extensions`, note which
+   security/privacy extensions are enabled (anything scanning pages —
+   ad blockers, "Online Security"/TrafficLight-style tools, privacy
+   scanners), and toggle them off temporarily.
+2. Load the dashboard in that window/profile and open DevTools
+   (`Cmd+Option+J`) → Console, before the page finishes loading.
+3. Compare:
+   - **Warning still appears**, with the same three attributes, even
+     with every extension off → that would mean this is a genuine
+     app-side hydration bug, not extension interference, and should be
+     re-opened as a real finding (re-run `grep -rn "bis_skin_checked\|bis_register\|__processed_" frontend/` to check nothing new was added, and report back).
+   - **Warning disappears** in Incognito/extensions-off → confirms the
+     investigation's conclusion: it's one of the enabled extensions
+     tagging the login form's inputs before React hydrates them. Safe
+     to ignore; re-enable extensions normally afterward.
+4. If narrowing down *which* extension matters, re-enable them one at a
+   time in a normal (non-incognito) window and reload between each —
+   the warning will reappear the moment the responsible one is back on.
+
 **Also found during this same final testing pass:** `cacheComponents:
 true` / `partialPrefetching: true` in `next.config.ts` (the feature
 responsible for the `Date.now()` restriction above) was flagging every
