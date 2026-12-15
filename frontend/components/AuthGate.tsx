@@ -1,7 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getStoredCredentials, storeCredentials, apiFetch } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import {
+  classifyApiError,
+  clearCredentials,
+  getStoredCredentials,
+  storeCredentials,
+  apiFetch,
+} from "@/lib/api";
+
+// Re-validate stored credentials after this much idle time, so a forgotten
+// open tab doesn't hold a working session indefinitely. This is the one
+// concrete mitigation for keeping raw Basic-auth credentials in
+// sessionStorage (see backend/README.md's threat-model note): it bounds
+// the exposure window without the complexity of a server-side session
+// store, which is disproportionate for a localhost-only, single-operator
+// lab tool with no XSS-prone rendering (no dangerouslySetInnerHTML/eval
+// anywhere in this app).
+const IDLE_REVALIDATE_MS = 30 * 60 * 1000;
+
+const MESSAGES: Record<string, string> = {
+  unreachable: "Cannot reach the dashboard API. Is the backend running on port 8001?",
+  invalid_credentials: "Invalid username or password.",
+  database_unavailable: "Signed in, but the Oracle database is currently unreachable.",
+  server_error: "The dashboard API returned an unexpected error. Check the backend logs.",
+};
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [authed, setAuthed] = useState(false);
@@ -9,29 +32,89 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [dbWarning, setDbWarning] = useState<string | null>(null);
+  // Initialized to 0, not Date.now(): reading the clock at render time is
+  // an "unstable value" Next.js 16 refuses to bake into a prerendered
+  // page. Set for real in the effect below, which only runs client-side.
+  const lastActivity = useRef(0);
 
-  useEffect(() => {
+  async function validateStoredCredentials() {
     const creds = getStoredCredentials();
     if (!creds) {
-      setChecked(true);
+      setAuthed(false);
       return;
     }
-    apiFetch("/api/health")
-      .then(() => setAuthed(true))
-      .catch(() => setAuthed(false))
-      .finally(() => setChecked(true));
+    try {
+      await apiFetch("/api/overview/database");
+      setAuthed(true);
+      setDbWarning(null);
+    } catch (err) {
+      const kind = classifyApiError(err);
+      if (kind === "invalid_credentials") {
+        // Expired or rotated credentials: bounce back to the login form
+        // rather than leaving a half-authenticated app on screen.
+        clearCredentials();
+        setAuthed(false);
+        setError("Your session's credentials are no longer valid. Please sign in again.");
+      } else if (kind === "database_unavailable") {
+        // Credentials ARE valid (require_auth runs before the DB query) —
+        // let the user into the app; individual pages show their own
+        // "database unavailable" state per request.
+        setAuthed(true);
+        setDbWarning(MESSAGES.database_unavailable);
+      } else {
+        setAuthed(false);
+        setError(MESSAGES[kind]);
+      }
+    }
+  }
+
+  useEffect(() => {
+    validateStoredCredentials().finally(() => setChecked(true));
   }, []);
+
+  useEffect(() => {
+    lastActivity.current = Date.now();
+    const markActivity = () => {
+      lastActivity.current = Date.now();
+    };
+    const interval = setInterval(() => {
+      if (authed && Date.now() - lastActivity.current > IDLE_REVALIDATE_MS) {
+        validateStoredCredentials();
+      }
+    }, 60 * 1000);
+    window.addEventListener("mousemove", markActivity);
+    window.addEventListener("keydown", markActivity);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("mousemove", markActivity);
+      window.removeEventListener("keydown", markActivity);
+    };
+  }, [authed]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     storeCredentials({ username, password });
     try {
       await apiFetch("/api/overview/database");
       setAuthed(true);
-    } catch {
-      setError("Invalid credentials or API unreachable.");
-      setAuthed(false);
+      setDbWarning(null);
+    } catch (err) {
+      const kind = classifyApiError(err);
+      if (kind === "database_unavailable") {
+        // Valid credentials, Oracle just isn't reachable right now.
+        setAuthed(true);
+        setDbWarning(MESSAGES.database_unavailable);
+      } else {
+        clearCredentials();
+        setAuthed(false);
+        setError(MESSAGES[kind]);
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -39,39 +122,69 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
         <form
           onSubmit={handleSubmit}
-          className="w-80 space-y-4 rounded-lg border border-slate-800 bg-slate-900 p-6"
+          className="w-full max-w-sm space-y-5 rounded-xl border border-slate-800 bg-slate-900 p-8 shadow-xl shadow-black/30"
         >
-          <h1 className="text-lg font-semibold text-slate-100">OracleResilience</h1>
-          <p className="text-sm text-slate-400">Sign in to the dashboard API.</p>
-          <input
-            className="w-full rounded border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username"
-          />
-          <input
-            className="w-full rounded border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100"
-            placeholder="Password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <div>
+            <h1 className="text-xl font-semibold text-slate-100">OracleResilience</h1>
+            <p className="mt-1 text-sm text-slate-400">Sign in to the DBA dashboard.</p>
+          </div>
+          <div className="space-y-3">
+            <label className="block text-sm text-slate-300">
+              Username
+              <input
+                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-sky-500"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                autoFocus
+              />
+            </label>
+            <label className="block text-sm text-slate-300">
+              Password
+              <input
+                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-sky-500"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </label>
+          </div>
+          {error && (
+            <p className="rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
-            className="w-full rounded bg-sky-600 py-2 font-medium text-white hover:bg-sky-500"
+            disabled={submitting}
+            className="w-full rounded-md bg-sky-600 py-2 font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Sign in
+            {submitting ? "Signing in…" : "Sign in"}
           </button>
+          <p className="text-xs text-slate-500">
+            Forgot the password? Run{" "}
+            <code className="rounded bg-slate-800 px-1 py-0.5">
+              scripts/dashboard/manage_credentials.sh show
+            </code>{" "}
+            in your own terminal.
+          </p>
         </form>
       </div>
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {dbWarning && (
+        <div className="border-b border-amber-900 bg-amber-950/60 px-6 py-2 text-sm text-amber-300">
+          {dbWarning}
+        </div>
+      )}
+      {children}
+    </>
+  );
 }

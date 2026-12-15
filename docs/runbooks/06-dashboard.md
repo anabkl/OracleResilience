@@ -61,6 +61,50 @@
    dynamic, live-data pages and doesn't affect functionality or production
    builds.
 
+## Hydration warning investigation (`bis_skin_checked`, `bis_register`, `__processed_<uuid>__`)
+
+Reported symptom: Next.js logging a server/client attribute mismatch
+naming these three attributes on form elements, only in the user's regular
+browser session.
+
+Investigation:
+- None of these attribute names appear anywhere in this repo's source
+  (`grep -rn` across `app/`, `components/`, `lib/` — no matches), and
+  nothing in the codebase sets `suppressHydrationWarning`.
+- Every automated Playwright run in this project (dozens, across dev and
+  production builds, headless Chromium with zero extensions installed)
+  captured full console/`pageerror` output and never once reproduced this
+  warning — including a dedicated rerun specifically checking for console
+  errors after a full login flow against the production build.
+- `bis_skin_checked`/`bis_register` are a long-documented signature of the
+  Bitdefender browser-security extension (TrafficLight/"Online Security"),
+  which scans and tags DOM elements — particularly form inputs — for
+  phishing/malware checks before React can hydrate them, causing exactly
+  this class of attribute-mismatch warning. `__processed_<uuid>__` with a
+  random per-install UUID matches the same pattern from a different class
+  of content-scanning/privacy extension (several use a randomized
+  attribute name specifically to resist fingerprinting of the extension
+  itself).
+- Conclusion: browser-extension interference on the reporting browser
+  profile, not an application bug. Reproduce by opening the dashboard in
+  the same browser's normal profile (extensions enabled) vs. a fresh
+  profile/incognito window with extensions disabled — the warning should
+  disappear in the latter.
+- Not suppressed: suppressing it would also hide a genuine future
+  hydration bug. Left as-is; harmless and dev-only in the one case where
+  the responsible extension is actually installed.
+
+While specifically checking a production build during this investigation,
+a real, unrelated bug was found and fixed: `AuthGate.tsx` initialized a
+`useRef` with `Date.now()`, which Next.js 16's Cache Components prerender
+step rejects outright ("Next.js encountered the unstable value `Date.now()`
+in a Client Component") — `next build` failed completely, dev mode never
+surfaced it. Fixed by initializing the ref to `0` and setting the real
+timestamp inside a `useEffect` (client-only), per Next's own suggested fix.
+Verified both `next build` and a full login flow against `next start`
+(production mode) afterward — zero console errors, identical behavior to
+dev mode.
+
 ## Verification
 
 Full end-to-end Playwright test (headless Chromium) against both servers
