@@ -9,9 +9,10 @@ confirming everything already believed to be fine.
 ## Critical finding: the real `oracle-free` SYS password was committed and pushed
 
 `docs/architecture/environment.md:22` documented the user's actual,
-live university-coursework `oracle-free` container's SYS password in
-plaintext (`ORACLE_PASSWORD=Oracle123`), committed in an earlier session
-and already pushed to the public GitHub remote
+live university-coursework `oracle-free` container's real SYS password
+in plaintext (a short, literal value — not reproduced again here, to
+avoid adding yet another copy of it to the repo), committed in an
+earlier session and already pushed to the public GitHub remote
 (`https://github.com/anabkl/OracleResilience.git`). This directly
 violates CLAUDE.md rule 7 ("the pre-existing instance's own SYS/SYSTEM
 password is never read or stored by this project") — written down once,
@@ -24,9 +25,10 @@ branch's and `main`'s git history and in GitHub's copy of that history —
 removing it from the current file does not remove it from history.
 
 **This needs the user's decision, not mine, on two independent points:**
-1. **Rotate it.** If `oracle-free`'s SYS password is still literally
-   `Oracle123`, treat it as compromised the same way `API_AUTH_PASSWORD`
-   was treated in `06-dashboard.md` — change it to a fresh random value.
+1. **Rotate it.** If `oracle-free`'s SYS password is still the value
+   that was exposed, treat it as compromised the same way
+   `API_AUTH_PASSWORD` was treated in `06-dashboard.md` — change it to a
+   fresh random value.
    This is the standard, low-risk response to an exposed credential and
    doesn't require touching Git history at all.
 2. **Whether to scrub Git history.** Removing an already-pushed secret
