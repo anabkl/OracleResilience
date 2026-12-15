@@ -42,7 +42,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 
 | ID | Criterion | Status |
 |----|---|---|
-| AC-1 | Automated backups complete successfully | Done — `scripts/backup/run_backup_job.sh` executed end-to-end against oracle-free with real success evidence (docs/runbooks/03-backup-automation-engine.md) |
+| AC-1 | Automated backups complete successfully | Done — `scripts/backup/run_backup_job.sh` executed end-to-end against oracle-free for all 4 job types, including via the dashboard's own authenticated trigger button (docs/runbooks/10-final-e2e-testing.md), with real success evidence (docs/runbooks/03-backup-automation-engine.md) |
 | AC-2 | Recovery tests prove usability (not `RESTORE VALIDATE` only — actual restore+recover) | Done — real restore+recover+open+business-data-verify for all 3 scenarios |
 | AC-3 | Full, datafile, and point-in-time recovery scenarios are demonstrated | Done — Scenarios A/B/C all executed for real, see `docs/runbooks/05-disaster-recovery-lab.md` |
 | AC-4 | Observed RPO/RTO are measured against defined targets | Done — all 3 scenarios within ≤60min RTO target, both RMAN execution time and total service recovery time (docs/runbooks/08-rman-dr-final-validation.md); Scenario A surfaced a real RPO boundary (unarchived current redo log), fixed by forcing a log switch before every archivelog backup |

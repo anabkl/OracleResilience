@@ -105,6 +105,30 @@ Verified both `next build` and a full login flow against `next start`
 (production mode) afterward — zero console errors, identical behavior to
 dev mode.
 
+**Real-time confirmation, 2026-12-15:** restarting the dev server during
+final E2E testing (to pick up a `next.config.ts` change — see below) made
+this exact warning fire in the server's own terminal log, with a
+`bis_register` attribute value decoding to a real browser extension ID
+string. The timing — immediately after the dev server (and its HMR
+websocket) restarted — points to an already-open tab in the reporting
+browser's normal profile reconnecting and re-rendering, not the
+fresh, extension-free headless Chromium this session's own Playwright
+tests were using at that moment. Caught live rather than only inferred
+from non-reproduction; the conclusion above stands.
+
+**Also found during this same final testing pass:** `cacheComponents:
+true` / `partialPrefetching: true` in `next.config.ts` (the feature
+responsible for the `Date.now()` restriction above) was flagging every
+single route as a dev-mode "dropped segment: could not validate instant
+navigation" console error, surfaced by a Playwright console-error check
+that earlier manual testing hadn't specifically asserted on. Every page
+in this app is auth-gated and shows live Oracle data — there is no
+static/cacheable content anywhere for Cache Components to actually help
+with — so this was a feature mismatch, not a real bug. Removed both
+flags from `next.config.ts` entirely; re-verified zero console errors
+across a full authenticated session afterward, and `next build` still
+passes clean.
+
 ## Verification
 
 Full end-to-end Playwright test (headless Chromium) against both servers
