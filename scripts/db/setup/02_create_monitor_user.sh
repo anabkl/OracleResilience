@@ -10,6 +10,14 @@
 # SELECT_CATALOG_ROLE (no table/DML privileges anywhere). This is the ONLY
 # account the FastAPI backend is ever allowed to use. It must never be able
 # to run a backup, recovery, or any data-changing operation.
+#
+# Both grants use CONTAINER=ALL deliberately: for a common (C##) user, a
+# role/privilege granted from CDB$ROOT without CONTAINER=ALL only applies
+# in the root container, not inside FREEPDB1 — discovered when the FastAPI
+# backend's first real V$DATABASE query from a FREEPDB1 connection failed
+# with ORA-00942 despite DBA_ROLE_PRIVS showing the role granted; SESSION_ROLES
+# was empty in the PDB session, confirming the role simply wasn't enabled
+# there. Re-granting both with CONTAINER=ALL fixed it immediately.
 set -euo pipefail
 
 : "${RESILIENCE_MONITOR_USER:?RESILIENCE_MONITOR_USER must be set}"
@@ -22,7 +30,7 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE
 ALTER SESSION SET CONTAINER = CDB\$ROOT;
 CREATE USER ${RESILIENCE_MONITOR_USER} IDENTIFIED BY "${RESILIENCE_MONITOR_PASSWORD}" CONTAINER=ALL;
 GRANT CREATE SESSION TO ${RESILIENCE_MONITOR_USER} CONTAINER=ALL;
-GRANT SELECT_CATALOG_ROLE TO ${RESILIENCE_MONITOR_USER};
+GRANT SELECT_CATALOG_ROLE TO ${RESILIENCE_MONITOR_USER} CONTAINER=ALL;
 EXIT;
 EOF
 

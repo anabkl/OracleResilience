@@ -1,0 +1,56 @@
+"""Env-driven settings for the FastAPI backend. No hardcoded values — see
+CLAUDE.md rule 7 and the repo-wide "config via .env" convention. Loaded
+from the repo-root .env (never committed), falling back to real
+environment variables when running inside a container.
+"""
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=str(REPO_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    oracle_container_name: str = "oracle-free"
+    oracle_host_port: int = 1521
+    oracle_pdb_name: str = "FREEPDB1"
+
+    resilience_monitor_user: str
+    resilience_monitor_password: str
+
+    api_auth_username: str
+    api_auth_password: str
+
+    backup_secondary_path: str = "./backups/secondary"
+
+    @property
+    def monitor_dsn(self) -> str:
+        return f"localhost:{self.oracle_host_port}/{self.oracle_pdb_name}"
+
+    @property
+    def job_history_path(self) -> Path:
+        return REPO_ROOT / "evidence" / "metrics" / "job_history.jsonl"
+
+    @property
+    def dr_lab_results_path(self) -> Path:
+        return REPO_ROOT / "evidence" / "metrics" / "dr_lab_results.json"
+
+    @property
+    def secondary_manifest_path(self) -> Path:
+        relative = Path(self.backup_secondary_path)
+        if relative.is_absolute():
+            return relative / "manifest.json"
+        return (REPO_ROOT / relative).resolve() / "manifest.json"
+
+    @property
+    def run_backup_job_script(self) -> Path:
+        return REPO_ROOT / "scripts" / "backup" / "run_backup_job.sh"
+
+
+settings = Settings()

@@ -1,0 +1,42 @@
+{
+  "executed_at": "2026-12-12",
+  "target": "db-recovery (on-demand sandbox, never oracle-free)",
+  "rto_target_minutes": 60,
+  "rpo_target_minutes": 15,
+  "scenarios": [
+    {
+      "id": "A",
+      "name": "Full Database Recovery",
+      "procedure": "SET DBID + RESTORE CONTROLFILE FROM AUTOBACKUP + CATALOG + RESTORE/RECOVER DATABASE + OPEN RESETLOGS, from scratch on a fresh db-recovery instance",
+      "rto_seconds": 46,
+      "rto_measurement_source": "V$RMAN_STATUS (core RMAN work only; excludes one-time container cold-boot and a fixed scripting defect on first attempt)",
+      "within_rto_target": true,
+      "data_loss": "none for business data (2001 clients, 3000 policies, 1500 claims, 3714 payments, 10215 audit rows all matched pre-backup state, including the exact test marker SCN)",
+      "finding": "RMAN-06054: recovery was bounded by the last archived redo log (sequence 44); the then-current, not-yet-archived online redo log of oracle-free was never in any archivelog backup by definition. This is a real RPO boundary, not a bug: RPO depends on archived-log backup frequency AND on whether the current online redo log itself survives the disaster.",
+      "evidence_log": "evidence/logs/dr-lab/scenario_a_full_database_recovery.log"
+    },
+    {
+      "id": "B",
+      "name": "Datafile / Tablespace Recovery",
+      "procedure": "Dedicated throwaway tablespace, OS-level datafile deletion while online (simulated single-disk failure), RESTORE/RECOVER DATAFILE by absolute file number",
+      "rto_seconds": 6,
+      "rto_measurement_source": "V$RMAN_STATUS",
+      "within_rto_target": true,
+      "data_loss": "none — all 3 drill rows recovered; main schema (2001 clients) stayed online throughout, never taken offline",
+      "finding": "RMAN connected at the CDB root cannot resolve a PDB-local tablespace by name for BACKUP/RESTORE/RECOVER TABLESPACE (RMAN-06019) — absolute datafile number works unambiguously regardless of container.",
+      "evidence_log": "evidence/logs/dr-lab/scenario_b_datafile_recovery.log"
+    },
+    {
+      "id": "C",
+      "name": "Point-in-Time Recovery (PITR)",
+      "procedure": "In-place PITR: SHUTDOWN IMMEDIATE + STARTUP MOUNT + SET UNTIL SCN + RESTORE/RECOVER DATABASE + OPEN RESETLOGS",
+      "rto_seconds": 37,
+      "rto_measurement_source": "V$RMAN_STATUS",
+      "within_rto_target": true,
+      "data_loss": "0 rows relative to the chosen recovery point — exactly the intended outcome",
+      "finding": "Verified at the business-data level: a real accidentally-deleted client row (client_id 2002) came back, the 'good' marker row survived, and both post-marker 'bad' rows were correctly discarded.",
+      "evidence_log": "evidence/logs/dr-lab/scenario_c_point_in_time_recovery.log"
+    }
+  ],
+  "source_runbook": "docs/runbooks/05-disaster-recovery-lab.md"
+}

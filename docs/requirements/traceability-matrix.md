@@ -11,7 +11,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | BIZ-1 | Client: insurance company; data = policies, claims, payments | Projects.pdf p.1 | Implemented (schema) |
 | BIZ-2 | Problem: no fully automated backup strategy, no verified recovery procedures | Projects.pdf p.1 | — |
 | BIZ-3 | Mission: design, automate, secure, validate complete Oracle backup/recovery solution with **measurable** recovery objectives | Projects.pdf p.1 | — |
-| BIZ-4 | Mandatory architecture: Oracle (ARCHIVELOG) → RMAN engine → primary backup storage → separate backup copy → recovery environment → verification/reporting | Projects.pdf p.1 | Designed |
+| BIZ-4 | Mandatory architecture: Oracle (ARCHIVELOG) → RMAN engine → primary backup storage → separate backup copy → recovery environment → verification/reporting | Projects.pdf p.1 | Done — every stage implemented and executed for real, reporting via the FastAPI/Next.js dashboard (docs/runbooks/06-dashboard.md) |
 | BIZ-5 | Tools: Oracle DB Free or licensed 19c, RMAN, SQLcl, Bash, Python, Cron, Linux, Git | Projects.pdf p.2 | Decided |
 
 ## B. Technical Specifications (Projects.pdf §Project 02)
@@ -22,7 +22,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | TS-2 | Archived redo log management | Done — ARCHIVELOG mode + 4GB FRA enabled on oracle-free; `rman/backup/archivelog_only.rman` backs up unbacked redo on demand |
 | TS-3 | Automated scheduling | Done — `scripts/backup/run_backup_job.sh` is the single entry point Cron calls; schedule defined in `scheduler/crontab.oracleresilience` (not auto-installed; see its header) |
 | TS-4 | Retention policies | Done — `CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS` applied and verified via `SHOW ALL` |
-| TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` (RESTORE ... VALIDATE) executed successfully; real restore+recover verification still pending (Task #10) |
+| TS-5 | Backup verification | Done — `rman/validation/validate_restore.rman` executed successfully, plus real restore+recover+open+business-data verification across all 3 DR Lab scenarios (docs/runbooks/05-disaster-recovery-lab.md) |
 | TS-6 | Error notifications | Done — `scripts/backup/notify.sh` (webhook-based, graceful no-op when unconfigured) wired into every job run |
 | TS-7 | Separate backup storage | Done — `scripts/backup/sync_secondary.py`: `docker cp` export + independent SHA-256 verification; executed for real, 22/22 pieces verified (docs/runbooks/03-backup-automation-engine.md) |
 | TS-8 | Documented restoration procedures | Done — `docs/runbooks/05-disaster-recovery-lab.md` |
