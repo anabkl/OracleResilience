@@ -3,7 +3,21 @@
 # "last backed-up redo" and "now" inside the RPO target — this, not the
 # datafile incrementals, is what actually bounds RPO.
 #
+# SQL 'ALTER SYSTEM ARCHIVE LOG CURRENT' first: without it, this job only
+# ever backs up logs that have *already* switched on their own, which on a
+# low-write-volume lab database can take far longer than the RPO window —
+# the current online redo log (whatever hasn't switched yet) stays
+# completely unprotected regardless of how often this job runs. This is
+# the exact gap DR Lab Scenario A's RMAN-06054 surfaced
+# (docs/runbooks/05-disaster-recovery-lab.md): recovery was bounded by the
+# last *archived* sequence, not the last *backed-up* one. Forcing the
+# switch here closes it — every run now guarantees everything committed
+# up to "now" is in an archived (and then backed-up) log, cheaply, since
+# redo logs are small at this lab's write volume.
+#
 # &1 = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+
+SQL 'ALTER SYSTEM ARCHIVE LOG CURRENT';
 
 BACKUP ARCHIVELOG ALL
   FORMAT '&1/%d_ARC_%U.bkp'

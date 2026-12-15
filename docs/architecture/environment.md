@@ -19,7 +19,7 @@ Audited 2026-12-12, non-destructively, via `uname`, `sw_vers`, `sysctl`, `df`, `
 
 ## Existing Docker state (do not touch)
 
-- Running: `oracle-free` (gvenzl/oracle-free:latest, port **1521**, env `ORACLE_SID=FREE`, `ORACLE_PASSWORD=Oracle123`, **no bind-mounted volume** — its data lives in the container's writable layer only). This is the user's existing university-lab database.
+- Running: `oracle-free` (gvenzl/oracle-free:latest, port **1521**, env `ORACLE_SID=FREE`, **no bind-mounted volume** — its data lives in the container's writable layer only). This is the user's existing university-lab database. Its SYS/SYSTEM password is deliberately never recorded in this repo (CLAUDE.md rule 7) — an earlier version of this line did record it in plaintext; redacted 2026-12-15 during the security audit (docs/runbooks/09-security-audit.md). That value was already pushed to the public GitHub remote in prior commits and should be treated as exposed — see the audit doc for the recommended response.
 - Also running: several Supabase project stacks and a "neuralforex" stack unrelated to this project, consuming additional Docker VM memory.
 - `docker stats` at audit time: `oracle-free` alone = **2.38 GiB** of the 3.83 GiB Docker VM limit; combined with other running containers, headroom was **under 1 GiB**.
 - Decision taken with the user (see ADR-0001): **OracleResilience will not run its Oracle container at the same time as `oracle-free`.** The user stops `oracle-free` manually before an OracleResilience session and restarts it afterward for their coursework. Claude Code will never stop/start `oracle-free` without asking first, each time.

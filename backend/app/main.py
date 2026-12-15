@@ -7,8 +7,10 @@ oracle-free — see docs/architecture/architecture.md's backend note.
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import oracledb
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.db import close_pool, init_pool
 from app.routers import backups, dr_lab, overview, storage
@@ -25,7 +27,7 @@ app = FastAPI(title="OracleResilience Dashboard API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
     allow_credentials=True,
@@ -35,6 +37,19 @@ app.include_router(overview.router)
 app.include_router(backups.router)
 app.include_router(storage.router)
 app.include_router(dr_lab.router)
+
+
+@app.exception_handler(oracledb.Error)
+def oracle_unavailable(request: Request, exc: oracledb.Error) -> JSONResponse:
+    # Distinguishable from a 401 (bad credentials, raised by require_auth
+    # before any route body runs) and from an unhandled 500 (an actual bug):
+    # the caller authenticated fine, but Oracle itself is unreachable or
+    # the query failed. The frontend shows this as "database unavailable",
+    # never as "invalid credentials".
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Oracle database unavailable", "error": str(exc)},
+    )
 
 
 @app.get("/api/health")

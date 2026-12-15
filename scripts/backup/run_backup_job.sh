@@ -38,6 +38,7 @@ CONTAINER="${ORACLE_CONTAINER_NAME:-oracle-free}"
 MAX_RETRIES="${BACKUP_MAX_RETRIES:-2}"
 RETRY_DELAY_SECONDS="${BACKUP_RETRY_DELAY_SECONDS:-30}"
 
+acquire_pipeline_lock
 acquire_lock "backup_job"
 
 JOB_ID="${JOB_TYPE}_$(date -u +%Y%m%dT%H%M%SZ)"

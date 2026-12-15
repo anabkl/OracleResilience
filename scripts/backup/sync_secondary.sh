@@ -15,7 +15,7 @@ load_env
 CONTAINER="${ORACLE_CONTAINER_NAME:-oracle-free}"
 require_container_running "${CONTAINER}"
 
-acquire_lock "sync_secondary"
+acquire_pipeline_lock
 
 log_info "Syncing new backup pieces from ${CONTAINER}:${BACKUP_PRIMARY_PATH} to ${BACKUP_SECONDARY_PATH}..."
 STATUS=0

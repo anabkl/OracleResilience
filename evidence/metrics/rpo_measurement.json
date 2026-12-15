@@ -1,0 +1,28 @@
+{
+  "measured_at": "2026-12-15T14:09:04Z",
+  "marker": {
+    "transaction_uid": "MARK-93cd013766ff45c0954b716ea6a2d62c",
+    "client_id": 2263,
+    "scn": 12720888,
+    "event_timestamp": "2026-12-15T14:08:56.483651",
+    "note": "RPO measurement marker"
+  },
+  "marker_to_protected_latency_seconds": 8.402,
+  "marker_measurement_note": "Time from this single real transaction's commit to the completion of the real archivelog job (forced log switch + backup + secondary sync, scripts/backup/run_backup_job.sh) that captured it. A concrete, single-instance proof point, not a statistical estimate.",
+  "all_runs_gap_stats_seconds": {
+    "sample_size": 10,
+    "gap_count": 9,
+    "min_gap_seconds": 23.585,
+    "max_gap_seconds": 207846.164,
+    "mean_gap_seconds": 27167.936222222223,
+    "max_gap_minutes": 3464.102733333333
+  },
+  "all_runs_gap_note": "Gaps between EVERY successful archivelog completion recorded so far, including manual/on-demand runs during development \u2014 dominated by how this project was tested, not by what cron would actually achieve live. Do not read this as 'the system's RPO' \u2014 see cron_only_gap_stats_seconds instead.",
+  "cron_only_gap_stats_seconds": {
+    "sample_size": 1,
+    "note": "Fewer than 2 successful cron-triggered archivelog completions in job_history.jsonl \u2014 not enough real history yet for a scheduling-gap statistic."
+  },
+  "cron_only_gap_note": "Gaps between successful archivelog completions where the job environment set OR_TRIGGERED_BY=cron (scheduler/crontab.oracleresilience) \u2014 the only number that actually answers 'what RPO does the live, unattended schedule achieve', including any real failed-job or scheduling-delay effects. Needs cron actually installed and running for a while first (docs/runbooks/07-cron-validation.md) \u2014 until then this has too small a sample to mean anything, reported honestly as such rather than papered over with the all-runs number.",
+  "worst_case_rpo_minutes": null,
+  "worst_case_rpo_note": "Set only from cron_only_gap_stats_seconds, never from all_runs_gap_stats_seconds \u2014 null until cron has been live long enough to produce at least 2 real unattended completions."
+}

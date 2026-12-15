@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { Card, Stat, Badge } from "@/components/Card";
+import { Panel, Stat, StatusPill, ProgressBar, ErrorState, LoadingPanel } from "@/components/Panel";
 
 type DatabaseStatus = {
   database: { name: string; open_mode: string; log_mode: string; database_role: string };
@@ -29,8 +29,11 @@ export default function OverviewPage() {
   const [fra, setFra] = useState<Fra | null>(null);
   const [tablespaces, setTablespaces] = useState<Tablespace[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(null);
     Promise.all([
       apiFetch<DatabaseStatus>("/api/overview/database"),
       apiFetch<Pdb[]>("/api/overview/pdbs"),
@@ -43,92 +46,120 @@ export default function OverviewPage() {
         setFra(fra);
         setTablespaces(tablespaces);
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
   if (error) {
-    return <p className="text-red-400">Failed to load: {error}</p>;
+    return (
+      <div className="space-y-6">
+        <h1 className="text-xl font-semibold text-text">Overview</h1>
+        <ErrorState message={`Failed to load live status: ${error}`} onRetry={load} />
+      </div>
+    );
   }
-  if (!db) {
-    return <p className="text-slate-400">Loading live status from oracle-free…</p>;
+
+  if (loading || !db) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-xl font-semibold text-text">Overview</h1>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <LoadingPanel />
+          <LoadingPanel />
+          <LoadingPanel />
+        </div>
+      </div>
+    );
   }
+
+  const maxTablespace = Math.max(1, ...tablespaces.map((t) => t.size_mb));
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Overview — live from oracle-free</h1>
+      <h1 className="text-xl font-semibold text-text">Overview</h1>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card title="Database">
+        <Panel title="Database" live>
           <div className="space-y-2">
             <Stat label="Name" value={db.database.name} />
-            <Stat label="Open mode" value={<Badge status={db.database.open_mode} />} />
-            <Stat label="Log mode" value={<Badge status={db.database.log_mode} />} />
+            <Stat label="Open mode" value={<StatusPill status={db.database.open_mode} />} mono={false} />
+            <Stat label="Log mode" value={<StatusPill status={db.database.log_mode} />} mono={false} />
             <Stat label="Role" value={db.database.database_role} />
           </div>
-        </Card>
+        </Panel>
 
-        <Card title="Instance">
+        <Panel title="Instance" live>
           <div className="space-y-2">
             <Stat label="Instance" value={db.instance.instance_name} />
-            <Stat label="Status" value={<Badge status={db.instance.status} />} />
+            <Stat label="Status" value={<StatusPill status={db.instance.status} />} mono={false} />
             <Stat label="Version" value={db.instance.version_full} />
             <Stat label="Archiver" value={db.instance.archiver} />
           </div>
-        </Card>
+        </Panel>
 
-        <Card title="Fast Recovery Area">
+        <Panel title="Fast Recovery Area" live>
           {fra?.configured ? (
-            <div className="space-y-2">
-              <Stat label="Used" value={`${fra.used_pct}% (${gb(fra.space_used)} / ${gb(fra.space_limit)})`} />
+            <div className="space-y-3">
+              <Stat
+                label="Used"
+                value={`${fra.used_pct}% · ${gb(fra.space_used)} / ${gb(fra.space_limit)}`}
+              />
+              <ProgressBar
+                pct={fra.used_pct ?? 0}
+                tone={(fra.used_pct ?? 0) > 85 ? "crit" : (fra.used_pct ?? 0) > 65 ? "warn" : "ok"}
+              />
               <Stat label="Files" value={fra.number_of_files} />
             </div>
           ) : (
-            <p className="text-sm text-slate-500">No data available.</p>
+            <p className="text-sm text-muted">No data available.</p>
           )}
-        </Card>
+        </Panel>
       </div>
 
-      <Card title="Pluggable Databases">
+      <Panel title="Pluggable databases" live>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-slate-500">
-              <th className="pb-2">Name</th>
-              <th className="pb-2">Open mode</th>
-              <th className="pb-2">Restricted</th>
+            <tr className="text-left text-muted">
+              <th className="pb-2 font-normal">Name</th>
+              <th className="pb-2 font-normal">Open mode</th>
+              <th className="pb-2 font-normal">Restricted</th>
             </tr>
           </thead>
           <tbody>
             {pdbs.map((p) => (
-              <tr key={p.name} className="border-t border-slate-800">
-                <td className="py-2">{p.name}</td>
+              <tr key={p.name} className="border-t border-border">
+                <td className="py-2 font-mono">{p.name}</td>
                 <td className="py-2">
-                  <Badge status={p.open_mode} />
+                  <StatusPill status={p.open_mode} />
                 </td>
-                <td className="py-2">{p.restricted}</td>
+                <td className="py-2 font-mono text-muted">{p.restricted}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </Card>
+      </Panel>
 
-      <Card title="Tablespace usage">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-slate-500">
-              <th className="pb-2">Tablespace</th>
-              <th className="pb-2">Size (MB)</th>
-            </tr>
-          </thead>
-          <tbody>
+      <Panel title="Tablespace usage" live>
+        {tablespaces.length === 0 ? (
+          <p className="text-sm text-muted">No data available.</p>
+        ) : (
+          <div className="space-y-2">
             {tablespaces.map((t) => (
-              <tr key={t.tablespace_name} className="border-t border-slate-800">
-                <td className="py-2">{t.tablespace_name}</td>
-                <td className="py-2">{t.size_mb}</td>
-              </tr>
+              <div key={t.tablespace_name} className="flex items-center gap-3 text-sm">
+                <div className="w-40 shrink-0 truncate text-text">{t.tablespace_name}</div>
+                <div className="flex-1">
+                  <ProgressBar pct={(t.size_mb / maxTablespace) * 100} />
+                </div>
+                <div className="w-20 shrink-0 text-right font-mono text-muted">{t.size_mb} MB</div>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </Card>
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }
