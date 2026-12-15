@@ -122,30 +122,33 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-sm space-y-5 rounded-xl border border-slate-800 bg-slate-900 p-8 shadow-xl shadow-black/30"
+          className="w-full max-w-sm space-y-5 rounded border border-border bg-surface p-8"
         >
           <div>
-            <h1 className="text-xl font-semibold text-slate-100">OracleResilience</h1>
-            <p className="mt-1 text-sm text-slate-400">Sign in to the DBA dashboard.</p>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
+              <h1 className="text-lg font-semibold text-text">OracleResilience</h1>
+            </div>
+            <p className="font-mono text-xs text-dim">oracle-free · FREEPDB1</p>
           </div>
           <div className="space-y-3">
-            <label className="block text-sm text-slate-300">
+            <label className="block text-sm text-muted">
               Username
               <input
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-sky-500"
+                className="mt-1 w-full rounded border border-border-strong bg-surface-raised px-3 py-2 text-text outline-none focus:border-accent"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"
                 autoFocus
               />
             </label>
-            <label className="block text-sm text-slate-300">
+            <label className="block text-sm text-muted">
               Password
               <input
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-sky-500"
+                className="mt-1 w-full rounded border border-border-strong bg-surface-raised px-3 py-2 text-text outline-none focus:border-accent"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -154,20 +157,20 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
             </label>
           </div>
           {error && (
-            <p className="rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+            <p className="rounded border border-crit-dim bg-crit-dim/10 px-3 py-2 text-sm text-crit-text">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-sky-600 py-2 font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded bg-accent-strong py-2 font-medium text-text transition-colors hover:bg-accent-dim disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-dim">
             Forgot the password? Run{" "}
-            <code className="rounded bg-slate-800 px-1 py-0.5">
+            <code className="rounded bg-surface-raised px-1 py-0.5 font-mono">
               scripts/dashboard/manage_credentials.sh show
             </code>{" "}
             in your own terminal.
@@ -180,7 +183,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {dbWarning && (
-        <div className="border-b border-amber-900 bg-amber-950/60 px-6 py-2 text-sm text-amber-300">
+        <div className="border-b border-warn-dim bg-warn-dim/20 px-6 py-2 text-sm text-warn">
           {dbWarning}
         </div>
       )}
