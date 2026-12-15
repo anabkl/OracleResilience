@@ -9,8 +9,8 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | ID | Requirement | Source | Status |
 |----|---|---|---|
 | BIZ-1 | Client: insurance company; data = policies, claims, payments | Projects.pdf p.1 | Implemented (schema) |
-| BIZ-2 | Problem: no fully automated backup strategy, no verified recovery procedures | Projects.pdf p.1 | — |
-| BIZ-3 | Mission: design, automate, secure, validate complete Oracle backup/recovery solution with **measurable** recovery objectives | Projects.pdf p.1 | — |
+| BIZ-2 | Problem: no fully automated backup strategy, no verified recovery procedures | Projects.pdf p.1 | Addressed — the automation engine (TS-3/IMPL-4) and all 3 verified recovery scenarios (AC-2/AC-3) are the actual solution to this stated problem |
+| BIZ-3 | Mission: design, automate, secure, validate complete Oracle backup/recovery solution with **measurable** recovery objectives | Projects.pdf p.1 | Addressed — RPO/RTO defined before testing (IMPL-2) and measured for real per scenario (AC-4); security audited (GEN-7) |
 | BIZ-4 | Mandatory architecture: Oracle (ARCHIVELOG) → RMAN engine → primary backup storage → separate backup copy → recovery environment → verification/reporting | Projects.pdf p.1 | Done — every stage implemented and executed for real, reporting via the FastAPI/Next.js dashboard (docs/runbooks/06-dashboard.md) |
 | BIZ-5 | Tools: Oracle DB Free or licensed 19c, RMAN, SQLcl, Bash, Python, Cron, Linux, Git | Projects.pdf p.2 | Decided |
 
@@ -53,8 +53,8 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 |----|---|---|
 | DLV-1 | Technical report 25–40 pages (excl. appendices), 16 mandated sections (Guidelines §6 Deliverable 1) | Not Started |
 | DLV-2 | Defense presentation, 12–15 slides, 12 mandated topics (Guidelines §6 Deliverable 2) | Not Started |
-| DLV-3 | Complete source code/scripts, organized, with execution instructions | In Progress |
-| DLV-4 | GitHub/GitLab repo: README, prerequisites, install instructions, diagrams, test scenarios, evidence, report PDF, presentation. No secrets published. | In Progress |
+| DLV-3 | Complete source code/scripts, organized, with execution instructions | Done — README.md has fresh-machine setup, exact startup/shutdown commands, credential setup, and all local URLs; `docs/runbooks/` has the real executed procedure for every component |
+| DLV-4 | GitHub/GitLab repo: README, prerequisites, install instructions, diagrams, test scenarios, evidence, report PDF, presentation. No secrets published. | In Progress — README/prerequisites/install/test-scenarios/evidence all present and current; architecture diagrams (GEN-4), report PDF (DLV-1), and presentation (DLV-2) are the remaining gaps. One real secrets-publication issue was found and fixed this session, see GEN-7 |
 | DLV-5 | Working technical demonstration covering: main functionality, automation execution, ≥1 realistic business scenario, behavior under a relevant error/incident, results/KPIs | Not Started |
 
 ## F. General Guidelines — cross-cutting mandatory rules
@@ -65,8 +65,8 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | GEN-2 | Document responsibility distribution within team | Guidelines §3 | Deferred — user to supply real team member names; do not invent them (§17 rule) |
 | GEN-3 | Architecture must identify: HW/SW components, role of each, interactions, data/comm flows, security mechanisms, technical dependencies, reliability/maintainability choices | Guidelines §4.1 | In Progress (architecture.md) |
 | GEN-4 | Provide overall system architecture diagram + relevant supplementary diagrams | Guidelines §4.1 | Not Started |
-| GEN-5 | Functional implementation: must be actually built and demonstrable, not a tutorial install | Guidelines §4.2 | Not Started |
-| GEN-6 | Scripts: structured, readable, documented, organized in directories, git-versioned, tested, reusable, no hardcoded secrets | Guidelines §4.3 | In Progress (repo skeleton) |
+| GEN-5 | Functional implementation: must be actually built and demonstrable, not a tutorial install | Guidelines §4.2 | Done — RMAN engine, automation, DR Lab, and dashboard are all real, running, demonstrable software exercised against the real oracle-free database this session, not a tutorial walkthrough |
+| GEN-6 | Scripts: structured, readable, documented, organized in directories, git-versioned, tested, reusable, no hardcoded secrets | Guidelines §4.3 | Done — rman/scripts/scheduler/backend/frontend all organized by concern, git-versioned on a feature branch, no hardcoded secrets (verified in the security audit, docs/runbooks/09-security-audit.md), tested via direct invocation across this whole validation pass |
 | GEN-7 | Security: least privilege, account/access management, protect sensitive info, separate environments, log important operations, secure credentials, Oracle licensing compliance, test/anonymized data only | Guidelines §4.4 | Verified — least-privilege confirmed live via V$PWFILE_USERS/DBA_ROLE_PRIVS, dependency licenses reviewed (all MIT/BSD/Apache-2.0), full git-history secret scan done. One real finding: the live `oracle-free` SYS password had been committed to `docs/architecture/environment.md` and pushed to GitHub in an earlier session — redacted from the file this session, but rotating the password and any git-history scrub are the user's decision (docs/runbooks/09-security-audit.md) |
 | GEN-8 | Measurable results before testing: define indicators first (RPO, RTO, MTTD, MTTR, success rate, durations, storage, error counts, etc.), then present actual measured results, not unsupported claims | Guidelines §4.5 | Pending (measurement methodology doc) |
 | GEN-9 | 4-week schedule: Wk1 analysis/design/env; Wk2 install/config/dev (first working version); Wk3 integration/testing/incident sim/measurement; Wk4 polish/docs/deliverables/defense | Guidelines §5 | Wk1 in progress |
