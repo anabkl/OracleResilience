@@ -151,3 +151,77 @@ remains open until the user runs `scripts/scheduler/install_crontab.sh`
 themselves (after resolving blocker 1) and the next `*/15` cycle produces
 a clean `evidence/logs/cron_archivelog.log` entry instead of the current
 "Operation not permitted" lines.
+
+## 2026-12-15 follow-up: a real duplication bug, a trigger-source fix, and your guided install
+
+A real crontab check on this machine during this follow-up found the
+live crontab still holds the **original 4 lines from before this
+project's marker-based installer existed** — installed by hand, per this
+project's own earlier-documented manual instructions, with no
+`# >>> OracleResilience managed block >>>` markers around them.
+`install_crontab.sh`, as written, only ever replaced content *between*
+those markers — it would have left these unmarked legacy lines in place
+and additionally installed a second, marker-wrapped copy of the same 4
+jobs on top, running everything twice. `install_crontab.sh` now detects
+and removes legacy, unmarked OracleResilience lines (matched narrowly —
+an `OR_REPO=` assignment or any line invoking
+`scripts/backup/run_backup_job.sh`, plus the comment header immediately
+above) before installing the managed block, every run. Verified safe
+with `--preview` (shows the exact lines it would remove without writing
+anything) against this machine's real, live crontab: correctly
+identified and would have removed all 4 legacy job lines, the
+`OR_REPO=` line, and the full comment header above them — confirmed by
+hand that nothing else was in the crontab to accidentally catch.
+
+Also added: `scripts/backup/record_job_history.py` now records
+`triggered_by` — `"cron"` if the environment that invoked the job set
+`OR_TRIGGERED_BY=cron` (now set once, for every job line, in
+`scheduler/crontab.oracleresilience` itself), `"manual"` otherwise. This
+is the only way to actually tell "a real unattended scheduled run
+happened" apart from "someone ran the script by hand" — tested directly:
+`OR_TRIGGERED_BY=cron scripts/backup/run_backup_job.sh archivelog`
+produced a `job_history.jsonl` record with `"triggered_by": "cron"`, a
+real `SUCCESS`, in 11.4s.
+
+**This session deliberately did not write to your live crontab** — this
+project's own stated convention is to never touch your system crontab
+without being asked, and your own review asked to be guided through this
+interactively rather than have it done silently. Here's exactly what to
+do, in order:
+
+### Step 1 — Full Disk Access for cron (GUI, one-time)
+
+System Settings → Privacy & Security → Full Disk Access → add
+`/usr/sbin/cron` (click `+`, press `Cmd+Shift+G`, type `/usr/sbin/cron`,
+select it) → toggle it on. This is what was blocking every `*/15` firing
+with `Operation not permitted` even before any fixes in this pass.
+
+### Step 2 — preview, then install, from your own interactive terminal
+
+```bash
+cd ~/Desktop/Oracle_Projet/OracleResilience
+scripts/scheduler/install_crontab.sh --preview   # read-only, confirm what it would change
+scripts/scheduler/install_crontab.sh             # writes; backs up your current crontab first
+crontab -l                                       # confirm: your 4 jobs, no duplicates, under the markers
+```
+
+If the install step hangs (blocker 2 above, observed once before, cause
+unconfirmed): running it from an interactive terminal — rather than
+however it was attempted previously — is specifically so any macOS
+authorization prompt has somewhere to appear. If it hangs with nothing
+visible, Ctrl+C and tell me what you saw; don't leave it running
+indefinitely.
+
+### Step 3 — wait for one real `*/15` cycle, then verify
+
+```bash
+tail -5 evidence/logs/cron_archivelog.log        # should show a clean run, not "Operation not permitted"
+tail -1 evidence/metrics/job_history.jsonl | python3 -m json.tool   # "triggered_by": "cron", "overall_status": "SUCCESS"
+```
+
+Only once you've seen `"triggered_by": "cron"` with a `SUCCESS` status in
+`job_history.jsonl` — produced by cron actually firing, not by anyone
+running the script by hand in the meantime — is "a real successful
+unattended scheduled backup" actually verified. Until then this item
+stays **not yet verified**, regardless of how correct the schedule file
+looks on paper.

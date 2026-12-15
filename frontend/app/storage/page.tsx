@@ -145,16 +145,26 @@ export default function StoragePage() {
               />
               <p className="text-xs text-muted">
                 {coverage.fully_covered
-                  ? "Every backup piece RMAN's catalog currently considers valid has a verified copy in secondary."
+                  ? "Every backup piece RMAN's catalog currently considers valid has a verified copy in secondary. This is not a guarantee the full recovery window is coverable — see note below."
                   : `${coverage.missing_from_secondary.length} piece(s) RMAN currently considers valid have no secondary copy yet: ${coverage.missing_from_secondary.join(", ")}.`}
               </p>
               {coverage.secondary_only_count > 0 && (
                 <p className="text-xs text-dim">
                   Secondary also holds {coverage.secondary_only_count} piece(s) ({gb(coverage.secondary_only_bytes)})
-                  no longer tracked in RMAN&apos;s catalog — safe retention candidates, see{" "}
-                  <code className="font-mono">scripts/backup/retention_secondary.py</code> (dry-run by default).
+                  with no catalog trace on primary. <strong>Not retention candidates</strong> — an
+                  isolated recovery-chain test proved several of these are real, intact, still-needed
+                  backups RMAN&apos;s own catalog has simply lost track of (see{" "}
+                  <code className="font-mono">docs/runbooks/12-uncataloged-pieces-investigation.md</code>).
+                  Retention decisions now come only from RMAN&apos;s own <code className="font-mono">REPORT OBSOLETE</code>{" "}
+                  (<code className="font-mono">scripts/backup/retention_secondary.py</code>, dry-run by
+                  default, zero candidates right now).
                 </p>
               )}
+              <p className="text-xs text-dim">
+                Coverage measures piece-presence only — it is not proof the full 7-day recovery
+                window is actually coverable (a required piece that was never backed up at all
+                would never appear as &quot;missing&quot; here either).
+              </p>
             </div>
           ) : (
             <EmptyState message="No primary pieces in RMAN's catalog yet." />

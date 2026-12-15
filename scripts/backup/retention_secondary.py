@@ -2,78 +2,152 @@
 """OracleResilience — safe retention cleanup for the secondary backup
 copy. The secondary copy (scripts/backup/sync_secondary.py) only ever
 adds pieces, never removes any — it's a trust boundary, not a mirror of
-primary's lifecycle. That's why it legitimately grows past primary's own
-reported size over time (see the Storage dashboard's "coverage" panel).
-Left unmanaged forever, it eventually exhausts host disk.
+primary's lifecycle. Left unmanaged forever, it eventually exhausts host
+disk, which is the real problem this script addresses.
 
-This script never invents its own idea of "old enough to delete." It
-mirrors a decision RMAN itself has *already made*: a piece is a
-candidate only if it no longer appears in RMAN's own catalog
-(`V$BACKUP_PIECE WHERE status='A'`) — the authoritative record of what
-RMAN currently considers valid and needed for the configured 7-day
-recovery window (`docs/architecture/rpo-rto-targets.md`).
+**Design history, and why it changed (read before touching this file):**
+An earlier version of this script treated "this piece's filename is
+absent from `V$BACKUP_PIECE WHERE status='A'`" as proof of obsolescence.
+An independent technical review correctly rejected that: catalog-row
+absence is not the same claim as "RMAN's retention policy has decided
+this is obsolete." Investigating a real discrepancy this caused (see
+docs/runbooks/11-storage-dashboard-hardening.md and
+docs/runbooks/12-uncataloged-pieces-investigation.md) found:
+  - No evidence of controlfile circular-record aging (the BACKUP PIECE
+    record section was at 64/1006 — nowhere near full — and
+    CONTROL_FILE_RECORD_KEEP_TIME, at 7 days, had not even elapsed for
+    the affected pieces).
+  - A real CONTAINER_DATA visibility gap in the monitoring account
+    explained most of the original "missing" pieces (31 of 40) — they
+    were fully cataloged, just invisible to a PDB-scoped or
+    improperly-scoped CDB$ROOT query. `CONTAINERS(V$BACKUP_PIECE)` is
+    the correct, complete view (see scripts/backup/storage_inventory.py).
+  - The remaining 9 pieces genuinely have zero catalog trace anywhere —
+    but a from-scratch isolated restore in db-recovery, targeting a
+    point in time only their generation covers, used several of them for
+    real and produced a correct, fully consistent database (2001
+    clients, 3000 policies, data timestamped through the expected
+    point). They are real, intact, needed backups that RMAN's own
+    bookkeeping has simply forgotten — not obsolete ones.
 
-**Why this queries the catalog and not primary's physical directory**
-(an earlier version of this script did the latter): investigating this
-during a validation pass found that without a dedicated RMAN recovery
-catalog (correctly avoided here for a lab-scale resource budget — see
-docs/architecture/environment.md), the controlfile's own circular
-backup-record bookkeeping can silently age a piece's record out of
-`V$BACKUP_PIECE` under write pressure from this project's 15-minute
-archivelog cadence, well before `DELETE OBSOLETE`/`EXPIRED` ever gets a
-chance to act on it — so the physical file on primary becomes an orphan
-RMAN no longer even knows to try deleting. Comparing secondary against
-primary's physical directory listing would therefore never flag these
-orphans (the file is still sitting right there), permanently
-under-cleaning secondary too. Comparing against the catalog instead
-correctly treats "RMAN no longer tracks this piece at all" as the
-removal signal, regardless of whether the orphaned file happens to still
-exist on primary. See docs/runbooks/11-storage-dashboard-hardening.md
-for the full writeup of this finding.
+This script now asks RMAN itself, the only authoritative source: `REPORT
+OBSOLETE` (rman/validation/report_obsolete.rman), which evaluates the
+REAL, currently-configured recovery-window policy against RMAN's own
+catalog. A piece this script ever proposes for deletion must be named in
+that report's real output, captured fresh at run time — never inferred
+from catalog-row absence, which this investigation showed can be present
+for entirely different, unrelated reasons. A piece with zero catalog
+trace is never a deletion candidate here, regardless of flags — see
+scripts/backup/storage_inventory.py for surfacing those for manual
+review instead.
 
-Safety model (non-negotiable, per the brief's explicit "require my
-approval before deleting anything"):
-  - DEFAULT MODE IS DRY RUN. This script never deletes unless the
-    caller explicitly passes --delete, every single time it's run. There
-    is no "remember my choice" / no cron wiring for this at all — it is
-    a manual, human-reviewed operation only.
-  - Even with --delete, it only ever removes files whose catalog record
-    is absent right now, recomputed fresh at run time, never cached.
+Safety model (non-negotiable):
+  - DEFAULT MODE IS DRY RUN. Deletion requires --delete AND
+    --confirm-candidates <path>, where <path> must be a candidates file
+    this same script wrote on an earlier dry run, and the candidate set
+    in that file must still exactly match a *fresh* REPORT OBSOLETE
+    re-run at delete time (not the stale file alone) — a mismatch
+    (anything added or removed in between) aborts with no deletion. This
+    is what "require explicit approval of the exact candidates" means in
+    practice: approval of a stale list is refused.
+  - Fails closed: any RMAN/job error, unexpected or incomplete output,
+    or output missing the expected policy/banner markers aborts with
+    zero candidates. Never falls back to inferring from catalog absence.
+  - Acquires the shared pipeline lock (scripts/lib/common.sh) before
+    running, so this never races a concurrent backup/sync/verify job.
 
 Usage:
-  scripts/backup/retention_secondary.py             # dry run, report only
-  scripts/backup/retention_secondary.py --delete    # actually remove candidates
+  scripts/backup/retention_secondary.sh
+      # dry run: prints candidates, writes evidence/retention/candidates_<ts>.json
+  scripts/backup/retention_secondary.sh --delete --confirm-candidates <path>
+      # deletes only if <path>'s candidate set still matches fresh REPORT OBSOLETE output
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
 
-CONTAINER = os.environ.get("ORACLE_CONTAINER_NAME", "oracle-free")
-PDB_NAME = os.environ.get("ORACLE_PDB_NAME", "FREEPDB1")
-HOST_PORT = os.environ.get("ORACLE_HOST_PORT", "1521")
-MONITOR_USER = os.environ["RESILIENCE_MONITOR_USER"]
-MONITOR_PASSWORD = os.environ["RESILIENCE_MONITOR_PASSWORD"]
 SECONDARY_PATH = os.environ["BACKUP_SECONDARY_PATH"]
 MANIFEST_PATH = os.path.join(SECONDARY_PATH, "manifest.json")
+# Computed relative to this file, not from an env var — common.sh's
+# ORACLERESILIENCE_ROOT is a plain shell variable, never exported to
+# Python subprocesses.
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CANDIDATES_DIR = os.path.join(REPO_ROOT, "evidence", "retention")
+
+# Matches a "  Backup Piece   <key>   <date>   <path>" line from RMAN's own
+# REPORT OBSOLETE text output. Anchored on the literal "Backup Piece"
+# column label (stable across RMAN versions) — the absolute path is
+# whatever follows after the key/date columns.
+PIECE_LINE_RE = re.compile(r"^\s*Backup Piece\s+\d+\s+\S[\S ]*?\s(/\S+)\s*$")
 
 
-def list_catalog_pieces() -> set[str]:
-    """Basenames of every backup piece RMAN's own catalog currently
-    considers available (status='A') — the authoritative "still
-    needed" signal, queried read-only via the monitoring account."""
-    sql = "SET PAGESIZE 0 FEEDBACK OFF HEADING OFF\nSELECT handle FROM v$backup_piece WHERE status='A';\nEXIT;\n"
+def run_report_obsolete() -> str:
+    """Runs RMAN's REPORT OBSOLETE against the real, currently-configured
+    retention policy and returns its raw stdout+stderr. Raises on any
+    non-zero exit — callers must treat that as "no candidates", never
+    attempt to parse partial output."""
     result = subprocess.run(
-        ["docker", "exec", "-i", CONTAINER, "sqlplus", "-s",
-         f"{MONITOR_USER}/{MONITOR_PASSWORD}@localhost:{HOST_PORT}/{PDB_NAME}"],
-        input=sql, capture_output=True, text=True, check=True,
+        [os.path.join(REPO_ROOT, "scripts/backup/run_rman.sh"),
+         "rman/validation/report_obsolete.rman"],
+        cwd=REPO_ROOT, capture_output=True, text=True,
     )
-    return {os.path.basename(line.strip()) for line in result.stdout.splitlines() if line.strip()}
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"run_rman.sh exited {result.returncode} — refusing to propose any "
+            f"retention candidates. stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        )
+    return result.stdout + "\n" + result.stderr
+
+
+def parse_obsolete_pieces(output: str) -> set[str]:
+    """Extracts backup-piece basenames from REPORT OBSOLETE's real text
+    output. Fails closed: raises if the output doesn't contain one of the
+    two expected, mutually-exclusive outcomes RMAN actually prints —
+    never guesses from a shape it doesn't recognize."""
+    if "RMAN-" in output and "no obsolete backups found" not in output:
+        # Any RMAN error code anywhere in the output is a hard failure,
+        # even if a plausible-looking report also printed — partial or
+        # ambiguous output must never be trusted for a decision this
+        # consequential.
+        for line in output.splitlines():
+            if "RMAN-" in line:
+                raise RuntimeError(f"REPORT OBSOLETE output contains an RMAN error: {line.strip()}")
+
+    if "no obsolete backups found" in output:
+        return set()
+
+    if "Report of obsolete backups and copies" not in output:
+        raise RuntimeError(
+            "REPORT OBSOLETE output matched neither 'no obsolete backups found' "
+            "nor the expected report header — refusing to guess. Raw output:\n" + output
+        )
+
+    pieces = set()
+    for line in output.splitlines():
+        m = PIECE_LINE_RE.match(line)
+        if m:
+            pieces.add(os.path.basename(m.group(1)))
+    return pieces
 
 
 def main() -> int:
-    delete = "--delete" in sys.argv[1:]
+    args = sys.argv[1:]
+    do_delete = "--delete" in args
+    confirm_path = None
+    if "--confirm-candidates" in args:
+        idx = args.index("--confirm-candidates")
+        if idx + 1 >= len(args):
+            print("[retention] --confirm-candidates requires a path argument.", file=sys.stderr)
+            return 2
+        confirm_path = args[idx + 1]
+
+    if do_delete and not confirm_path:
+        print("[retention] --delete requires --confirm-candidates <path> naming the exact "
+              "candidates file you reviewed. Refusing to proceed without it.", file=sys.stderr)
+        return 2
 
     if not os.path.exists(MANIFEST_PATH):
         print(f"[retention] no manifest at {MANIFEST_PATH} — nothing to do.")
@@ -82,31 +156,68 @@ def main() -> int:
     with open(MANIFEST_PATH) as f:
         manifest: dict = json.load(f)
 
-    in_catalog = list_catalog_pieces()
-    candidates = {name: entry for name, entry in manifest.items() if name not in in_catalog}
+    try:
+        obsolete_output = run_report_obsolete()
+        obsolete_pieces = parse_obsolete_pieces(obsolete_output)
+    except RuntimeError as e:
+        print(f"[retention] FAILING CLOSED — {e}", file=sys.stderr)
+        print("[retention] zero candidates proposed. Nothing is deleted.", file=sys.stderr)
+        return 1
+
+    candidates = sorted(name for name in manifest if name in obsolete_pieces)
 
     if not candidates:
-        print("[retention] every secondary piece still has a live entry in RMAN's "
-              "catalog — nothing is a retention candidate.")
+        print("[retention] RMAN's REPORT OBSOLETE (real, currently-configured recovery-window "
+              "policy) names zero backup pieces as obsolete. Nothing is a retention candidate.")
+    else:
+        total_bytes = sum(manifest[n].get("size_bytes", 0) for n in candidates)
+        print(f"[retention] RMAN REPORT OBSOLETE names {len(candidates)} piece(s) also present "
+              f"in the secondary manifest — {total_bytes / 1024 / 1024:.1f} MB total:")
+        for name in candidates:
+            entry = manifest[name]
+            print(f"  {name}  ({entry.get('size_bytes', 0) / 1024 / 1024:.1f} MB, "
+                  f"synced {entry.get('synced_at', 'unknown')})")
+
+    os.makedirs(CANDIDATES_DIR, exist_ok=True)
+    ts = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    candidates_file = os.path.join(CANDIDATES_DIR, f"candidates_{ts}.json")
+    record = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "source": "RMAN REPORT OBSOLETE (rman/validation/report_obsolete.rman)",
+        "candidates": candidates,
+    }
+    with open(candidates_file, "w") as f:
+        json.dump(record, f, indent=2)
+    print(f"\n[retention] Candidate list written to {candidates_file}.")
+
+    if not do_delete:
+        if candidates:
+            print(f"[retention] DRY RUN — nothing deleted. Review {candidates_file}, then re-run "
+                  f"with:\n  scripts/backup/retention_secondary.sh --delete "
+                  f"--confirm-candidates {candidates_file}")
         return 0
 
-    total_bytes = sum(e.get("size_bytes", 0) for e in candidates.values())
-    print(f"[retention] {len(candidates)} piece(s) on secondary no longer tracked in "
-          f"RMAN's catalog (status='A') — {total_bytes / 1024 / 1024:.1f} MB total:")
-    for name, entry in sorted(candidates.items()):
-        synced_at = entry.get("synced_at", "unknown")
-        size_mb = entry.get("size_bytes", 0) / 1024 / 1024
-        print(f"  {name}  ({size_mb:.1f} MB, synced {synced_at})")
+    with open(confirm_path) as f:
+        confirmed = json.load(f)
+    confirmed_set = set(confirmed.get("candidates", []))
+    fresh_set = set(candidates)
+    if confirmed_set != fresh_set:
+        print(f"[retention] REFUSING TO DELETE: the candidate set in {confirm_path} no longer "
+              f"matches a fresh REPORT OBSOLETE re-check.\n"
+              f"  in confirmed file only: {sorted(confirmed_set - fresh_set)}\n"
+              f"  newly obsolete, not yet reviewed: {sorted(fresh_set - confirmed_set)}\n"
+              f"Re-run without --delete to get a current candidates file, review it, then retry.",
+              file=sys.stderr)
+        return 1
 
-    if not delete:
-        print(f"\n[retention] DRY RUN — nothing deleted. Review the list above, then "
-              f"re-run with --delete to actually remove these {len(candidates)} file(s) "
-              f"({total_bytes / 1024 / 1024:.1f} MB) and their manifest entries.")
+    if not fresh_set:
+        print("[retention] Confirmed candidate set is empty — nothing to delete.")
         return 0
 
     removed = 0
     freed_bytes = 0
-    for name, entry in candidates.items():
+    for name in sorted(fresh_set):
+        entry = manifest[name]
         path = os.path.join(SECONDARY_PATH, name)
         try:
             if os.path.exists(path):
@@ -122,8 +233,8 @@ def main() -> int:
         json.dump(manifest, f, indent=2, sort_keys=True)
     os.replace(tmp_path, MANIFEST_PATH)
 
-    print(f"\n[retention] removed {removed} piece(s), freed {freed_bytes / 1024 / 1024:.1f} MB. "
-          f"Manifest updated at {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}.")
+    print(f"\n[retention] removed {removed} piece(s), freed {freed_bytes / 1024 / 1024:.1f} MB, "
+          f"all confirmed present in a fresh REPORT OBSOLETE re-check immediately before deletion.")
     return 0
 
 

@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     oracle_container_name: str = "oracle-free"
     oracle_host_port: int = 1521
     oracle_pdb_name: str = "FREEPDB1"
+    oracle_cdb_service_name: str = "FREE"
 
     resilience_monitor_user: str
     resilience_monitor_password: str
@@ -34,12 +35,29 @@ class Settings(BaseSettings):
         return f"localhost:{self.oracle_host_port}/{self.oracle_pdb_name}"
 
     @property
+    def monitor_dsn_cdb_root(self) -> str:
+        """Backup-piece metadata (V$BACKUP_PIECE and friends) is recorded
+        at the CDB level — this project backs up the whole container
+        database, not PDB-granular pieces — and a session connected to
+        the FREEPDB1 *service* only sees a subset of those rows, even via
+        CONTAINERS(), confirmed live on 2026-12-15 (23 rows from FREEPDB1
+        vs 70 from this root connection for the identical account and
+        query). Any query against backup-catalog views must use this DSN,
+        never monitor_dsn. See
+        docs/runbooks/12-uncataloged-pieces-investigation.md."""
+        return f"localhost:{self.oracle_host_port}/{self.oracle_cdb_service_name}"
+
+    @property
     def job_history_path(self) -> Path:
         return REPO_ROOT / "evidence" / "metrics" / "job_history.jsonl"
 
     @property
     def dr_lab_results_path(self) -> Path:
         return REPO_ROOT / "evidence" / "metrics" / "dr_lab_results.json"
+
+    @property
+    def rpo_measurement_path(self) -> Path:
+        return REPO_ROOT / "evidence" / "metrics" / "rpo_measurement.json"
 
     @property
     def secondary_dir(self) -> Path:

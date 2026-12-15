@@ -5,7 +5,7 @@ import shutil
 from fastapi import APIRouter, Depends
 
 from app.config import settings
-from app.db import fetch_all, fetch_one
+from app.db import fetch_all_cdb_root, fetch_one_cdb_root
 from app.security import require_auth
 
 router = APIRouter(prefix="/api/storage", tags=["storage"], dependencies=[Depends(require_auth)])
@@ -45,14 +45,22 @@ def secondary_copy_status() -> dict:
 
 @router.get("/primary-size")
 def primary_backup_size() -> dict:
-    """Total primary backup storage used, from RMAN's own catalog
-    (V$BACKUP_PIECE) via the read-only monitor account — intentionally
-    pure SQL, never a `docker exec`/shell call: CLAUDE.md rule 6 forbids
-    a Docker socket in any app container, and the backend may run
-    containerized, so it must never depend on one."""
-    row = fetch_one(
+    """Total primary backup storage used, from RMAN's own catalog via the
+    read-only monitor account — intentionally pure SQL, never a `docker
+    exec`/shell call: CLAUDE.md rule 6 forbids a Docker socket in any app
+    container, and the backend may run containerized, so it must never
+    depend on one.
+
+    Uses CONTAINERS(V$BACKUP_PIECE) over the CDB-root connection, not a
+    plain V$BACKUP_PIECE query over the PDB connection: this project
+    backs up the whole container database, and a PDB-scoped session
+    (even via CONTAINERS()) only sees a fraction of the real catalog —
+    confirmed live, 23 rows vs. the true 70. See
+    docs/runbooks/12-uncataloged-pieces-investigation.md and
+    app.config.Settings.monitor_dsn_cdb_root."""
+    row = fetch_one_cdb_root(
         "SELECT NVL(SUM(bytes), 0) AS total_bytes, COUNT(*) AS piece_count "
-        "FROM v$backup_piece WHERE status = 'A'"
+        "FROM containers(v$backup_piece) WHERE status = 'A'"
     )
     return {"available": True, **(row or {"total_bytes": 0, "piece_count": 0})}
 
@@ -66,8 +74,19 @@ def secondary_coverage() -> dict:
     under its own retention policy, so secondary routinely and correctly
     exceeds primary's current size. What actually matters is coverage:
     does every piece primary currently considers valid also have a
-    verified copy in secondary?"""
-    rows = fetch_all("SELECT handle, bytes FROM v$backup_piece WHERE status = 'A'")
+    verified copy in secondary?
+
+    IMPORTANT — what this number does and does not prove: "fully
+    covered" means every piece RMAN's catalog currently lists as
+    available also has a verified secondary copy. It is not proof that
+    the full 7-day recovery window is actually coverable — a piece can
+    be fully covered on both sides and still be insufficient if, for
+    example, a required archived log was never successfully backed up at
+    all (so it would never appear here either). Treat this as "nothing
+    we know about is missing," not "recovery is guaranteed." See
+    docs/runbooks/11-storage-dashboard-hardening.md and
+    docs/runbooks/12-uncataloged-pieces-investigation.md."""
+    rows = fetch_all_cdb_root("SELECT handle, bytes FROM containers(v$backup_piece) WHERE status = 'A'")
     primary_names = {os.path.basename(r["handle"]): r["bytes"] for r in rows}
 
     manifest_path = settings.secondary_manifest_path
@@ -84,6 +103,8 @@ def secondary_coverage() -> dict:
         "secondary_only_count": len(secondary_only),
         "secondary_only_bytes": sum(manifest[n].get("size_bytes", 0) for n in secondary_only),
         "fully_covered": len(missing_from_secondary) == 0 and len(primary_names) > 0,
+        "coverage_caveat": "Measures piece-presence only, never treat as proof of complete "
+                            "recovery-window coverage.",
     }
 
 

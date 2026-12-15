@@ -1,0 +1,8 @@
+# OracleResilience — the authoritative, Oracle-documented way to ask RMAN
+# "what does the CURRENT retention policy consider obsolete right now".
+# Read-only: REPORT never deletes anything (DELETE OBSOLETE/EXPIRED does;
+# see crosscheck_and_cleanup.rman). This is deliberately the single source
+# of truth for retention decisions — scripts must never infer obsolescence
+# from catalog-row absence alone (a different, unreliable signal; see
+# docs/runbooks/11-storage-dashboard-hardening.md for why).
+REPORT OBSOLETE;

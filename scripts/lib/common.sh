@@ -95,6 +95,32 @@ acquire_lock() {
   log_info "Acquired lock for job '${job_name}' (pid $$)."
 }
 
+# acquire_pipeline_lock — the single shared lock covering every operation
+# that reads or writes RMAN's catalog or the secondary manifest: backup
+# jobs, secondary-copy sync, fresh verification, and retention cleanup.
+# Concurrent access across these is a genuine correctness risk, not just a
+# performance concern — a CROSSCHECK (or REPORT OBSOLETE) running against
+# a backup piece a concurrent job is still writing can produce a false
+# "not found"/obsolete verdict that then gets a real, still-needed catalog
+# record deleted. See docs/runbooks/11-storage-dashboard-hardening.md for
+# a real instance of exactly this class of metadata loss investigated on
+# 2026-12-15.
+#
+# Reentrant: a child process that inherits
+# ORACLERESILIENCE_PIPELINE_LOCK_HELD=1 from a parent that already holds
+# this lock skips re-acquiring it — acquire_lock's mkdir would otherwise
+# see its own still-alive parent holding the directory and incorrectly
+# report a conflicting concurrent run.
+PIPELINE_LOCK_NAME="oracleresilience_backup_pipeline"
+acquire_pipeline_lock() {
+  if [ "${ORACLERESILIENCE_PIPELINE_LOCK_HELD:-0}" = "1" ]; then
+    log_info "Pipeline lock already held by a parent process — not re-acquiring."
+    return 0
+  fi
+  acquire_lock "${PIPELINE_LOCK_NAME}"
+  export ORACLERESILIENCE_PIPELINE_LOCK_HELD=1
+}
+
 # --- container helpers -----------------------------------------------------
 container_running() {
   local name="$1"

@@ -43,6 +43,11 @@ PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 # OR_REPO is substituted by install_crontab.sh to the actual checkout path.
 OR_REPO=__OR_REPO__
+# Marks every job_history.jsonl record this schedule produces as
+# triggered_by="cron" (scripts/backup/record_job_history.py), so a real
+# unattended firing is distinguishable from someone running
+# run_backup_job.sh by hand — see docs/runbooks/07-cron-validation.md.
+OR_TRIGGERED_BY=cron
 
 */15 * * * *    cd "$OR_REPO" && scripts/backup/run_backup_job.sh archivelog           >> evidence/logs/cron_archivelog.log 2>&1
 5    *   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_differential  >> evidence/logs/cron_level1_differential.log 2>&1

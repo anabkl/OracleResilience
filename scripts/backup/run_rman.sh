@@ -43,6 +43,19 @@ BACKUP_PASSWORD="${BACKUP_OPERATOR_PASSWORD:?BACKUP_OPERATOR_PASSWORD must be se
 require_container_running "${CONTAINER}"
 
 JOB_NAME="rman_$(basename "${RMAN_FILE_REL}" .rman)"
+
+# crosscheck_and_cleanup.rman is the one RMAN operation here that mutates
+# catalog state (CROSSCHECK can mark a piece EXPIRED; DELETE then removes
+# its record) based on what it currently sees on disk — running it
+# concurrently with an in-progress backup/sync is exactly the race that
+# can produce a false "not found" verdict against a piece another job is
+# still writing. Every other .rman file here is either read-only
+# (validation/diagnostics) or already serialized by its own per-file lock
+# below, so only this one also takes the shared pipeline lock.
+if [ "${JOB_NAME}" = "rman_crosscheck_and_cleanup" ]; then
+  acquire_pipeline_lock
+fi
+
 acquire_lock "${JOB_NAME}"
 
 SUBSTITUTED_LOCAL="${LOG_DIR}/.rman_tmp_$(basename "${RMAN_FILE_REL}").$$"

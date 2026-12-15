@@ -3,8 +3,9 @@
   "target": "db-recovery (on-demand sandbox, never oracle-free)",
   "rto_target_minutes": 60,
   "rpo_target_minutes": 15,
-  "rpo_measured_minutes": 15,
-  "rpo_measurement_note": "Worst case: commits since the last scheduled archivelog run (every 15 min once Cron is live) are only as safe as the current online redo log, which is lost in a total-storage-loss incident, not a clean service-stop. See docs/runbooks/08-rman-dr-final-validation.md.",
+  "rpo_measurement_methodology": "scripts/data/measure_rpo.py — see docs/runbooks/14-rpo-measurement-methodology.md for the full methodology and what each field means.",
+  "rpo_measurement_file": "evidence/metrics/rpo_measurement.json",
+  "rpo_measurement_summary": "A real marker-transaction-to-protected latency of ~8-9 seconds has been measured directly (commit to archivelog-job-completion, forced log switch included). The real worst-case scheduling-gap RPO (cron_only_gap_stats_seconds in rpo_measurement.json) is still null: it requires at least two successful cron-triggered (not manual) archivelog completions, and Cron is not yet confirmed live — see docs/runbooks/07-cron-validation.md. An earlier `rpo_measured_minutes: 15` figure here was the *target* copied into the *measured* field, not an actual measurement, and has been removed rather than left to look like real data.",
   "scenarios": [
     {
       "id": "A",

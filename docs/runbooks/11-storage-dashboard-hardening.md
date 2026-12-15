@@ -7,38 +7,26 @@ items raised before PR #1 can be merged.
 
 ## 1. Secondary-storage retention (dry-run, approval-gated)
 
-`scripts/backup/retention_secondary.py` (+ `.sh` wrapper) identifies
-secondary pieces safe to remove by comparing against RMAN's own catalog
-(`V$BACKUP_PIECE WHERE status='A'`) — never inventing a new age/size
-rule. Defaults to dry-run; only ever deletes with an explicit `--delete`
-flag passed by the user, every time, never from Cron or the dashboard.
-
-**Real, unplanned finding while building this:** the first version of
-this script compared against primary's *physical directory listing*
-(`docker exec ls`), which seemed equivalent to "what RMAN still
-considers valid" but isn't. Investigating a discrepancy between that and
-RMAN's catalog revealed that **without a dedicated RMAN recovery catalog
-(deliberately avoided here for the lab-scale resource budget), the
-controlfile's own circular backup-record bookkeeping can silently age a
-piece's record out of `V$BACKUP_PIECE` under this project's write
-pressure (15-minute archivelog cadence) well before `DELETE
-OBSOLETE`/`EXPIRED` ever runs on it** — so the physical file on primary
-becomes a permanent orphan RMAN no longer even tracks, let alone
-attempts to delete. `CROSSCHECK BACKUP` only re-validates pieces already
-in the catalog, so it never rediscovers these. Confirmed live: 40 such
-orphaned files on primary right now, 6.48 GB, all superseded Level
-0/Level 1/controlfile-autobackup generations from before this session's
-own Level 0 run. Rewrote the script to compare secondary's manifest
-against the catalog (the authoritative "still needed" signal) instead of
-primary's directory, which correctly flags all 40 as safe candidates
-regardless of whether their orphaned file still physically exists.
-
-**Not fixed in this pass, flagged for later:** primary itself has the
-same 6.48 GB of orphaned, un-tracked files accumulating on its own disk,
-for the identical reason. This wasn't in the user's ask (which was
-specifically about secondary retention) and isn't fixed here, but it's
-the same root cause and worth a dedicated primary-side cleanup script in
-a future pass — tracked as a known limitation below.
+**Superseded by a second pass — see
+`docs/runbooks/12-uncataloged-pieces-investigation.md` for the full,
+corrected story.** The version first shipped here compared secondary's
+manifest against `V$BACKUP_PIECE WHERE status='A'` queried from
+`FREEPDB1`, and reported 40 "orphaned" pieces as retention candidates,
+theorizing controlfile circular-record aging as the cause. An
+independent review correctly rejected the entire premise: catalog-row
+absence is not proof of obsolescence. Re-investigating properly found
+the controlfile-aging theory **does not hold** (the `BACKUP PIECE`
+record section was at 64/1006 — nowhere near full — and
+`CONTROL_FILE_RECORD_KEEP_TIME` hadn't even elapsed), that 31 of the 40
+were a CONTAINER-visibility bug in the diagnostic query itself (fully
+cataloged, just invisible to a PDB-scoped query), and that the remaining
+9 are real, intact, still-needed backups — confirmed by an actual
+isolated restore in `db-recovery` that used one of them and produced a
+correct database state. `scripts/backup/retention_secondary.py` was
+rewritten to use RMAN's own `REPORT OBSOLETE` as the sole source of
+truth (currently reports zero obsolete pieces, which is the correct,
+real answer right now), with a mandatory fresh-recheck-before-delete
+step. See runbook 12 for the complete investigation and final design.
 
 ## 2 & 4. Storage page: coverage/integrity instead of a parity percentage, and historical vs. fresh verification
 

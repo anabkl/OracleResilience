@@ -18,6 +18,15 @@ type Scenario = {
   finding: string;
   evidence_log: string;
 };
+type RpoMeasurement = {
+  measured_at: string;
+  marker_to_protected_latency_seconds: number;
+  marker_measurement_note: string;
+  cron_only_gap_stats_seconds: { sample_size: number; max_gap_minutes?: number; note?: string };
+  cron_only_gap_note: string;
+  worst_case_rpo_minutes: number | null;
+  worst_case_rpo_note: string;
+} | null;
 type DrLabResults = {
   available: boolean;
   message?: string;
@@ -25,8 +34,7 @@ type DrLabResults = {
   target?: string;
   rto_target_minutes?: number;
   rpo_target_minutes?: number;
-  rpo_measured_minutes?: number;
-  rpo_measurement_note?: string;
+  rpo_measurement: RpoMeasurement;
   scenarios?: Scenario[];
 };
 
@@ -111,18 +119,32 @@ export default function DrLabPage() {
           <div className="flex items-baseline justify-between">
             <Stat label="Target" value={`≤ ${data.rpo_target_minutes} min`} />
             <Stat
-              label="Measured (worst case)"
+              label="Marker-to-protected (measured)"
               value={
-                data.rpo_measured_minutes !== undefined
-                  ? `${data.rpo_measured_minutes} min`
+                data.rpo_measurement
+                  ? `${data.rpo_measurement.marker_to_protected_latency_seconds.toFixed(1)}s`
                   : "Not measured"
               }
             />
           </div>
-          <p className="mt-3 text-sm text-muted">
-            {data.rpo_measurement_note ??
-              "Bounded by archived-log backup frequency (every 15 min, see the Cron schedule) and by whether the then-current online redo log itself survives the disaster — Scenario A surfaced this as a real finding, not a bug. See below."}
-          </p>
+          {data.rpo_measurement ? (
+            <div className="mt-3 space-y-2 text-sm text-muted">
+              <p>{data.rpo_measurement.marker_measurement_note}</p>
+              <div className="flex items-baseline justify-between border-t border-line pt-2">
+                <span>Worst-case RPO (live cron gaps)</span>
+                <span className="font-mono tabular text-text">
+                  {data.rpo_measurement.worst_case_rpo_minutes !== null
+                    ? `${data.rpo_measurement.worst_case_rpo_minutes.toFixed(1)} min`
+                    : "Not yet measurable"}
+                </span>
+              </div>
+              <p className="text-xs text-dim">{data.rpo_measurement.cron_only_gap_note}</p>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted">
+              No real RPO measurement yet — run <code className="font-mono">scripts/data/measure_rpo.sh</code>.
+            </p>
+          )}
         </Panel>
       </div>
 

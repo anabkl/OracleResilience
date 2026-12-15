@@ -55,7 +55,7 @@ def main() -> int:
 
     on_disk = {
         f for f in os.listdir(SECONDARY_PATH)
-        if f != "manifest.json" and os.path.isfile(os.path.join(SECONDARY_PATH, f))
+        if f not in ("manifest.json", "verify_report.json") and os.path.isfile(os.path.join(SECONDARY_PATH, f))
     }
 
     mismatches: list[str] = []

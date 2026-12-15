@@ -1,0 +1,6 @@
+# OracleResilience — shows RMAN's live persistent configuration (retention
+# policy, controlfile autobackup settings, channel defaults). Read-only
+# diagnostic, no side effects. Used when investigating retention/catalog
+# questions — never infer the configured recovery window from scripts or
+# docs when this can just be asked directly.
+SHOW ALL;
