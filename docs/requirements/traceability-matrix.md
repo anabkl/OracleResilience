@@ -67,7 +67,7 @@ Legend: **Status** = Not Started / In Progress / Implemented / Verified. A requi
 | GEN-4 | Provide overall system architecture diagram + relevant supplementary diagrams | Guidelines §4.1 | Not Started |
 | GEN-5 | Functional implementation: must be actually built and demonstrable, not a tutorial install | Guidelines §4.2 | Not Started |
 | GEN-6 | Scripts: structured, readable, documented, organized in directories, git-versioned, tested, reusable, no hardcoded secrets | Guidelines §4.3 | In Progress (repo skeleton) |
-| GEN-7 | Security: least privilege, account/access management, protect sensitive info, separate environments, log important operations, secure credentials, Oracle licensing compliance, test/anonymized data only | Guidelines §4.4 | Designed, not yet implemented |
+| GEN-7 | Security: least privilege, account/access management, protect sensitive info, separate environments, log important operations, secure credentials, Oracle licensing compliance, test/anonymized data only | Guidelines §4.4 | Verified — least-privilege confirmed live via V$PWFILE_USERS/DBA_ROLE_PRIVS, dependency licenses reviewed (all MIT/BSD/Apache-2.0), full git-history secret scan done. One real finding: the live `oracle-free` SYS password had been committed to `docs/architecture/environment.md` and pushed to GitHub in an earlier session — redacted from the file this session, but rotating the password and any git-history scrub are the user's decision (docs/runbooks/09-security-audit.md) |
 | GEN-8 | Measurable results before testing: define indicators first (RPO, RTO, MTTD, MTTR, success rate, durations, storage, error counts, etc.), then present actual measured results, not unsupported claims | Guidelines §4.5 | Pending (measurement methodology doc) |
 | GEN-9 | 4-week schedule: Wk1 analysis/design/env; Wk2 install/config/dev (first working version); Wk3 integration/testing/incident sim/measurement; Wk4 polish/docs/deliverables/defense | Guidelines §5 | Wk1 in progress |
 | GEN-10 | Keep a record of stages, decisions, problems, corrective actions | Guidelines §5 | Tracked via docs/decisions (ADRs) + implementation journal |
@@ -91,7 +91,7 @@ These are **proposed targets to justify and test against**, not professor-impose
 | ENV-2 | Must not touch existing `oracle-free` container, its volumes, or other projects' Docker resources | Respected — user manually stops/starts `oracle-free`; OracleResilience uses a distinct port (1522) and its own named volumes |
 | ENV-3 | Docker Desktop VM capped at 3.83 GiB, host swap near-saturated (12.8/13.3 GB) at audit time | Documented in environment.md; drives small dataset sizes, on-demand recovery container, conservative FRA sizing |
 | ENV-4 | Host disk: only ~20 GB free at audit time | Documented; drives retention/backup size budgets |
-| ENV-5 | No Docker socket exposure to frontend/backend; no SYSDBA to frontend; no arbitrary SQL/shell/RMAN command execution via API | To be enforced in backend design |
+| ENV-5 | No Docker socket exposure to frontend/backend; no SYSDBA to frontend; no arbitrary SQL/shell/RMAN command execution via API | Verified — backend/app/jobs.py only ever runs one fixed script path with an enum-validated argument (no shell=True, no raw SQL/RMAN text from any request); C##RESILIENCE_MONITOR and C##BACKUP_OPERATOR both confirmed SYSDBA=FALSE live (docs/runbooks/09-security-audit.md) |
 
 ## Traceability note
 
