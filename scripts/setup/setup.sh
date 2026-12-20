@@ -38,10 +38,17 @@ step "3/8 — oracle-free availability"
 if ! docker ps --format '{{.Names}}' | grep -qx "${CONTAINER}"; then
   if docker ps -a --format '{{.Names}}' | grep -qx "${CONTAINER}"; then
     echo "[setup] '${CONTAINER}' exists but is stopped — starting it (non-destructive)..."
+    RESTART_AT="$(date -u +%Y-%m-%dT%H:%M:%S)"
     docker start "${CONTAINER}"
     echo "[setup] Waiting for the database to open..."
-    for _ in $(seq 1 30); do
-      if docker exec -i "${CONTAINER}" sqlplus -s / as sysdba <<<'SELECT 1 FROM dual;' >/dev/null 2>&1; then
+    # A bare "sqlplus connects" check is not sufficient: the listener can
+    # accept a connection and still hit ORA-01034 before the instance is
+    # actually up. gvenzl/oracle-free prints this exact line, on every
+    # start (verified: a restart, not just first boot), once truly ready —
+    # scoped to --since this restart so a stale line from a previous boot
+    # can't produce a false-positive match.
+    for _ in $(seq 1 60); do
+      if docker logs --since "${RESTART_AT}" "${CONTAINER}" 2>&1 | grep -q "DATABASE IS READY TO USE"; then
         break
       fi
       sleep 2

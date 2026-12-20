@@ -33,10 +33,30 @@ die() {
 load_env() {
   local env_file="${ORACLERESILIENCE_ROOT}/.env"
   [ -f "${env_file}" ] || die "Missing ${env_file} — copy .env.example to .env and fill in real values first."
+  # Preserve an already-exported ORACLE_CONTAINER_NAME/ORACLE_HOST_PORT
+  # across the source below — scripts/setup/setup_standalone.sh (Mode B)
+  # exports these to point every shared script at db-standalone instead
+  # of oracle-free, and a plain `source .env` would otherwise clobber
+  # that override with .env's own Mode-A default (hit for real while
+  # building Mode B).
+  local _preserve_container="${ORACLE_CONTAINER_NAME:-}"
+  local _preserve_port="${ORACLE_HOST_PORT:-}"
   set -a
   # shellcheck disable=SC1090
   source "${env_file}"
   set +a
+  # NOTE: under `set -e`, "[ -n "$x" ] && y=1" aborts the whole script
+  # when the test is false (no override to preserve) — the `&&` makes
+  # the test's own failure the compound command's exit status. Hit this
+  # for real: every Mode-A script with no override set silently died
+  # right here. `if` makes the test's result a branch, not a script
+  # exit, regardless of which way it goes.
+  if [ -n "${_preserve_container}" ]; then
+    ORACLE_CONTAINER_NAME="${_preserve_container}"
+  fi
+  if [ -n "${_preserve_port}" ]; then
+    ORACLE_HOST_PORT="${_preserve_port}"
+  fi
 }
 
 # --- cleanup registration --------------------------------------------------

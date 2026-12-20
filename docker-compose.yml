@@ -7,20 +7,36 @@
 # `docker exec` — that container is intentionally outside this Compose
 # file's scope and must never be defined, recreated, or removed here.
 #
-# The only service this project owns is the on-demand disaster-recovery
-# sandbox, gated behind the `recovery` profile so it is NEVER started by a
-# bare `docker compose up`.
+# This file owns two on-demand services, neither started by a bare
+# `docker compose up`:
+#
+#   - db-recovery  (profile "recovery")   — the DR Lab sandbox, used with
+#     oracle-free as the primary (Mode A). See scripts/setup/setup.sh.
+#   - db-standalone (profile "standalone") — a complete, from-scratch
+#     primary database for anyone who does NOT already have oracle-free
+#     (Mode B). See scripts/setup/setup_standalone.sh and
+#     docs/architecture/mode-b-standalone.md.
 #
 # Usage:
-#   docker compose --profile recovery up -d db-recovery   # DR Lab only
-#   docker compose --profile recovery down                # tear down after a drill
+#   docker compose --profile recovery up -d db-recovery      # DR Lab only
+#   docker compose --profile recovery down                   # tear down after a drill
+#   docker compose --profile standalone up -d db-standalone   # Mode B primary
+#   docker compose --profile standalone down                  # tear down (see warning below)
 #
 # Safety notes:
-#   - oracle-free and db-recovery should not run concurrently under the
-#     ~3.83 GiB Docker Desktop VM memory ceiling documented in
-#     docs/architecture/environment.md. Automation stops oracle-free before
-#     starting db-recovery and restarts it afterward (non-destructive,
-#     reversible, authorized per docs/decisions/0003-*.md §8).
+#   - oracle-free, db-recovery, and db-standalone should not run
+#     concurrently under the ~3.83 GiB Docker Desktop VM memory ceiling
+#     documented in docs/architecture/environment.md. Automation stops
+#     oracle-free before starting db-recovery and restarts it afterward
+#     (non-destructive, reversible, authorized per docs/decisions/0003-*.md
+#     §8); the same one-primary-at-a-time discipline applies to
+#     db-standalone — never run it alongside oracle-free on a
+#     resource-constrained machine.
+#   - `docker compose --profile standalone down` alone does NOT delete
+#     db-standalone's data volume (Compose only removes volumes with
+#     `-v`/`--volumes`, which this project's own tooling never passes).
+#     Removing db-standalone's volume is real, permanent data loss for
+#     whatever you built on it — do it deliberately, never automatically.
 #   - No Docker socket is mounted into any service.
 
 services:
@@ -52,11 +68,38 @@ services:
       retries: 10
       start_period: 180s
 
+  db-standalone:
+    image: ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
+    container_name: oracleresilience-db-standalone
+    hostname: db-standalone
+    profiles: ["standalone"]
+    mem_limit: "2200m"
+    memswap_limit: "2200m"
+    ports:
+      - "${ORACLE_STANDALONE_HOST_PORT:-1525}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_STANDALONE_SYS_PASSWORD}
+    volumes:
+      - db_standalone_data:/opt/oracle/oradata
+    networks:
+      - oracleresilience-standalone-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
 volumes:
   db_recovery_data:
     name: oracleresilience_db_recovery_data
+  db_standalone_data:
+    name: oracleresilience_db_standalone_data
 
 networks:
   oracleresilience-net:
     name: oracleresilience-net
+    driver: bridge
+  oracleresilience-standalone-net:
+    name: oracleresilience-standalone-net
     driver: bridge
