@@ -5,6 +5,7 @@ execution exposed here. Runs on the host (not containerized) via the
 project venv, the same way every other script in this repo reaches
 oracle-free — see docs/architecture/architecture.md's backend note.
 """
+import logging
 from contextlib import asynccontextmanager
 
 import oracledb
@@ -14,6 +15,8 @@ from fastapi.responses import JSONResponse
 
 from app.db import close_pool, init_pool
 from app.routers import backups, dr_lab, overview, storage
+
+logger = logging.getLogger("oracleresilience")
 
 
 @asynccontextmanager
@@ -45,10 +48,13 @@ def oracle_unavailable(request: Request, exc: oracledb.Error) -> JSONResponse:
     # before any route body runs) and from an unhandled 500 (an actual bug):
     # the caller authenticated fine, but Oracle itself is unreachable or
     # the query failed. The frontend shows this as "database unavailable",
-    # never as "invalid credentials".
+    # never as "invalid credentials". The raw Oracle error (which can include
+    # internal hostnames/DSNs) goes to the server log only, never to the
+    # client — the frontend doesn't read an `error` field, confirmed unused.
+    logger.warning("Oracle error on %s: %s", request.url.path, exc)
     return JSONResponse(
         status_code=503,
-        content={"detail": "Oracle database unavailable", "error": str(exc)},
+        content={"detail": "Oracle database unavailable"},
     )
 
 
