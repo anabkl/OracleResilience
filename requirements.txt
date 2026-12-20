@@ -7,4 +7,4 @@
 # the oracle-free container.
 #
 # Setup: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-oracledb>=2.0
+oracledb==26.2.0
