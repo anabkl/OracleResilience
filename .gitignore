@@ -45,6 +45,10 @@ npm-debug.log*
 # Local Claude Code settings override
 .claude/settings.local.json
 
+# Local service PID files + logs (scripts/setup/service_control.sh) —
+# never state that needs to survive a fresh clone
+.run/
+
 # Large generated evidence (keep structure, not bulk binary outputs)
 evidence/screenshots/*.png
 !evidence/screenshots/.gitkeep

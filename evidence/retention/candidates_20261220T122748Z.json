@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-20T12:27:48Z",
+  "source": "RMAN REPORT OBSOLETE (rman/validation/report_obsolete.rman)",
+  "candidates": [
+    "FREE_ARC_06dt2o9d_6_1_1.bkp",
+    "FREE_ARC_0di13odi_13_1_1.bkp",
+    "FREE_ARC_0i223oe2_18_1_1.bkp",
+    "FREE_ARC_0k723oe7_20_1_1.bkp",
+    "FREE_ARC_0mad3opa_22_1_1.bkp",
+    "FREE_CTL_08ht2o9g_8_1_1.bkp",
+    "FREE_CTL_0tfi4pue_29_1_1.bkp",
+    "FREE_L0_02ms2o8m_2_1_1.bkp",
+    "FREE_L0_035t2o95_3_1_1.bkp",
+    "FREE_L1CUM_0fp13odp_15_1_1.bkp",
+    "FREE_L1CUM_0gs13ods_16_1_1.bkp",
+    "FREE_L1DIFF_0aa13oda_10_1_1.bkp",
+    "FREE_L1DIFF_0bd13odd_11_1_1.bkp",
+    "autobackup_c-1514744599-20261212-01.bkp",
+    "autobackup_c-1514744599-20261212-02.bkp",
+    "autobackup_c-1514744599-20261212-03.bkp",
+    "autobackup_c-1514744599-20261212-04.bkp",
+    "autobackup_c-1514744599-20261212-05.bkp",
+    "autobackup_c-1514744599-20261212-06.bkp",
+    "autobackup_c-1514744599-20261212-07.bkp",
+    "autobackup_c-1514744599-20261212-08.bkp",
+    "autobackup_c-1514744599-20261212-09.bkp",
+    "autobackup_c-1514744599-20261212-0a.bkp",
+    "autobackup_c-1514744599-20261212-0b.bkp",
+    "o1_mf_s_1251826884_okv1t6kh_.bkp"
+  ]
+}

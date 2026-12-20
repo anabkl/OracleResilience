@@ -199,7 +199,7 @@ with `Operation not permitted` even before any fixes in this pass.
 ### Step 2 — preview, then install, from your own interactive terminal
 
 ```bash
-cd ~/Desktop/Oracle_Projet/OracleResilience
+cd /path/to/your/OracleResilience/checkout   # wherever you cloned/this is already in
 scripts/scheduler/install_crontab.sh --preview   # read-only, confirm what it would change
 scripts/scheduler/install_crontab.sh             # writes; backs up your current crontab first
 crontab -l                                       # confirm: your 4 jobs, no duplicates, under the markers
