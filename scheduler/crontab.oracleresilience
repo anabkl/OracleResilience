@@ -1,15 +1,15 @@
 # OracleResilience — Cron schedule for the backup automation engine.
 #
 # NOT installed automatically — this project edits files, never a user's
-# system crontab, without being asked to. To install:
+# system crontab, without being asked to. To install (idempotent, safe to
+# re-run — will not duplicate these lines or touch any other job already
+# in your crontab):
 #
-#   crontab -l > /tmp/mycron 2>/dev/null; true
-#   cat scheduler/crontab.oracleresilience >> /tmp/mycron
-#   # edit the OR_REPO path below to match your checkout first
-#   crontab /tmp/mycron
+#   scripts/scheduler/install_crontab.sh
 #
-# To remove later: `crontab -e` and delete these lines, or `crontab -r`
-# to clear everything (only if you have nothing else in your crontab).
+# To remove later: scripts/scheduler/install_crontab.sh --remove
+# (only removes the lines between the OracleResilience markers below;
+# everything else in your crontab is left untouched).
 #
 # Frequencies are driven by docs/architecture/rpo-rto-targets.md:
 #   - archivelog-only every 15 min: this is what actually bounds RPO
@@ -19,14 +19,37 @@
 #   - Level 0 weekly: the baseline the incrementals build on.
 #   - crosscheck/cleanup runs as part of every run_backup_job.sh call
 #     already (see the script) — no separate cron line needed for it.
+#   - archivelog runs at :00/:15/:30/:45 and level1_differential at :05 —
+#     offset by 5 minutes on purpose. They used to both land on the hour
+#     (:00), and the overlap lock (scripts/lib/common.sh:acquire_lock)
+#     fails fast rather than queuing, so the loser would have been
+#     silently skipped every hour instead of actually running later.
 #
-# cron runs with a minimal environment, so every line uses an absolute
-# path and sources .env itself inside run_backup_job.sh (via load_env) —
-# nothing here depends on an interactive shell's PATH or env.
+# cron's own environment is minimal — vixie-cron's documented default is
+# PATH=/usr/bin:/bin, which excludes /opt/homebrew/bin and /usr/local/bin,
+# where Homebrew-installed docker/python3 actually live on this Apple
+# Silicon Mac (`which docker python3` → /usr/local/bin/docker,
+# /opt/homebrew/bin/python3 — checked directly on this machine). An
+# earlier version of this file claimed "nothing here depends on an
+# interactive shell's PATH" without ever testing a real cron-triggered
+# run; the first actual unattended run this project tried hit a different
+# blocker first (macOS Full Disk Access denying cron exec access under
+# ~/Desktop — see docs/runbooks/07-cron-validation.md), so this PATH gap
+# was never actually exercised either. Setting PATH= explicitly below
+# removes the guesswork regardless of what this one machine's default
+# happens to be.
 
-OR_REPO=/Users/info/Desktop/Oracle_Projet/OracleResilience
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
-*/15 * * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh archivelog           >> evidence/logs/cron_archivelog.log 2>&1
-0    *   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_differential  >> evidence/logs/cron_level1_differential.log 2>&1
+# OR_REPO is substituted by install_crontab.sh to the actual checkout path.
+OR_REPO=__OR_REPO__
+# Marks every job_history.jsonl record this schedule produces as
+# triggered_by="cron" (scripts/backup/record_job_history.py), so a real
+# unattended firing is distinguishable from someone running
+# run_backup_job.sh by hand — see docs/runbooks/07-cron-validation.md.
+OR_TRIGGERED_BY=cron
+
+*/15 * * * *    cd "$OR_REPO" && scripts/backup/run_backup_job.sh archivelog           >> evidence/logs/cron_archivelog.log 2>&1
+5    *   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_differential  >> evidence/logs/cron_level1_differential.log 2>&1
 0    6   * * *  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level1_cumulative    >> evidence/logs/cron_level1_cumulative.log 2>&1
 0    2   * * 0  cd "$OR_REPO" && scripts/backup/run_backup_job.sh level0               >> evidence/logs/cron_level0.log 2>&1

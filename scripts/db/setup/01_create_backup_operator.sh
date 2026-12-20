@@ -19,12 +19,24 @@ set -euo pipefail
 : "${BACKUP_OPERATOR_USER:?BACKUP_OPERATOR_USER must be set}"
 : "${BACKUP_OPERATOR_PASSWORD:?BACKUP_OPERATOR_PASSWORD must be set}"
 
-echo "[initdb] Creating backup operator account ${BACKUP_OPERATOR_USER}..."
+echo "[initdb] Ensuring backup operator account ${BACKUP_OPERATOR_USER} exists..."
 
+# Idempotent: CREATE USER only runs if the account doesn't already exist
+# (safely re-runnable — "all initialization procedures must be safely
+# repeatable"); grants are reapplied every time regardless, which is
+# itself idempotent (re-granting an already-held privilege is a no-op).
 sqlplus -s / as sysdba <<EOF
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 ALTER SESSION SET CONTAINER = CDB\$ROOT;
-CREATE USER ${BACKUP_OPERATOR_USER} IDENTIFIED BY "${BACKUP_OPERATOR_PASSWORD}" CONTAINER=ALL;
+DECLARE
+  v_count NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_count FROM dba_users WHERE username = UPPER('${BACKUP_OPERATOR_USER}');
+  IF v_count = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE USER ${BACKUP_OPERATOR_USER} IDENTIFIED BY "${BACKUP_OPERATOR_PASSWORD}" CONTAINER=ALL';
+  END IF;
+END;
+/
 GRANT CREATE SESSION TO ${BACKUP_OPERATOR_USER} CONTAINER=ALL;
 GRANT SYSBACKUP TO ${BACKUP_OPERATOR_USER};
 EXIT;

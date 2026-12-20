@@ -26,4 +26,11 @@ def dr_lab_scenarios() -> dict:
         }
     data = json.loads(path.read_text())
     data["available"] = True
+
+    # The real, numerical RPO measurement (scripts/data/measure_rpo.py) is
+    # its own evidence file, refreshed independently of the DR Lab scenario
+    # results — merge it in read-only rather than duplicating it by hand
+    # into dr_lab_results.json every time it's re-run.
+    rpo_path = settings.rpo_measurement_path
+    data["rpo_measurement"] = json.loads(rpo_path.read_text()) if rpo_path.exists() else None
     return data

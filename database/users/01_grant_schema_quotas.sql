@@ -35,4 +35,13 @@ ALTER USER &app_user DEFAULT TABLESPACE TBS_INSURANCE_DATA;
 -- the user's own quota; no DBA-adjacent roles are granted.
 GRANT CONNECT, RESOURCE TO &app_user;
 
+-- Needed by scripts/data/generate_synthetic_data.py and insert_marker.py
+-- for a precise SCN marker (RPO measurement — see
+-- docs/runbooks/14-rpo-measurement-methodology.md). This grant existed
+-- on the original oracle-free instance from manual setup predating this
+-- project's own tracked DDL; surfaced as a real, missing step the first
+-- time a from-scratch Mode B install (scripts/setup/setup_standalone.sh)
+-- hit ORA-00904 running the exact same generator against a fresh PDB.
+GRANT EXECUTE ON DBMS_FLASHBACK TO &app_user;
+
 EXIT;

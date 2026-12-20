@@ -31,6 +31,12 @@ def main() -> None:
     record = {
         "job_id": args.job_id,
         "job_type": args.job_type,
+        # "cron" when the crontab schedule (scheduler/crontab.oracleresilience)
+        # sets OR_TRIGGERED_BY=cron before invoking the job; "manual" by
+        # default — the only way to actually distinguish a real unattended
+        # scheduled run from someone invoking run_backup_job.sh by hand (the
+        # brief requires verifying at least one of the former specifically).
+        "triggered_by": os.environ.get("OR_TRIGGERED_BY", "manual"),
         "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "start_ms": args.start_ms,
         "end_ms": args.end_ms,

@@ -3,13 +3,20 @@
   "target": "db-recovery (on-demand sandbox, never oracle-free)",
   "rto_target_minutes": 60,
   "rpo_target_minutes": 15,
+  "rpo_measurement_methodology": "scripts/data/measure_rpo.py — see docs/runbooks/14-rpo-measurement-methodology.md for the full methodology and what each field means.",
+  "rpo_measurement_file": "evidence/metrics/rpo_measurement.json",
+  "rpo_measurement_summary": "A real marker-transaction-to-protected latency of ~8-9 seconds has been measured directly (commit to archivelog-job-completion, forced log switch included). The real worst-case scheduling-gap RPO (cron_only_gap_stats_seconds in rpo_measurement.json) is still null: it requires at least two successful cron-triggered (not manual) archivelog completions, and Cron is not yet confirmed live — see docs/runbooks/07-cron-validation.md. An earlier `rpo_measured_minutes: 15` figure here was the *target* copied into the *measured* field, not an actual measurement, and has been removed rather than left to look like real data.",
   "scenarios": [
     {
       "id": "A",
       "name": "Full Database Recovery",
       "procedure": "SET DBID + RESTORE CONTROLFILE FROM AUTOBACKUP + CATALOG + RESTORE/RECOVER DATABASE + OPEN RESETLOGS, from scratch on a fresh db-recovery instance",
+      "rman_seconds": 46,
+      "recovery_env_startup_seconds": 180,
+      "total_recovery_seconds": 240,
       "rto_seconds": 46,
       "rto_measurement_source": "V$RMAN_STATUS (core RMAN work only; excludes one-time container cold-boot and a fixed scripting defect on first attempt)",
+      "total_recovery_note": "db-recovery container cold boot + first-boot default-DB creation is a one-time Docker-image cost, not a per-restore cost — it would not recur against an already-provisioned db-recovery.",
       "within_rto_target": true,
       "data_loss": "none for business data (2001 clients, 3000 policies, 1500 claims, 3714 payments, 10215 audit rows all matched pre-backup state, including the exact test marker SCN)",
       "finding": "RMAN-06054: recovery was bounded by the last archived redo log (sequence 44); the then-current, not-yet-archived online redo log of oracle-free was never in any archivelog backup by definition. This is a real RPO boundary, not a bug: RPO depends on archived-log backup frequency AND on whether the current online redo log itself survives the disaster.",
@@ -19,8 +26,12 @@
       "id": "B",
       "name": "Datafile / Tablespace Recovery",
       "procedure": "Dedicated throwaway tablespace, OS-level datafile deletion while online (simulated single-disk failure), RESTORE/RECOVER DATAFILE by absolute file number",
+      "rman_seconds": 6,
+      "recovery_env_startup_seconds": 0,
+      "total_recovery_seconds": 6,
       "rto_seconds": 6,
       "rto_measurement_source": "V$RMAN_STATUS",
+      "total_recovery_note": "Ran against the already-up, already-recovered db-recovery from Scenario A — no environment startup cost.",
       "within_rto_target": true,
       "data_loss": "none — all 3 drill rows recovered; main schema (2001 clients) stayed online throughout, never taken offline",
       "finding": "RMAN connected at the CDB root cannot resolve a PDB-local tablespace by name for BACKUP/RESTORE/RECOVER TABLESPACE (RMAN-06019) — absolute datafile number works unambiguously regardless of container.",
@@ -30,13 +41,18 @@
       "id": "C",
       "name": "Point-in-Time Recovery (PITR)",
       "procedure": "In-place PITR: SHUTDOWN IMMEDIATE + STARTUP MOUNT + SET UNTIL SCN + RESTORE/RECOVER DATABASE + OPEN RESETLOGS",
+      "rman_seconds": 37,
+      "recovery_env_startup_seconds": 0,
+      "total_recovery_seconds": 37,
       "rto_seconds": 37,
       "rto_measurement_source": "V$RMAN_STATUS",
+      "total_recovery_note": "Ran in place against the same already-up instance — no environment startup cost.",
       "within_rto_target": true,
       "data_loss": "0 rows relative to the chosen recovery point — exactly the intended outcome",
       "finding": "Verified at the business-data level: a real accidentally-deleted client row (client_id 2002) came back, the 'good' marker row survived, and both post-marker 'bad' rows were correctly discarded.",
       "evidence_log": "evidence/logs/dr-lab/scenario_c_point_in_time_recovery.log"
     }
   ],
-  "source_runbook": "docs/runbooks/05-disaster-recovery-lab.md"
+  "source_runbook": "docs/runbooks/05-disaster-recovery-lab.md",
+  "rman_vs_total_time_runbook": "docs/runbooks/08-rman-dr-final-validation.md"
 }

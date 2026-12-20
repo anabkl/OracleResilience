@@ -1,0 +1,44 @@
+# OracleResilience — isolated validation, in db-recovery ONLY, never
+# oracle-free: confirms whether the 9 backup pieces physically present on
+# secondary but absent from oracle-free's own RMAN catalog (see
+# docs/runbooks/11-storage-dashboard-hardening.md) are actually intact and
+# genuinely usable for recovery, before any decision is made about
+# oracle-free's own catalog.
+#
+# Deliberately a from-scratch restore (same shape as
+# restore_full_database.rman) targeting a point in time that ONLY the
+# 2026-12-12 baseline (the one with the missing catalog records) can
+# cover — any backup set from the newer 2026-12-15 Level 0 generation is
+# chronologically too late to be eligible for this restore, so if this
+# succeeds, it is real proof the 2026-12-12 chain specifically still
+# works, not an artifact of a different, intact baseline being used
+# instead.
+#
+# CATALOG START WITH recatalogs every file purely from each piece's own
+# embedded RMAN header metadata — it does not read or depend on
+# oracle-free's catalog at all, so db-recovery recognizing these 9 files
+# here says nothing about whether re-cataloging them into oracle-free
+# itself is safe; that remains a separate, explicit decision for later.
+#
+# &1 = oracle-free's DBID
+# &2 = path inside db-recovery holding the copied backup pieces
+# &3 = target timestamp, e.g. "2026-12-13 12:00:00" — must fall after the
+#      2026-12-12 Level 0 chain's completion and before the next Level 0
+#      baseline (2026-12-15 01:23) to force RMAN to rely on exactly the
+#      chain in question.
+
+SET DBID &1;
+SET CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '&2/autobackup_%F.bkp';
+RESTORE CONTROLFILE FROM AUTOBACKUP;
+ALTER DATABASE MOUNT;
+CATALOG START WITH '&2' NOPROMPT;
+
+RUN {
+  SET UNTIL TIME "TO_DATE('&3','YYYY-MM-DD HH24:MI:SS')";
+  RESTORE DATABASE;
+  RECOVER DATABASE;
+}
+
+ALTER DATABASE OPEN RESETLOGS;
+
+LIST BACKUP SUMMARY;
