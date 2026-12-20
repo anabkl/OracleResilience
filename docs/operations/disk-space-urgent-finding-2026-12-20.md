@@ -72,7 +72,31 @@ any specific volume; this is the one category where "reclaimable"
 literally means "a stopped container's actual data," not disposable
 cache.
 
-## What this session did NOT do, to stay safe given 1.5 GB free
+## Update — free space recovered on its own (no deletion by this session)
+
+Checked again at `2026-12-20T14:01Z`: `df -h /` now shows **5.2 GB free**
+(up from 1.5 GB). `docker system df` is unchanged (still ~45.4 GB images,
+~39 GB reclaimable, same volumes/build-cache) — Docker did not shrink.
+Nothing was deleted by this session or reported as deleted by the user
+in between. The most likely explanation is macOS's own automatic
+purgeable-space reclaim (APFS frees space it was holding for Time
+Machine local snapshots, caches, etc. once real pressure appears) —
+this is normal OS behavior, not a fix, and the underlying ~50 GB of
+reclaimable Docker resources from other projects is still sitting there
+unchanged. Free space can drop back under pressure again at any time;
+treat 5.2 GB as still tight, not resolved.
+
+Re-checked again at `2026-12-20T14:33Z`, during the Cron/RPO
+verification round: **5.9 GB free** (`df -h /`), `docker system df`
+essentially unchanged (43.68 GB images / 37.3 GB reclaimable, 7.94 GB
+local volumes / 7.42 GB reclaimable, 11.62 GB build cache / 3.77 GB
+reclaimable) — still the same other-project Docker bloat identified
+earlier, nothing from OracleResilience, nothing deleted, nothing
+pruned. Stable in the 5-6 GB band for the last hour of real backup
+activity (three real RMAN jobs ran in that window and did not visibly
+move this number).
+
+## What this session did NOT do, to stay safe given low free disk
 
 Paused/skipped further disk-intensive verification (a second
 fresh-clone test, further `npm install`/`pip install` runs) for the
