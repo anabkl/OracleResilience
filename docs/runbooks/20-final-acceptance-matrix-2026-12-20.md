@@ -27,12 +27,12 @@ user can take) / **NOT TESTED**.
 | 19 | Backup preservation | PARTIAL | Full reproducible/irreplaceable/sensitive classification done (`docs/operations/local-state-inventory.md`); no safe external export destination with adequate free space was found on this machine (checked again — now worse, see item 20) | Supply a real external destination before any local removal |
 | 20 | Safe local cleanup readiness | PARTIAL | `make clean-help` gives a real, read-only, exact-command breakdown; **new finding this round**: the machine's free disk dropped from ~6 GB to 1.5 GB during this session, and the dominant cause is ~50 GB of reclaimable Docker images/volumes/build-cache belonging to *other, unrelated* projects on this machine (`docs/operations/disk-space-urgent-finding-2026-12-20.md`) — far larger than OracleResilience's own footprint. Nothing was pruned; this project has no authority to judge other projects' Docker resources as safe to remove | Review and run `docker image prune -a`/`docker builder prune` yourself (not `--volumes`, not scoped to this project) |
 
-## Summary
+## Summary (updated after the user's Full Disk Access grant)
 
-- **PASS: 11** (1,2,3,4,5,8,9,11,12,14,17)
-- **PARTIAL: 7** (7,10,13,15,16,19,20)
-- **BLOCKED: 1** (6)
+- **PASS: 13** (1,2,3,4,5,6,7,8,9,11,12,14,17)
+- **PARTIAL: 6** (10,13,15,16,19,20)
+- **BLOCKED: 0**
 - **FAIL: 0**
-- **NOT TESTED: 1** (18's academic deliverables, tracked separately and in progress)
+- **NOT TESTED: 1** (18's academic deliverables, tracked separately and in progress this round)
 
-No item is marked PASS without a concrete, cited piece of evidence above. Every PARTIAL/BLOCKED item names the exact remaining action and who it's for.
+No item is marked PASS without a concrete, cited piece of evidence above. Every PARTIAL item names the exact remaining action and who it's for. The two items that were BLOCKED earlier this round (6: Cron unattended execution, 7: Numerical RPO) are now both PASS: the user granted Full Disk Access to `/usr/sbin/cron`, three genuine unattended Cron successes followed, and a fresh real RPO measurement was taken from them.
