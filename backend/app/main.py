@@ -8,17 +8,22 @@ oracle-free — see docs/architecture/architecture.md's backend note.
 from contextlib import asynccontextmanager
 
 import oracledb
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config import REPO_ROOT
 from app.db import close_pool, init_pool
-from app.routers import backups, dr_lab, overview, storage
+from app.security import require_auth
+from app.routers import backups, dr_lab, live, overview, storage
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_pool()
+    try:
+        init_pool()
+    except Exception:  # production may be down (site disaster drill): the Incident Room must still start
+        pass
     yield
     close_pool()
 
@@ -37,6 +42,13 @@ app.include_router(overview.router)
 app.include_router(backups.router)
 app.include_router(storage.router)
 app.include_router(dr_lab.router)
+app.include_router(live.router)
+
+
+@app.get("/api/auth/check")
+def auth_check(user: str = Depends(require_auth)) -> dict:
+    """Sign-in check that does not need the database (it may be down during a drill)."""
+    return {"user": user}
 
 
 @app.exception_handler(oracledb.Error)
@@ -55,3 +67,12 @@ def oracle_unavailable(request: Request, exc: oracledb.Error) -> JSONResponse:
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+# The web console (Next.js static export, built by scripts/build_console.sh) is served
+# by this same process: one port, no Node.js needed on the machine that runs it.
+_console = REPO_ROOT / "backend" / "console"
+if _console.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(_console), html=True), name="console")

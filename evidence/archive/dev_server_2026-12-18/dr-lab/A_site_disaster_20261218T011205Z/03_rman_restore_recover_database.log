@@ -1,0 +1,159 @@
+-- RMAN script --
+RUN {
+  SET UNTIL SEQUENCE 36 THREAD 1;
+  RESTORE DATABASE;
+  RECOVER DATABASE;
+}
+-- output (15.2s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 01:13:45 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (DBID=1514744796, not open)
+
+RMAN> RUN {
+2>   SET UNTIL SEQUENCE 36 THREAD 1;
+3>   RESTORE DATABASE;
+4>   RECOVER DATABASE;
+5> }
+executing command: SET until clause (SEQUENCE)
+
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=198 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00002 to /opt/oracle/oradata/FREE/pdbseed/system01.dbf
+channel ORA_DISK_1: restoring datafile 00004 to /opt/oracle/oradata/FREE/pdbseed/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00020 to /opt/oracle/oradata/FREE/pdbseed/undotbs01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_03s90lls_3_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_L0_03s90lls_3_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_03s90lls_3_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00001 to /opt/oracle/oradata/FREE/system01.dbf
+channel ORA_DISK_1: restoring datafile 00003 to /opt/oracle/oradata/FREE/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00007 to /opt/oracle/oradata/FREE/users01.dbf
+channel ORA_DISK_1: restoring datafile 00018 to /opt/oracle/oradata/FREE/undotbs01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0r8b1mn8_27_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_L0_0r8b1mn8_27_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0r8b1mn8_27_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:03
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00021 to /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+channel ORA_DISK_1: restoring datafile 00022 to /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00023 to /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00024 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: restoring datafile 00026 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0sbb1mnb_28_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_L0_0sbb1mnb_28_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L0_0sbb1mnb_28_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+Finished restore at 18-DEC-26
+
+Starting recover at 18-DEC-26
+using channel ORA_DISK_1
+channel ORA_DISK_1: starting incremental datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+destination for restore of datafile 00001: /opt/oracle/oradata/FREE/system01.dbf
+destination for restore of datafile 00003: /opt/oracle/oradata/FREE/sysaux01.dbf
+destination for restore of datafile 00007: /opt/oracle/oradata/FREE/users01.dbf
+destination for restore of datafile 00018: /opt/oracle/oradata/FREE/undotbs01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L1DIFF_16sk1n0s_38_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_L1DIFF_16sk1n0s_38_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L1DIFF_16sk1n0s_38_1_1.bkp tag=LEVEL1_DIFFERENTIAL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+channel ORA_DISK_1: starting incremental datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+destination for restore of datafile 00021: /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+destination for restore of datafile 00022: /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+destination for restore of datafile 00023: /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+destination for restore of datafile 00024: /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+destination for restore of datafile 00025: /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+destination for restore of datafile 00026: /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L1DIFF_17vk1n0v_39_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_L1DIFF_17vk1n0v_39_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_L1DIFF_17vk1n0v_39_1_1.bkp tag=LEVEL1_DIFFERENTIAL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+
+starting media recovery
+
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=29
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_ARC_191l1n11_41_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_ARC_191l1n11_41_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_191l1n11_41_1_1.bkp tag=ARCHLOG
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-18 01:04:28
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_29_1242688156.dbf thread=1 sequence=29
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=30
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_ARC_1b0m1n20_43_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_ARC_1b0m1n20_43_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_1b0m1n20_43_1_1.bkp tag=ARCHLOG_ONLY
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-18 01:04:33
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_30_1242688156.dbf thread=1 sequence=30
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=31
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=32
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=33
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_ARC_1fcn1n3c_47_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_ARC_1fcn1n3c_47_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_1fcn1n3c_47_1_1.bkp tag=ARCHLOG_ONLY
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-18 01:05:03
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_31_1242688156.dbf thread=1 sequence=31
+recovery status time_needed 2026-12-18 01:05:15
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_32_1242688156.dbf thread=1 sequence=32
+recovery status time_needed 2026-12-18 01:05:21
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_33_1242688156.dbf thread=1 sequence=33
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=34
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_ARC_1hbv1nbb_49_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_ARC_1hbv1nbb_49_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_1hbv1nbb_49_1_1.bkp tag=ARCHLOG_ONLY
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-18 01:05:46
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_34_1242688156.dbf thread=1 sequence=34
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=35
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_ARC_1jg32nfg_51_1_1.bkp
+channel ORA_DISK_1: errors found reading piece handle=/backups/primary/FREE_ARC_1jg32nfg_51_1_1.bkp
+channel ORA_DISK_1: failover to piece handle=/backups/secondary/FREE_ARC_1jg32nfg_51_1_1.bkp tag=ARCHLOG_ONLY
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+recovery status time_needed 2026-12-18 01:10:02
+archived log file name=/opt/oracle/product/26ai/dbhomeFree/dbs/arch1_35_1242688156.dbf thread=1 sequence=35
+media recovery complete, elapsed time: 00:00:00
+Finished recover at 18-DEC-26
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

@@ -1,0 +1,120 @@
+{
+  "backup_jobs_total": 14,
+  "backup_status": {
+    "SUCCESS": 10,
+    "FAILED": 4
+  },
+  "backup_success_rate_pct": 71.4,
+  "backup_by_type": [
+    {
+      "type": "level0",
+      "runs": 2,
+      "success": 2,
+      "success_rate": 100.0,
+      "median_s": 75.2,
+      "max_s": 86.5,
+      "median_mb": 2252.2
+    },
+    {
+      "type": "level1_cumulative",
+      "runs": 0,
+      "success": 0,
+      "success_rate": null,
+      "median_s": null,
+      "max_s": null,
+      "median_mb": null
+    },
+    {
+      "type": "level1_differential",
+      "runs": 2,
+      "success": 2,
+      "success_rate": 100.0,
+      "median_s": 19.9,
+      "max_s": 20.9,
+      "median_mb": 41.3
+    },
+    {
+      "type": "archivelog",
+      "runs": 10,
+      "success": 6,
+      "success_rate": 60.0,
+      "median_s": 14.1,
+      "max_s": 315.5,
+      "median_mb": 20.0
+    }
+  ],
+  "backup_by_context": {
+    "manual": {
+      "runs": 2,
+      "success": 2,
+      "success_rate": 100.0
+    },
+    "drill": {
+      "runs": 4,
+      "success": 4,
+      "success_rate": 100.0
+    },
+    "fault_test": {
+      "runs": 8,
+      "success": 4,
+      "success_rate": 50.0
+    }
+  },
+  "dr_scenarios": [
+    {
+      "id": "B",
+      "name": "Datafile loss (media failure)",
+      "runs": 1,
+      "passed": 1,
+      "mttd_s": 0.5,
+      "rto_s": 5.1,
+      "rman_s": 4.5,
+      "rpo_s": 0.0,
+      "lost": 0,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "B_datafile_loss_20261218T015342Z"
+    },
+    {
+      "id": "C",
+      "name": "Human error: PDB point-in-time recovery",
+      "runs": 1,
+      "passed": 1,
+      "mttd_s": 0.4,
+      "rto_s": 13.3,
+      "rman_s": 10.8,
+      "rpo_s": 6.2,
+      "lost": 3,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "C_pitr_human_error_20261218T015418Z"
+    },
+    {
+      "id": "A",
+      "name": "Site disaster: rebuild from separate copy",
+      "runs": 1,
+      "passed": 1,
+      "mttd_s": 1.1,
+      "rto_s": 119.9,
+      "rman_s": 66.2,
+      "rpo_s": 71.6,
+      "lost": 35,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "A_site_disaster_20261218T015604Z"
+    }
+  ],
+  "alerts_delivered": 16,
+  "alerts_by_status": {
+    "SUCCESS": 10,
+    "FAILED": 6
+  },
+  "tests_last_run": {
+    "total": 15,
+    "passed": 15
+  },
+  "targets": {
+    "rto_seconds": 3600,
+    "rpo_seconds": 900
+  }
+}

@@ -1,0 +1,1758 @@
+OracleResilience test run 20261218T040543Z
+WARNING: alert receiver not reachable at http://localhost:9099/alert; alert checks will fail
+T01  PASS  Database runs in ARCHIVELOG mode -> ARCHIVELOG
+T02  PASS  Fast Recovery Area configured -> /opt/oracle/fra
+T03  PASS  RMAN retention policy + controlfile autobackup -> as expected
+2026-12-18T04:05:47.139172625Z [INFO] Acquired lock for job 'backup_job' (pid 22983).
+2026-12-18T04:05:47.165211532Z [INFO] === Backup job 'level1_differential_20261218T040547Z' starting ===
+2026-12-18T04:05:47.187818538Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T04:05:47.254129855Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T04:05:47.262490758Z [INFO] Preflight: host free disk OK (942 GB).
+2026-12-18T04:05:47.267011359Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T04:05:47.474148413Z [INFO] Preflight: FRA usage OK (36%).
+2026-12-18T04:05:47.479920015Z [INFO] Preflight: all checks passed.
+2026-12-18T04:05:47.631755055Z [INFO] Backup attempt 1/3 (rman/backup/level1_differential.rman)...
+2026-12-18T04:05:47.723846379Z [INFO] Acquired lock for job 'rman_level1_differential' (pid 23043).
+2026-12-18T04:05:47.760142689Z [INFO] Copying rman/backup/level1_differential.rman (substituted: /backups/primary) into oracleresilience-db-primary:/tmp/oracleresilience_level1_differential.rman...
+2026-12-18T04:05:47.858187115Z [INFO] Running RMAN (rman/backup/level1_differential.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:05:47 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_level1_differential.rman
+RMAN> # OracleResilience — Level 1 differential incremental backup (RMAN's
+2> # default Level 1 behavior: every block changed since the most recent
+3> # backup at level 1 or 0, whichever is more recent). Cheapest, fastest
+4> # backup in the rotation; CDB-level, same scope as level0_full.rman.
+5> #
+6> # /backups/primary = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP INCREMENTAL LEVEL 1 DATABASE
+9>   FORMAT '/backups/primary/%d_L1DIFF_%U.bkp'
+10>   TAG 'LEVEL1_DIFFERENTIAL';
+Starting backup at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=227 device type=DISK
+skipping datafile 2; already backed up 1 time(s)
+skipping datafile 4; already backed up 1 time(s)
+skipping datafile 20; already backed up 1 time(s)
+channel ORA_DISK_1: starting incremental level 1 datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00023 name=/opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+input datafile file number=00026 name=/opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+input datafile file number=00025 name=/opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+input datafile file number=00022 name=/opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+input datafile file number=00021 name=/opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+input datafile file number=00024 name=/opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_L1DIFF_0uu8c1ku_30_1_1.bkp tag=LEVEL1_DIFFERENTIAL comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:07
+channel ORA_DISK_1: starting incremental level 1 datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00001 name=/opt/oracle/oradata/FREE/system01.dbf
+input datafile file number=00003 name=/opt/oracle/oradata/FREE/sysaux01.dbf
+input datafile file number=00018 name=/opt/oracle/oradata/FREE/undotbs01.dbf
+input datafile file number=00007 name=/opt/oracle/oradata/FREE/users01.dbf
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_L1DIFF_0v59c1l5_31_1_1.bkp tag=LEVEL1_DIFFERENTIAL comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:03
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> BACKUP ARCHIVELOG ALL
+2>   FORMAT '/backups/primary/%d_ARC_%U.bkp'
+3>   TAG 'ARCHLOG'
+4>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using channel ORA_DISK_1
+skipping archived logs of thread 1 from sequence 10 to 169; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=170 RECID=161 STAMP=1252296362
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_ARC_11b9c1lb_33_1_1.bkp tag=ARCHLOG comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:06:06.754359195Z [INFO] RMAN job 'rman_level1_differential' finished.
+2026-12-18T04:06:07.190777468Z [INFO] Acquired lock for job 'rman_crosscheck_and_cleanup' (pid 23107).
+2026-12-18T04:06:07.233831685Z [INFO] Copying rman/validation/crosscheck_and_cleanup.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_crosscheck_and_cleanup.rman...
+2026-12-18T04:06:07.330502823Z [INFO] Running RMAN (rman/validation/crosscheck_and_cleanup.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:06:07 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_crosscheck_and_cleanup.rman
+RMAN> # OracleResilience — crosscheck RMAN's catalog against what's actually on
+2> # disk (catches pieces deleted/corrupted outside RMAN's knowledge), then
+3> # remove backups that are genuinely expired or obsolete per the configured
+4> # retention window (see rman/config/00_configure_environment.rman).
+5> # Run after every backup job and before every secondary-copy sync.
+6> 
+7> CROSSCHECK BACKUP;
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=61 device type=DISK
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_01rs9v8r_1_1_1.bkp RECID=1 STAMP=1252293915
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/opt/oracle/fra/FREE/autobackup/2026_12_18/o1_mf_s_1252293923_ol99x5fz_.bkp RECID=2 STAMP=1252293925
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_03l5avhk_3_1_1.bkp RECID=3 STAMP=1252294207
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_04e6avie_4_1_1.bkp RECID=4 STAMP=1252294222
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_05l6avil_5_1_1.bkp RECID=5 STAMP=1252294229
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-01.bkp RECID=6 STAMP=1252294233
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_07s6avis_7_1_1.bkp RECID=7 STAMP=1252294236
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0837avj3_8_1_1.bkp RECID=8 STAMP=1252294243
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-02.bkp RECID=9 STAMP=1252294251
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0ad7avjc_10_1_1.bkp RECID=10 STAMP=1252294253
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-03.bkp RECID=11 STAMP=1252294255
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0c05b0h0_12_1_1.bkp RECID=12 STAMP=1252295200
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-04.bkp RECID=13 STAMP=1252295202
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0eb6b0ib_14_1_1.bkp RECID=14 STAMP=1252295243
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-05.bkp RECID=15 STAMP=1252295245
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0gs7b0jr_16_1_1.bkp RECID=16 STAMP=1252295292
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-06.bkp RECID=17 STAMP=1252295293
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-07.bkp RECID=18 STAMP=1252295309
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0ji8b0ki_19_1_1.bkp RECID=19 STAMP=1252295314
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0k19b0l1_20_1_1.bkp RECID=20 STAMP=1252295330
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-08.bkp RECID=21 STAMP=1252295337
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0mb9b0lb_22_1_1.bkp RECID=22 STAMP=1252295339
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-09.bkp RECID=23 STAMP=1252295341
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0of9b0le_24_1_1.bkp RECID=24 STAMP=1252295343
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0a.bkp RECID=25 STAMP=1252295345
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0q4cb0o4_26_1_1.bkp RECID=26 STAMP=1252295428
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0b.bkp RECID=27 STAMP=1252295430
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0sm5c1hm_28_1_1.bkp RECID=28 STAMP=1252296246
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0c.bkp RECID=29 STAMP=1252296247
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0uu8c1ku_30_1_1.bkp RECID=30 STAMP=1252296350
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0v59c1l5_31_1_1.bkp RECID=31 STAMP=1252296357
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp RECID=32 STAMP=1252296361
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_11b9c1lb_33_1_1.bkp RECID=33 STAMP=1252296363
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp RECID=34 STAMP=1252296364
+Crosschecked 34 objects
+
+
+RMAN> CROSSCHECK ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=61 device type=DISK
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol99ty7c_.arc RECID=1 STAMP=1252293854
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol99tzo4_.arc RECID=2 STAMP=1252293855
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol99v18c_.arc RECID=3 STAMP=1252293857
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol99v28w_.arc RECID=4 STAMP=1252293858
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol99v3o0_.arc RECID=5 STAMP=1252293859
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol99v5vk_.arc RECID=6 STAMP=1252293862
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol99v721_.arc RECID=7 STAMP=1252293863
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol99v7xc_.arc RECID=8 STAMP=1252293864
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol99v960_.arc RECID=9 STAMP=1252293865
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol99vbbj_.arc RECID=10 STAMP=1252293866
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol99vcxr_.arc RECID=11 STAMP=1252293868
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol99vf59_.arc RECID=12 STAMP=1252293869
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol99vgng_.arc RECID=13 STAMP=1252293870
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol99vj0c_.arc RECID=14 STAMP=1252293872
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_24_ol99vk5w_.arc RECID=15 STAMP=1252293873
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_25_ol99vn7f_.arc RECID=16 STAMP=1252293876
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_26_ol99vown_.arc RECID=17 STAMP=1252293878
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_27_ol99vr2d_.arc RECID=18 STAMP=1252293880
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_28_ol99vsso_.arc RECID=19 STAMP=1252293882
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_29_ol99vv8z_.arc RECID=20 STAMP=1252293883
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_30_ol99vzy0_.arc RECID=21 STAMP=1252293888
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_31_ol99w36d_.arc RECID=22 STAMP=1252293891
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_32_ol99w46g_.arc RECID=23 STAMP=1252293892
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_33_ol99w6vk_.arc RECID=24 STAMP=1252293895
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_34_ol99w81z_.arc RECID=25 STAMP=1252293896
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_35_ol99wb3l_.arc RECID=26 STAMP=1252293898
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_36_ol99wc74_.arc RECID=27 STAMP=1252293899
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_37_ol99wdml_.arc RECID=28 STAMP=1252293900
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_38_ol99wg5j_.arc RECID=29 STAMP=1252293902
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_39_ol99wjhj_.arc RECID=30 STAMP=1252293904
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_40_ol99wkwj_.arc RECID=31 STAMP=1252293906
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_41_ol99wmxz_.arc RECID=32 STAMP=1252293908
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_42_ol99wo3f_.arc RECID=33 STAMP=1252293909
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_43_ol99wppp_.arc RECID=34 STAMP=1252293910
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_44_ol99wqyr_.arc RECID=35 STAMP=1252293912
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_45_ol99wslx_.arc RECID=36 STAMP=1252293913
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_46_ol99wtl7_.arc RECID=37 STAMP=1252293914
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_47_ol99wy4l_.arc RECID=38 STAMP=1252293918
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_48_ol99x1jo_.arc RECID=39 STAMP=1252293921
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_49_ol99x3m4_.arc RECID=40 STAMP=1252293923
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_50_ol99x4xx_.arc RECID=41 STAMP=1252293925
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_51_ol99x6o1_.arc RECID=42 STAMP=1252293926
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_52_ol99x891_.arc RECID=43 STAMP=1252293928
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_53_ol99x9mc_.arc RECID=44 STAMP=1252293929
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_54_ol99xbwj_.arc RECID=45 STAMP=1252293931
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_55_ol99xdkl_.arc RECID=46 STAMP=1252293932
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_56_ol99xfwn_.arc RECID=47 STAMP=1252293934
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_57_ol99xhm6_.arc RECID=48 STAMP=1252293935
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_58_ol99xjt9_.arc RECID=49 STAMP=1252293937
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_59_ol99xlyk_.arc RECID=50 STAMP=1252293939
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_60_ol99xnrn_.arc RECID=51 STAMP=1252293941
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_61_ol99xrt6_.arc RECID=52 STAMP=1252293945
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_62_ol99xt2s_.arc RECID=53 STAMP=1252293946
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_63_ol99xvo6_.arc RECID=54 STAMP=1252293947
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_64_ol99xwqb_.arc RECID=55 STAMP=1252293948
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_65_ol99xy5t_.arc RECID=56 STAMP=1252293950
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_66_ol99xzno_.arc RECID=57 STAMP=1252293951
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_67_ol99y21v_.arc RECID=58 STAMP=1252293954
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_68_ol99y35x_.arc RECID=59 STAMP=1252293955
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_69_ol99y4mb_.arc RECID=60 STAMP=1252293956
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_70_ol99y75m_.arc RECID=61 STAMP=1252293959
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_71_ol99y8l8_.arc RECID=62 STAMP=1252293960
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_72_ol99yb10_.arc RECID=63 STAMP=1252293962
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_73_ol99yd8q_.arc RECID=64 STAMP=1252293964
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_74_ol99yftr_.arc RECID=65 STAMP=1252293966
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_75_ol99yh2m_.arc RECID=66 STAMP=1252293967
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_76_ol99yjry_.arc RECID=67 STAMP=1252293968
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_77_ol99ylbk_.arc RECID=68 STAMP=1252293970
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_78_ol99ymr5_.arc RECID=69 STAMP=1252293971
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_79_ol99yocp_.arc RECID=70 STAMP=1252293973
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_80_ol99yq4d_.arc RECID=71 STAMP=1252293975
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_81_ol99yrrm_.arc RECID=72 STAMP=1252293976
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_82_ol99yvwm_.arc RECID=73 STAMP=1252293980
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_83_ol99yx4z_.arc RECID=74 STAMP=1252293981
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_84_ol99yzq4_.arc RECID=75 STAMP=1252293983
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_85_ol99z0ns_.arc RECID=76 STAMP=1252293984
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_86_ol99z2pc_.arc RECID=77 STAMP=1252293986
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_87_ol99z3rw_.arc RECID=78 STAMP=1252293987
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_88_ol99z58y_.arc RECID=79 STAMP=1252293989
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_89_ol99z6mv_.arc RECID=80 STAMP=1252293990
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_90_ol99z9d1_.arc RECID=81 STAMP=1252293993
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_91_ol99zbp6_.arc RECID=82 STAMP=1252293994
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_92_ol99zd7k_.arc RECID=83 STAMP=1252293996
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_93_ol99zfwh_.arc RECID=84 STAMP=1252293998
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_94_ol99zhor_.arc RECID=85 STAMP=1252293999
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_95_ol99zjw2_.arc RECID=86 STAMP=1252294001
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_96_ol99zldl_.arc RECID=87 STAMP=1252294002
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_97_ol99zn83_.arc RECID=88 STAMP=1252294004
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_98_ol99zop3_.arc RECID=89 STAMP=1252294005
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_99_ol99zprg_.arc RECID=90 STAMP=1252294006
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_100_ol99zs2y_.arc RECID=91 STAMP=1252294009
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_101_ol9b0xc3_.arc RECID=92 STAMP=1252294045
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_102_ol9b0zjo_.arc RECID=93 STAMP=1252294047
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_103_ol9b1187_.arc RECID=94 STAMP=1252294049
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_104_ol9b136v_.arc RECID=95 STAMP=1252294051
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_105_ol9b14mv_.arc RECID=96 STAMP=1252294052
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_106_ol9b16d2_.arc RECID=97 STAMP=1252294054
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_107_ol9b17tk_.arc RECID=98 STAMP=1252294056
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_108_ol9b19l6_.arc RECID=99 STAMP=1252294057
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_109_ol9b1cyb_.arc RECID=100 STAMP=1252294060
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_110_ol9b1fgp_.arc RECID=101 STAMP=1252294061
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_111_ol9b1hbf_.arc RECID=102 STAMP=1252294063
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_112_ol9b2b05_.arc RECID=103 STAMP=1252294090
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_113_ol9b2f45_.arc RECID=104 STAMP=1252294093
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_114_ol9b2g73_.arc RECID=105 STAMP=1252294094
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_115_ol9b2ldr_.arc RECID=106 STAMP=1252294098
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_116_ol9b2ms4_.arc RECID=107 STAMP=1252294100
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_117_ol9b2prb_.arc RECID=108 STAMP=1252294102
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_118_ol9b2r3h_.arc RECID=109 STAMP=1252294104
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_119_ol9b2snt_.arc RECID=110 STAMP=1252294105
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_120_ol9b2tvj_.arc RECID=111 STAMP=1252294107
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_121_ol9b2wk8_.arc RECID=112 STAMP=1252294108
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_122_ol9b2yg7_.arc RECID=113 STAMP=1252294110
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_123_ol9b31nk_.arc RECID=114 STAMP=1252294113
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_124_ol9b335x_.arc RECID=115 STAMP=1252294115
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_125_ol9b34z2_.arc RECID=116 STAMP=1252294117
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_126_ol9b36j1_.arc RECID=117 STAMP=1252294118
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_127_ol9b38my_.arc RECID=118 STAMP=1252294120
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_128_ol9b3b2y_.arc RECID=119 STAMP=1252294122
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_129_ol9b3cxf_.arc RECID=120 STAMP=1252294124
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_130_ol9b3fc2_.arc RECID=121 STAMP=1252294125
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_131_ol9b3h0r_.arc RECID=122 STAMP=1252294127
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_132_ol9b3jck_.arc RECID=123 STAMP=1252294128
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_133_ol9b3l8d_.arc RECID=124 STAMP=1252294130
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_134_ol9b3mwv_.arc RECID=125 STAMP=1252294132
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_135_ol9b3oco_.arc RECID=126 STAMP=1252294133
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_136_ol9b3qnr_.arc RECID=127 STAMP=1252294135
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_137_ol9b3ryj_.arc RECID=128 STAMP=1252294137
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_138_ol9b3w9x_.arc RECID=129 STAMP=1252294140
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_139_ol9b3xs8_.arc RECID=130 STAMP=1252294141
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_140_ol9b41nq_.arc RECID=131 STAMP=1252294145
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_141_ol9b43cl_.arc RECID=132 STAMP=1252294147
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_142_ol9b462j_.arc RECID=133 STAMP=1252294150
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_143_ol9b489s_.arc RECID=134 STAMP=1252294152
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_144_ol9b4bbn_.arc RECID=135 STAMP=1252294154
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_145_ol9b4d5t_.arc RECID=136 STAMP=1252294156
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_146_ol9b4fmz_.arc RECID=137 STAMP=1252294157
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_147_ol9b4h2o_.arc RECID=138 STAMP=1252294159
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_148_ol9b4jyv_.arc RECID=139 STAMP=1252294161
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_149_ol9b4lo9_.arc RECID=140 STAMP=1252294162
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_150_ol9b4nrz_.arc RECID=141 STAMP=1252294165
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_151_ol9b4q9g_.arc RECID=142 STAMP=1252294167
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_152_ol9b4sjz_.arc RECID=143 STAMP=1252294169
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_153_ol9b4v14_.arc RECID=144 STAMP=1252294171
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_154_ol9b4wbt_.arc RECID=145 STAMP=1252294172
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_155_ol9b4yd7_.arc RECID=146 STAMP=1252294174
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_156_ol9b50kf_.arc RECID=147 STAMP=1252294176
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_157_ol9b6v2m_.arc RECID=148 STAMP=1252294235
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_158_ol9bfpwb_.arc RECID=149 STAMP=1252294455
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_159_ol9bo7l5_.arc RECID=150 STAMP=1252294695
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_160_ol9bwrqd_.arc RECID=151 STAMP=1252294936
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_161_ol9by92s_.arc RECID=152 STAMP=1252294985
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_162_ol9c4z14_.arc RECID=153 STAMP=1252295199
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_163_ol9c6bgg_.arc RECID=154 STAMP=1252295242
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_164_ol9c792x_.arc RECID=155 STAMP=1252295273
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_165_ol9c7q46_.arc RECID=156 STAMP=1252295287
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_166_ol9c9c06_.arc RECID=157 STAMP=1252295339
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_167_ol9cd3hm_.arc RECID=158 STAMP=1252295427
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_168_ol9d27ng_.arc RECID=159 STAMP=1252296135
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_169_ol9d5njp_.arc RECID=160 STAMP=1252296244
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_170_ol9d9bos_.arc RECID=161 STAMP=1252296362
+Crosschecked 161 objects
+
+
+RMAN> 
+RMAN> DELETE NOPROMPT EXPIRED BACKUP;
+using channel ORA_DISK_1
+specification does not match any backup in the repository
+
+RMAN> DELETE NOPROMPT EXPIRED ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=61 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN> DELETE NOPROMPT OBSOLETE;
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to recovery window of 7 days
+using channel ORA_DISK_1
+no obsolete backups found
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:06:13.700884478Z [INFO] RMAN job 'rman_crosscheck_and_cleanup' finished.
+2026-12-18T04:06:13.965800794Z [INFO] Acquired lock for job 'sync_secondary' (pid 23161).
+2026-12-18T04:06:13.970593794Z [INFO] Syncing new backup pieces from oracleresilience-db-primary:/backups/primary to ./backups/secondary...
+[sync] 33 piece(s) on primary, 28 already synced+verified, 5 to copy.
+[sync] copying FREE_ARC_11b9c1lb_33_1_1.bkp...
+[sync] FREE_ARC_11b9c1lb_33_1_1.bkp: OK (sha256 211f0073dfef...)
+[sync] copying FREE_L1DIFF_0uu8c1ku_30_1_1.bkp...
+[sync] FREE_L1DIFF_0uu8c1ku_30_1_1.bkp: OK (sha256 4b805065ad55...)
+[sync] copying FREE_L1DIFF_0v59c1l5_31_1_1.bkp...
+[sync] FREE_L1DIFF_0v59c1l5_31_1_1.bkp: OK (sha256 994ab51847fb...)
+[sync] copying autobackup_c-1514744796-20261218-0d.bkp...
+[sync] autobackup_c-1514744796-20261218-0d.bkp: OK (sha256 e8d89d4e9e43...)
+[sync] copying autobackup_c-1514744796-20261218-0e.bkp...
+[sync] autobackup_c-1514744796-20261218-0e.bkp: OK (sha256 b88bafd056c2...)
+[sync] done: 5 copied+verified, 0 failed.
+2026-12-18T04:06:15.889807212Z [INFO] Secondary sync completed with no checksum failures.
+[job-history] recorded level1_differential_20261218T040547Z: SUCCESS
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:06:16.54755922Z [WARN] Notification webhook call failed (status=SUCCESS, job=level1_differential) — continuing anyway, this never fails the job itself.
+2026-12-18T04:06:16.63108522Z [INFO] === Backup job 'level1_differential_20261218T040547Z' finished: SUCCESS (28748ms, exit 0) ===
+T04  PASS  Level 1 differential incremental backup job -> exit 0 in 29s
+2026-12-18T04:06:16.220285432Z [INFO] Acquired lock for job 'rman_validate_restore' (pid 23300).
+2026-12-18T04:06:16.265779835Z [INFO] Copying rman/validation/validate_restore.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_validate_restore.rman...
+2026-12-18T04:06:16.425458344Z [INFO] Running RMAN (rman/validation/validate_restore.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:06:16 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_validate_restore.rman
+RMAN> # OracleResilience — non-destructive integrity validation.
+2> #
+3> # IMPORTANT: this is NOT a substitute for an actual restore+recover test.
+4> # `RESTORE ... VALIDATE` reads backup pieces and checks block checksums
+5> # without writing any datafile back to disk — it proves the backup is not
+6> # corrupt, nothing more. Every DR Lab scenario (rman/recovery/*.rman) must
+7> # additionally perform a real RESTORE + RECOVER + OPEN + data-verify cycle
+8> # against db-recovery; conflating the two is the single most common
+9> # mistake found across the benchmarked reference repos (see
+10> # docs/benchmark/comparison-matrix.md) and is explicitly forbidden by
+11> # CLAUDE.md.
+12> 
+13> RESTORE DATABASE VALIDATE CHECK LOGICAL;
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=176 device type=DISK
+
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_05l6avil_5_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_05l6avil_5_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:01
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0ji8b0ki_19_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_0ji8b0ki_19_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:07
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0k19b0l1_20_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_0k19b0l1_20_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:03
+Finished restore at 18-DEC-26
+
+RMAN> RESTORE ARCHIVELOG ALL VALIDATE;
+Starting restore at 18-DEC-26
+using channel ORA_DISK_1
+
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol99ty7c_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol99tzo4_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol99v18c_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol99v28w_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol99v3o0_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol99v5vk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol99v721_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol99v7xc_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol99v960_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol99vbbj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol99vcxr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol99vf59_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol99vgng_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol99vj0c_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_24_ol99vk5w_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_25_ol99vn7f_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_26_ol99vown_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_27_ol99vr2d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_28_ol99vsso_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_29_ol99vv8z_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_30_ol99vzy0_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_31_ol99w36d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_32_ol99w46g_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_33_ol99w6vk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_34_ol99w81z_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_35_ol99wb3l_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_36_ol99wc74_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_37_ol99wdml_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_38_ol99wg5j_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_39_ol99wjhj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_40_ol99wkwj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_41_ol99wmxz_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_42_ol99wo3f_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_43_ol99wppp_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_44_ol99wqyr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_45_ol99wslx_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_46_ol99wtl7_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_47_ol99wy4l_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_48_ol99x1jo_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_49_ol99x3m4_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_50_ol99x4xx_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_51_ol99x6o1_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_52_ol99x891_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_53_ol99x9mc_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_54_ol99xbwj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_55_ol99xdkl_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_56_ol99xfwn_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_57_ol99xhm6_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_58_ol99xjt9_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_59_ol99xlyk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_60_ol99xnrn_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_61_ol99xrt6_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_62_ol99xt2s_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_63_ol99xvo6_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_64_ol99xwqb_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_65_ol99xy5t_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_66_ol99xzno_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_67_ol99y21v_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_68_ol99y35x_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_69_ol99y4mb_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_70_ol99y75m_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_71_ol99y8l8_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_72_ol99yb10_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_73_ol99yd8q_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_74_ol99yftr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_75_ol99yh2m_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_76_ol99yjry_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_77_ol99ylbk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_78_ol99ymr5_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_79_ol99yocp_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_80_ol99yq4d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_81_ol99yrrm_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_82_ol99yvwm_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_83_ol99yx4z_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_84_ol99yzq4_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_85_ol99z0ns_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_86_ol99z2pc_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_87_ol99z3rw_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_88_ol99z58y_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_89_ol99z6mv_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_90_ol99z9d1_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_91_ol99zbp6_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_92_ol99zd7k_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_93_ol99zfwh_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_94_ol99zhor_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_95_ol99zjw2_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_96_ol99zldl_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_97_ol99zn83_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_98_ol99zop3_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_99_ol99zprg_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_100_ol99zs2y_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_101_ol9b0xc3_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_102_ol9b0zjo_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_103_ol9b1187_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_104_ol9b136v_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_105_ol9b14mv_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_106_ol9b16d2_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_107_ol9b17tk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_108_ol9b19l6_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_109_ol9b1cyb_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_110_ol9b1fgp_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_111_ol9b1hbf_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_112_ol9b2b05_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_113_ol9b2f45_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_114_ol9b2g73_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_115_ol9b2ldr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_116_ol9b2ms4_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_117_ol9b2prb_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_118_ol9b2r3h_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_119_ol9b2snt_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_120_ol9b2tvj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_121_ol9b2wk8_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_122_ol9b2yg7_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_123_ol9b31nk_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_124_ol9b335x_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_125_ol9b34z2_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_126_ol9b36j1_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_127_ol9b38my_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_128_ol9b3b2y_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_129_ol9b3cxf_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_130_ol9b3fc2_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_131_ol9b3h0r_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_132_ol9b3jck_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_133_ol9b3l8d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_134_ol9b3mwv_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_135_ol9b3oco_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_136_ol9b3qnr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_137_ol9b3ryj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_138_ol9b3w9x_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_139_ol9b3xs8_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_140_ol9b41nq_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_141_ol9b43cl_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_142_ol9b462j_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_143_ol9b489s_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_144_ol9b4bbn_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_145_ol9b4d5t_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_146_ol9b4fmz_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_147_ol9b4h2o_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_148_ol9b4jyv_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_149_ol9b4lo9_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_150_ol9b4nrz_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_151_ol9b4q9g_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_152_ol9b4sjz_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_153_ol9b4v14_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_154_ol9b4wbt_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_155_ol9b4yd7_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_156_ol9b50kf_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_157_ol9b6v2m_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_158_ol9bfpwb_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_159_ol9bo7l5_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_160_ol9bwrqd_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_161_ol9by92s_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_162_ol9c4z14_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_163_ol9c6bgg_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_164_ol9c792x_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_165_ol9c7q46_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_166_ol9c9c06_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_167_ol9cd3hm_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_168_ol9d27ng_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_169_ol9d5njp_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_170_ol9d9bos_.arc
+Finished restore at 18-DEC-26
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:09:16.989048372Z [INFO] RMAN job 'rman_validate_restore' finished.
+T05  PASS  RESTORE DATABASE VALIDATE CHECK LOGICAL (restorability) -> exit 0 in 181s
+2026-12-18T04:09:17.222411473Z [INFO] Acquired lock for job 'backup_job' (pid 23626).
+2026-12-18T04:09:17.249014273Z [INFO] === Backup job 'archivelog_20261218T040917Z' starting ===
+2026-12-18T04:09:17.272950173Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T04:09:17.348497574Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T04:09:17.358036074Z [INFO] Preflight: host free disk OK (942 GB).
+2026-12-18T04:09:17.362787974Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T04:09:17.594085075Z [INFO] Preflight: FRA usage OK (36%).
+2026-12-18T04:09:17.599343575Z [INFO] Preflight: all checks passed.
+2026-12-18T04:09:17.798653475Z [INFO] Backup attempt 1/2 (rman/backup/archivelog_only.rman)...
+2026-12-18T04:09:17.902219576Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 23687).
+2026-12-18T04:09:17.943309976Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /nonexistent/destination) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T04:09:18.40263876Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:09:18 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /nonexistent/destination = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/nonexistent/destination/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=226 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 171; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=172 RECID=163 STAMP=1252296559
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+RMAN Command Id : 2026-12-18T04:09:18
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03009: failure of backup command on ORA_DISK_1 channel at 12/18/2026 04:09:22
+ORA-19504: failed to create file "/nonexistent/destination/FREE_ARC_15hfc1rh_37_1_1.bkp"
+ORA-27041: unable to open file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 9
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_1175_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1187.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1181.trc
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040807
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:09:23.279951597Z [WARN] Backup attempt 1 failed.
+2026-12-18T04:09:23.285777098Z [INFO] Retrying in 2s...
+2026-12-18T04:09:25.311549205Z [INFO] Backup attempt 2/2 (rman/backup/archivelog_only.rman)...
+2026-12-18T04:09:25.443121006Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 23744).
+2026-12-18T04:09:25.481145206Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /nonexistent/destination) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T04:09:25.598881606Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:09:25 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /nonexistent/destination = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/nonexistent/destination/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=219 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 171; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=172 RECID=163 STAMP=1252296559
+input archived log thread=1 sequence=173 RECID=164 STAMP=1252296567
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+RMAN Command Id : 2026-12-18T04:09:25
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03009: failure of backup command on ORA_DISK_1 channel at 12/18/2026 04:09:30
+ORA-19504: failed to create file "/nonexistent/destination/FREE_ARC_16ofc1ro_38_1_1.bkp"
+ORA-27041: unable to open file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 9
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_1202_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1226.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1208.trc
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040807
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:09:31.35327725Z [WARN] Backup attempt 2 failed.
+[job-history] recorded archivelog_20261218T040917Z: FAILED
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:09:31.332695426Z [WARN] Notification webhook call failed (status=FAILED, job=archivelog) — continuing anyway, this never fails the job itself.
+2026-12-18T04:09:31.338315626Z [INFO] === Backup job 'archivelog_20261218T040917Z' finished: FAILED (13970ms, exit 1) ===
+T06  FAIL  Invalid backup destination: retried, recorded, alerted -> exit 1, FAILED attempts=2, alerts +0
+2026-12-18T04:09:36.61989042Z [INFO] Acquired lock for job 'backup_job' (pid 23842).
+2026-12-18T04:09:36.89864242Z [INFO] === Backup job 'archivelog_20261218T040936Z' starting ===
+2026-12-18T04:09:36.113208742Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T04:09:36.202392842Z [ERROR] Container 'oracleresilience-db-primary' is not running. Start it first (docker compose up -d <service>).
+2026-12-18T04:09:36.209292842Z [ERROR] Preflight checks failed — aborting before touching RMAN.
+[job-history] recorded archivelog_20261218T040936Z: FAILED
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:09:36.395670643Z [WARN] Notification webhook call failed (status=FAILED, job=archivelog) — continuing anyway, this never fails the job itself.
+T07  FAIL  Database down: preflight refuses the job and alerts -> exit 1, alerts +0
+[audit] PROBLEM FREE_ARC_136dc1p5_35_1_1.bkp: checksum mismatch
+[audit] 34/35 pieces intact, 1 problem(s), 12021 MB hashed in 36.74s -> evidence/metrics/secondary_audit_20261218T041024Z.json
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:10:24.832137153Z [WARN] Notification webhook call failed (status=FAILED, job=secondary_audit) — continuing anyway, this never fails the job itself.
+[audit] 35/35 pieces intact, 0 problem(s), 12021 MB hashed in 36.47s -> evidence/metrics/secondary_audit_20261218T041102Z.json
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:11:02.462420773Z [WARN] Notification webhook call failed (status=SUCCESS, job=secondary_audit) — continuing anyway, this never fails the job itself.
+T08  FAIL  Silent corruption of the separate copy (bit rot) -> audit exit 1, alerts +0, after repair exit 0
+2026-12-18T04:11:02.602195564Z [INFO] Acquired lock for job 'backup_job' (pid 24026).
+2026-12-18T04:11:02.629753102Z [INFO] === Backup job 'archivelog_20261218T041102Z' starting ===
+2026-12-18T04:11:02.654743936Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T04:11:02.754372273Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T04:11:02.765812188Z [INFO] Preflight: host free disk OK (942 GB).
+2026-12-18T04:11:02.770601295Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T04:11:03.33662554Z [INFO] Preflight: FRA usage OK (36%).
+2026-12-18T04:11:03.38465861Z [INFO] Preflight: all checks passed.
+2026-12-18T04:11:03.205359389Z [INFO] Backup attempt 1/3 (rman/backup/archivelog_only.rman)...
+2026-12-18T04:11:03.302867023Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 24086).
+2026-12-18T04:11:03.340967175Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /backups/primary) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T04:11:03.448793922Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:11:03 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /backups/primary = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/backups/primary/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=61 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 171; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=172 RECID=163 STAMP=1252296559
+input archived log thread=1 sequence=173 RECID=164 STAMP=1252296567
+input archived log thread=1 sequence=174 RECID=165 STAMP=1252296627
+input archived log thread=1 sequence=175 RECID=166 STAMP=1252296665
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_ARC_17ric1ur_39_1_1.bkp tag=ARCHLOG_ONLY comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-10.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040807
+37      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+38      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T041108
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:11:11.615981886Z [INFO] RMAN job 'rman_archivelog_only' finished.
+2026-12-18T04:11:12.131696929Z [INFO] Acquired lock for job 'rman_crosscheck_and_cleanup' (pid 24163).
+2026-12-18T04:11:12.184650233Z [INFO] Copying rman/validation/crosscheck_and_cleanup.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_crosscheck_and_cleanup.rman...
+2026-12-18T04:11:12.310059744Z [INFO] Running RMAN (rman/validation/crosscheck_and_cleanup.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 04:11:12 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_crosscheck_and_cleanup.rman
+RMAN> # OracleResilience — crosscheck RMAN's catalog against what's actually on
+2> # disk (catches pieces deleted/corrupted outside RMAN's knowledge), then
+3> # remove backups that are genuinely expired or obsolete per the configured
+4> # retention window (see rman/config/00_configure_environment.rman).
+5> # Run after every backup job and before every secondary-copy sync.
+6> 
+7> CROSSCHECK BACKUP;
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=58 device type=DISK
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_01rs9v8r_1_1_1.bkp RECID=1 STAMP=1252293915
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/opt/oracle/fra/FREE/autobackup/2026_12_18/o1_mf_s_1252293923_ol99x5fz_.bkp RECID=2 STAMP=1252293925
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_03l5avhk_3_1_1.bkp RECID=3 STAMP=1252294207
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_04e6avie_4_1_1.bkp RECID=4 STAMP=1252294222
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_05l6avil_5_1_1.bkp RECID=5 STAMP=1252294229
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-01.bkp RECID=6 STAMP=1252294233
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_07s6avis_7_1_1.bkp RECID=7 STAMP=1252294236
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0837avj3_8_1_1.bkp RECID=8 STAMP=1252294243
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-02.bkp RECID=9 STAMP=1252294251
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0ad7avjc_10_1_1.bkp RECID=10 STAMP=1252294253
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-03.bkp RECID=11 STAMP=1252294255
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0c05b0h0_12_1_1.bkp RECID=12 STAMP=1252295200
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-04.bkp RECID=13 STAMP=1252295202
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0eb6b0ib_14_1_1.bkp RECID=14 STAMP=1252295243
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-05.bkp RECID=15 STAMP=1252295245
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0gs7b0jr_16_1_1.bkp RECID=16 STAMP=1252295292
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-06.bkp RECID=17 STAMP=1252295293
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-07.bkp RECID=18 STAMP=1252295309
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0ji8b0ki_19_1_1.bkp RECID=19 STAMP=1252295314
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0k19b0l1_20_1_1.bkp RECID=20 STAMP=1252295330
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-08.bkp RECID=21 STAMP=1252295337
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0mb9b0lb_22_1_1.bkp RECID=22 STAMP=1252295339
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-09.bkp RECID=23 STAMP=1252295341
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0of9b0le_24_1_1.bkp RECID=24 STAMP=1252295343
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0a.bkp RECID=25 STAMP=1252295345
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0q4cb0o4_26_1_1.bkp RECID=26 STAMP=1252295428
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0b.bkp RECID=27 STAMP=1252295430
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0sm5c1hm_28_1_1.bkp RECID=28 STAMP=1252296246
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0c.bkp RECID=29 STAMP=1252296247
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0uu8c1ku_30_1_1.bkp RECID=30 STAMP=1252296350
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0v59c1l5_31_1_1.bkp RECID=31 STAMP=1252296357
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp RECID=32 STAMP=1252296361
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_11b9c1lb_33_1_1.bkp RECID=33 STAMP=1252296363
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp RECID=34 STAMP=1252296364
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_136dc1p5_35_1_1.bkp RECID=35 STAMP=1252296486
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0f.bkp RECID=36 STAMP=1252296487
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_17ric1ur_39_1_1.bkp RECID=37 STAMP=1252296667
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-10.bkp RECID=38 STAMP=1252296668
+Crosschecked 38 objects
+
+
+RMAN> CROSSCHECK ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=58 device type=DISK
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol99ty7c_.arc RECID=1 STAMP=1252293854
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol99tzo4_.arc RECID=2 STAMP=1252293855
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol99v18c_.arc RECID=3 STAMP=1252293857
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol99v28w_.arc RECID=4 STAMP=1252293858
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol99v3o0_.arc RECID=5 STAMP=1252293859
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol99v5vk_.arc RECID=6 STAMP=1252293862
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol99v721_.arc RECID=7 STAMP=1252293863
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol99v7xc_.arc RECID=8 STAMP=1252293864
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol99v960_.arc RECID=9 STAMP=1252293865
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol99vbbj_.arc RECID=10 STAMP=1252293866
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol99vcxr_.arc RECID=11 STAMP=1252293868
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol99vf59_.arc RECID=12 STAMP=1252293869
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol99vgng_.arc RECID=13 STAMP=1252293870
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol99vj0c_.arc RECID=14 STAMP=1252293872
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_24_ol99vk5w_.arc RECID=15 STAMP=1252293873
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_25_ol99vn7f_.arc RECID=16 STAMP=1252293876
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_26_ol99vown_.arc RECID=17 STAMP=1252293878
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_27_ol99vr2d_.arc RECID=18 STAMP=1252293880
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_28_ol99vsso_.arc RECID=19 STAMP=1252293882
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_29_ol99vv8z_.arc RECID=20 STAMP=1252293883
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_30_ol99vzy0_.arc RECID=21 STAMP=1252293888
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_31_ol99w36d_.arc RECID=22 STAMP=1252293891
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_32_ol99w46g_.arc RECID=23 STAMP=1252293892
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_33_ol99w6vk_.arc RECID=24 STAMP=1252293895
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_34_ol99w81z_.arc RECID=25 STAMP=1252293896
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_35_ol99wb3l_.arc RECID=26 STAMP=1252293898
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_36_ol99wc74_.arc RECID=27 STAMP=1252293899
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_37_ol99wdml_.arc RECID=28 STAMP=1252293900
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_38_ol99wg5j_.arc RECID=29 STAMP=1252293902
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_39_ol99wjhj_.arc RECID=30 STAMP=1252293904
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_40_ol99wkwj_.arc RECID=31 STAMP=1252293906
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_41_ol99wmxz_.arc RECID=32 STAMP=1252293908
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_42_ol99wo3f_.arc RECID=33 STAMP=1252293909
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_43_ol99wppp_.arc RECID=34 STAMP=1252293910
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_44_ol99wqyr_.arc RECID=35 STAMP=1252293912
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_45_ol99wslx_.arc RECID=36 STAMP=1252293913
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_46_ol99wtl7_.arc RECID=37 STAMP=1252293914
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_47_ol99wy4l_.arc RECID=38 STAMP=1252293918
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_48_ol99x1jo_.arc RECID=39 STAMP=1252293921
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_49_ol99x3m4_.arc RECID=40 STAMP=1252293923
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_50_ol99x4xx_.arc RECID=41 STAMP=1252293925
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_51_ol99x6o1_.arc RECID=42 STAMP=1252293926
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_52_ol99x891_.arc RECID=43 STAMP=1252293928
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_53_ol99x9mc_.arc RECID=44 STAMP=1252293929
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_54_ol99xbwj_.arc RECID=45 STAMP=1252293931
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_55_ol99xdkl_.arc RECID=46 STAMP=1252293932
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_56_ol99xfwn_.arc RECID=47 STAMP=1252293934
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_57_ol99xhm6_.arc RECID=48 STAMP=1252293935
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_58_ol99xjt9_.arc RECID=49 STAMP=1252293937
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_59_ol99xlyk_.arc RECID=50 STAMP=1252293939
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_60_ol99xnrn_.arc RECID=51 STAMP=1252293941
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_61_ol99xrt6_.arc RECID=52 STAMP=1252293945
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_62_ol99xt2s_.arc RECID=53 STAMP=1252293946
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_63_ol99xvo6_.arc RECID=54 STAMP=1252293947
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_64_ol99xwqb_.arc RECID=55 STAMP=1252293948
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_65_ol99xy5t_.arc RECID=56 STAMP=1252293950
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_66_ol99xzno_.arc RECID=57 STAMP=1252293951
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_67_ol99y21v_.arc RECID=58 STAMP=1252293954
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_68_ol99y35x_.arc RECID=59 STAMP=1252293955
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_69_ol99y4mb_.arc RECID=60 STAMP=1252293956
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_70_ol99y75m_.arc RECID=61 STAMP=1252293959
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_71_ol99y8l8_.arc RECID=62 STAMP=1252293960
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_72_ol99yb10_.arc RECID=63 STAMP=1252293962
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_73_ol99yd8q_.arc RECID=64 STAMP=1252293964
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_74_ol99yftr_.arc RECID=65 STAMP=1252293966
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_75_ol99yh2m_.arc RECID=66 STAMP=1252293967
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_76_ol99yjry_.arc RECID=67 STAMP=1252293968
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_77_ol99ylbk_.arc RECID=68 STAMP=1252293970
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_78_ol99ymr5_.arc RECID=69 STAMP=1252293971
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_79_ol99yocp_.arc RECID=70 STAMP=1252293973
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_80_ol99yq4d_.arc RECID=71 STAMP=1252293975
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_81_ol99yrrm_.arc RECID=72 STAMP=1252293976
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_82_ol99yvwm_.arc RECID=73 STAMP=1252293980
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_83_ol99yx4z_.arc RECID=74 STAMP=1252293981
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_84_ol99yzq4_.arc RECID=75 STAMP=1252293983
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_85_ol99z0ns_.arc RECID=76 STAMP=1252293984
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_86_ol99z2pc_.arc RECID=77 STAMP=1252293986
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_87_ol99z3rw_.arc RECID=78 STAMP=1252293987
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_88_ol99z58y_.arc RECID=79 STAMP=1252293989
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_89_ol99z6mv_.arc RECID=80 STAMP=1252293990
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_90_ol99z9d1_.arc RECID=81 STAMP=1252293993
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_91_ol99zbp6_.arc RECID=82 STAMP=1252293994
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_92_ol99zd7k_.arc RECID=83 STAMP=1252293996
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_93_ol99zfwh_.arc RECID=84 STAMP=1252293998
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_94_ol99zhor_.arc RECID=85 STAMP=1252293999
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_95_ol99zjw2_.arc RECID=86 STAMP=1252294001
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_96_ol99zldl_.arc RECID=87 STAMP=1252294002
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_97_ol99zn83_.arc RECID=88 STAMP=1252294004
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_98_ol99zop3_.arc RECID=89 STAMP=1252294005
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_99_ol99zprg_.arc RECID=90 STAMP=1252294006
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_100_ol99zs2y_.arc RECID=91 STAMP=1252294009
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_101_ol9b0xc3_.arc RECID=92 STAMP=1252294045
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_102_ol9b0zjo_.arc RECID=93 STAMP=1252294047
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_103_ol9b1187_.arc RECID=94 STAMP=1252294049
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_104_ol9b136v_.arc RECID=95 STAMP=1252294051
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_105_ol9b14mv_.arc RECID=96 STAMP=1252294052
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_106_ol9b16d2_.arc RECID=97 STAMP=1252294054
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_107_ol9b17tk_.arc RECID=98 STAMP=1252294056
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_108_ol9b19l6_.arc RECID=99 STAMP=1252294057
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_109_ol9b1cyb_.arc RECID=100 STAMP=1252294060
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_110_ol9b1fgp_.arc RECID=101 STAMP=1252294061
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_111_ol9b1hbf_.arc RECID=102 STAMP=1252294063
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_112_ol9b2b05_.arc RECID=103 STAMP=1252294090
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_113_ol9b2f45_.arc RECID=104 STAMP=1252294093
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_114_ol9b2g73_.arc RECID=105 STAMP=1252294094
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_115_ol9b2ldr_.arc RECID=106 STAMP=1252294098
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_116_ol9b2ms4_.arc RECID=107 STAMP=1252294100
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_117_ol9b2prb_.arc RECID=108 STAMP=1252294102
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_118_ol9b2r3h_.arc RECID=109 STAMP=1252294104
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_119_ol9b2snt_.arc RECID=110 STAMP=1252294105
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_120_ol9b2tvj_.arc RECID=111 STAMP=1252294107
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_121_ol9b2wk8_.arc RECID=112 STAMP=1252294108
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_122_ol9b2yg7_.arc RECID=113 STAMP=1252294110
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_123_ol9b31nk_.arc RECID=114 STAMP=1252294113
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_124_ol9b335x_.arc RECID=115 STAMP=1252294115
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_125_ol9b34z2_.arc RECID=116 STAMP=1252294117
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_126_ol9b36j1_.arc RECID=117 STAMP=1252294118
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_127_ol9b38my_.arc RECID=118 STAMP=1252294120
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_128_ol9b3b2y_.arc RECID=119 STAMP=1252294122
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_129_ol9b3cxf_.arc RECID=120 STAMP=1252294124
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_130_ol9b3fc2_.arc RECID=121 STAMP=1252294125
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_131_ol9b3h0r_.arc RECID=122 STAMP=1252294127
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_132_ol9b3jck_.arc RECID=123 STAMP=1252294128
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_133_ol9b3l8d_.arc RECID=124 STAMP=1252294130
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_134_ol9b3mwv_.arc RECID=125 STAMP=1252294132
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_135_ol9b3oco_.arc RECID=126 STAMP=1252294133
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_136_ol9b3qnr_.arc RECID=127 STAMP=1252294135
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_137_ol9b3ryj_.arc RECID=128 STAMP=1252294137
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_138_ol9b3w9x_.arc RECID=129 STAMP=1252294140
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_139_ol9b3xs8_.arc RECID=130 STAMP=1252294141
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_140_ol9b41nq_.arc RECID=131 STAMP=1252294145
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_141_ol9b43cl_.arc RECID=132 STAMP=1252294147
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_142_ol9b462j_.arc RECID=133 STAMP=1252294150
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_143_ol9b489s_.arc RECID=134 STAMP=1252294152
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_144_ol9b4bbn_.arc RECID=135 STAMP=1252294154
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_145_ol9b4d5t_.arc RECID=136 STAMP=1252294156
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_146_ol9b4fmz_.arc RECID=137 STAMP=1252294157
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_147_ol9b4h2o_.arc RECID=138 STAMP=1252294159
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_148_ol9b4jyv_.arc RECID=139 STAMP=1252294161
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_149_ol9b4lo9_.arc RECID=140 STAMP=1252294162
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_150_ol9b4nrz_.arc RECID=141 STAMP=1252294165
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_151_ol9b4q9g_.arc RECID=142 STAMP=1252294167
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_152_ol9b4sjz_.arc RECID=143 STAMP=1252294169
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_153_ol9b4v14_.arc RECID=144 STAMP=1252294171
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_154_ol9b4wbt_.arc RECID=145 STAMP=1252294172
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_155_ol9b4yd7_.arc RECID=146 STAMP=1252294174
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_156_ol9b50kf_.arc RECID=147 STAMP=1252294176
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_157_ol9b6v2m_.arc RECID=148 STAMP=1252294235
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_158_ol9bfpwb_.arc RECID=149 STAMP=1252294455
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_159_ol9bo7l5_.arc RECID=150 STAMP=1252294695
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_160_ol9bwrqd_.arc RECID=151 STAMP=1252294936
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_161_ol9by92s_.arc RECID=152 STAMP=1252294985
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_162_ol9c4z14_.arc RECID=153 STAMP=1252295199
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_163_ol9c6bgg_.arc RECID=154 STAMP=1252295242
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_164_ol9c792x_.arc RECID=155 STAMP=1252295273
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_165_ol9c7q46_.arc RECID=156 STAMP=1252295287
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_166_ol9c9c06_.arc RECID=157 STAMP=1252295339
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_167_ol9cd3hm_.arc RECID=158 STAMP=1252295427
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_168_ol9d27ng_.arc RECID=159 STAMP=1252296135
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_169_ol9d5njp_.arc RECID=160 STAMP=1252296244
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_170_ol9d9bos_.arc RECID=161 STAMP=1252296362
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_171_ol9df4l9_.arc RECID=162 STAMP=1252296484
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_172_ol9dhhs3_.arc RECID=163 STAMP=1252296559
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_173_ol9dhqod_.arc RECID=164 STAMP=1252296567
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_174_ol9dkmjo_.arc RECID=165 STAMP=1252296627
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_175_ol9dlsf7_.arc RECID=166 STAMP=1252296665
+Crosschecked 166 objects
+
+
+RMAN> 
+RMAN> DELETE NOPROMPT EXPIRED BACKUP;
+using channel ORA_DISK_1
+specification does not match any backup in the repository
+
+RMAN> DELETE NOPROMPT EXPIRED ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=58 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN> DELETE NOPROMPT OBSOLETE;
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to recovery window of 7 days
+using channel ORA_DISK_1
+no obsolete backups found
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+2       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T032523
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+5       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033033
+7       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+8       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+9       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033050
+10      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+11      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T033054
+12      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034641
+14      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+15      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034725
+16      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+17      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034813
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034828
+19      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+20      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+21      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034857
+22      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+23      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034900
+24      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T034904
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T035029
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040407
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040600
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040604
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T040807
+37      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+38      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T041108
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T04:11:19.734478364Z [INFO] RMAN job 'rman_crosscheck_and_cleanup' finished.
+2026-12-18T04:11:20.25537777Z [INFO] Acquired lock for job 'sync_secondary' (pid 24220).
+2026-12-18T04:11:20.32212877Z [INFO] Syncing new backup pieces from oracleresilience-db-primary:/backups/primary to ./backups/secondary...
+[sync] 37 piece(s) on primary, 35 already synced+verified, 2 to copy.
+[sync] copying FREE_ARC_17ric1ur_39_1_1.bkp...
+[sync] FREE_ARC_17ric1ur_39_1_1.bkp: OK (sha256 6dbbe5587e16...)
+[sync] copying autobackup_c-1514744796-20261218-10.bkp...
+[sync] autobackup_c-1514744796-20261218-10.bkp: OK (sha256 335ce5c9d2f8...)
+[sync] done: 2 copied+verified, 0 failed.
+2026-12-18T04:11:21.161424028Z [INFO] Secondary sync completed with no checksum failures.
+[job-history] recorded archivelog_20261218T041102Z: SUCCESS
+curl: (7) Failed to connect to localhost port 9099 after 0 ms: Could not connect to server
+2026-12-18T04:11:21.307578234Z [WARN] Notification webhook call failed (status=SUCCESS, job=archivelog) — continuing anyway, this never fails the job itself.
+2026-12-18T04:11:21.313482534Z [INFO] === Backup job 'archivelog_20261218T041102Z' finished: SUCCESS (18557ms, exit 0) ===
+T09  PASS  Two jobs at once: second refused by the lock -> exit 1, already running
+T10  PASS  Backup operator cannot read business data -> ORA-00942
+T11  PASS  Backup operator holds SYSBACKUP only (not SYSDBA) -> FALSE/TRUE
+T12  PASS  Monitoring account is read-only -> ORA-00942
+T13  PASS  App schema owner: no DBA role, no ANY privilege, no unlimited tablespace -> 0 / 0 / 0
+T14  PASS  No secret in Git (values of .env searched in all tracked files) -> 0 leaks, .env tracked=0
+T15  PASS  Separate copy pieces are read-only -> 444

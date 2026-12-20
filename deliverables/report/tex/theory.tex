@@ -1,0 +1,363 @@
+% ============================================================================
+% Theoretical background (hand-written LaTeX, included by build_tex.js)
+% ============================================================================
+\section{Theoretical Background}
+\label{sec:theory}
+
+This section gives the concepts on which every design decision of the project rests.
+For each concept we follow the same structure: a definition, the principle (how it works),
+and the objective (why the project needs it). The vocabulary is the one of the Oracle
+documentation \cite{ora-brg,ora-concepts}.
+
+% ----------------------------------------------------------------------------
+\subsection{The life of a change: SCN, redo and write-ahead logging}
+
+\begin{definition}[System Change Number]
+The \emph{System Change Number} (SCN) is a logical clock that Oracle increments at
+every committed transaction. Each committed change is stamped with an SCN, so the
+SCN defines a total order on the history of the database: ``the database at SCN
+$s$'' is a precise, reproducible state.
+\end{definition}
+
+\begin{definition}[Redo log]
+The \emph{redo log} is the journal in which Oracle records, for every change, the
+information needed to \emph{replay} it. It is made of at least two \emph{online redo log
+groups} written in a circle by the \emph{Log Writer} process (LGWR).
+\end{definition}
+
+\paragraph{Principle.} When a user commits, Oracle does not write the modified data
+blocks to the datafiles; it only writes the small redo records of the transaction to the
+online redo log, sequentially, and returns ``commit complete'' once LGWR has written them.
+The modified blocks are written later, in the background, by the Database Writer (DBWn) at a
+\emph{checkpoint}. This is \emph{write-ahead logging}: the journal is always on disk before
+the data. After a crash, Oracle replays the redo (\emph{roll forward}) and then cancels
+uncommitted work with the undo (\emph{roll back}). The simple rule is: \textbf{redo replays,
+undo cancels}.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[every node/.style={font=\small},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, text width=27mm, fill=#1},
+  box/.default=white, ar/.style={-{Stealth[length=2.2mm]}, thick}, lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[box=blue!6]   (tx)    at (0,0)     {Transaction\\\texttt{UPDATE; COMMIT}};
+  \node[box=blue!6]   (buf)   at (5.2,0.9) {Redo log buffer\\(memory)};
+  \node[box=orange!10](orl)   at (10.4,0.9) {Online redo log\\(circular, disk)};
+  \node[box=green!10] (arc)   at (15.6,0.9){Archived redo logs\\(FRA, kept)};
+  \node[box=blue!6]   (cache) at (5.2,-0.9){Buffer cache\\(dirty blocks)};
+  \node[box=orange!10](df)    at (10.4,-0.9){Datafiles};
+  \node[box=green!10] (bk)    at (15.6,-0.9){RMAN backups\\+ separate copy};
+  \draw[ar] (tx.east) -- ++(0.4,0) |- (buf.west);
+  \draw[ar] (tx.east) -- ++(0.4,0) |- (cache.west);
+  \draw[ar] (buf) -- node[above, lab]{LGWR} node[below, lab]{at COMMIT} (orl);
+  \draw[ar] (orl) -- node[above, lab]{ARCn} node[below, lab]{log switch} (arc);
+  \draw[ar] (cache) -- node[above, lab]{DBWn} node[below, lab]{checkpoint} (df);
+  \draw[ar] (df) -- node[above, lab]{RMAN} (bk);
+  \draw[ar] (arc) -- node[right, lab]{RMAN} (bk);
+  \node[font=\scriptsize\itshape, text=blue!50!black] at (10.4,1.85) {redo path: written before ``commit complete''};
+  \node[font=\scriptsize\itshape, text=blue!50!black] at (10.4,-1.85) {data path: written later, in the background};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{The life of a change: the redo path (top) is written at COMMIT, the data path (bottom) later}
+\label{fig:lifechange}
+\end{figure}
+
+\paragraph{Objective for the project.} Every recovery in this report is the combination of
+an old copy of the datafiles (a backup) and the redo generated since that copy. The amount of
+redo we keep, and how fast it leaves the server, decides how much data can be lost.
+
+% ----------------------------------------------------------------------------
+\subsection{ARCHIVELOG mode and the Fast Recovery Area}
+
+\begin{definition}[ARCHIVELOG mode]
+In ARCHIVELOG mode, an online redo log group is not reused before the Archiver process
+(ARCn) has copied it to an \emph{archived redo log}. In NOARCHIVELOG mode the group is simply
+overwritten.
+\end{definition}
+
+\begin{definition}[Fast Recovery Area]
+The \emph{Fast Recovery Area} (FRA) is a disk location, with a size quota, managed by Oracle
+for recovery files: archived logs, control file autobackups and, optionally, backups. Oracle
+deletes from it the files that the retention and deletion policies declare reclaimable.
+\end{definition}
+
+\begin{property}[What ARCHIVELOG changes]
+In NOARCHIVELOG mode the only possible restore is a consistent (cold) backup, and every
+change made after it is lost. In ARCHIVELOG mode the database can be backed up while it is
+open, and restored to \emph{any} SCN between the oldest backup and the last archived log.
+\end{property}
+
+\begin{warningbox}
+If the FRA is full, the archiver cannot copy the next group, LGWR cannot reuse it, and
+the database \textbf{stops accepting commits} (``archiver stuck''). The FRA quota must cover
+the redo generated between two archived-log backups, which is why the project checks the FRA
+usage before every job and sized the FRA at 8 GB for the realistic dataset.
+\end{warningbox}
+
+A log switch happens when the current group is full. Under a light load this can take hours,
+and the redo in the current group would stay unarchived, i.e. unprotected. The parameter
+\texttt{ARCHIVE\_LAG\_TARGET} forces a switch after a maximum number of seconds; we set it to
+240~s so that no redo can stay outside the archive longer than our RPO allows (Section~\ref{sec:rpoformula}).
+
+% ----------------------------------------------------------------------------
+\subsection{Recovery Manager (RMAN)}
+
+\begin{definition}[RMAN]
+\emph{Recovery Manager} is the Oracle client that backs up, validates, restores and recovers
+a \emph{target} database. It works at block level through server sessions called
+\emph{channels}, and records every backup in an \emph{RMAN repository}, stored in the target
+control file and optionally in a separate \emph{recovery catalog} database.
+\end{definition}
+
+\paragraph{Principle.} RMAN reads datafile blocks through Oracle itself, checks each block
+checksum while reading (so a backup can never silently contain a corrupt block), skips
+blocks that were never used, and writes \emph{backup pieces} grouped in \emph{backup sets}.
+Because the repository knows every piece, RMAN can compute on its own which backups and which
+archived logs are needed to reach a given point in time. With \texttt{CONTROLFILE AUTOBACKUP ON},
+a copy of the control file and of the server parameter file is written after every backup,
+which is what makes recovery possible even when the control file itself is lost
+(Scenario~A).
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[every node/.style={font=\small},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, fill=#1}, box/.default=white,
+  ar/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[box=blue!6, minimum width=30mm] (rman) at (0,0) {RMAN client\\\scriptsize\texttt{C\#\#BACKUP\_OPERATOR AS SYSBACKUP}};
+  \node[box=orange!10, minimum width=34mm] (tgt) at (6.0,0) {Target database\\\scriptsize CDB FREE + PDB FREEPDB1};
+  \node[box=white, minimum width=28mm] (cf) at (6.0,-1.7) {Control file\\\scriptsize RMAN repository};
+  \node[box=green!10, minimum width=30mm] (bp) at (11.4,0.8) {Backup pieces\\\scriptsize \texttt{/backups/primary}};
+  \node[box=green!10, minimum width=30mm] (ab) at (11.4,-0.9) {Control file\\autobackup};
+  \node[box=gray!12, minimum width=30mm] (sec) at (11.4,-2.6) {Separate copy\\\scriptsize SHA-256, read-only};
+  \draw[ar] (rman) -- node[above,font=\scriptsize]{commands} (tgt);
+  \draw[ar] (tgt) -- node[left,font=\scriptsize]{records} (cf);
+  \draw[ar] (tgt.east) -- node[above,font=\scriptsize,sloped]{channels} (bp.west);
+  \draw[ar] (tgt.east) -- (ab.west);
+  \draw[ar, dashed] (bp.south east) to[bend left=35] node[right,font=\scriptsize]{sync + hash} (sec.north east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{RMAN architecture as used in the project}
+\label{fig:rmanarch}
+\end{figure}
+
+\paragraph{Objective.} RMAN is the only Oracle-supported tool that combines block validation,
+incremental backups and point-in-time recovery; Section~\ref{sec:tech} compares it with the
+alternatives.
+
+% ----------------------------------------------------------------------------
+\paragraph{Why not simply copy the datafiles?} While the instance is open, DBWn keeps writing
+blocks to the datafiles. An operating-system copy (\texttt{cp}) reads the file in chunks
+that do not match Oracle blocks: one \SI{8}{KB} block may be copied while DBWn is rewriting
+it, half old and half new. This is a \emph{fractured block}. The copy looks normal, but
+nothing records it, nothing checks it, and nobody knows which archived logs a restore of it
+would need. The failure appears only on the day of the restore.
+\begin{warningbox}[Fractured blocks]
+A file copy of an open database is not a backup. RMAN avoids the problem by design: it
+reads every block through Oracle, re-reads a block that is being changed, verifies its
+checksum, and records each backup piece in the control file, so it knows exactly which
+archived logs a restore will need. A backup that has never been restored is not a backup:
+it is a hope.
+\end{warningbox}
+
+\subsection{Full and incremental backups}
+
+\begin{definition}[Incremental levels]
+A \emph{level~0} incremental backup copies every used block; it is the base of an incremental
+strategy. A \emph{level~1 differential} backup copies the blocks changed since the most recent
+level~0 \emph{or} level~1. A \emph{level~1 cumulative} backup copies the blocks changed since the
+most recent level~0.
+\end{definition}
+
+\begin{property}[Restore chain]
+To restore at time $t$, RMAN applies the most recent level~0 before $t$, then either every
+differential taken after it (differential strategy) or only the last cumulative plus the
+differentials taken after that cumulative (mixed strategy), then the archived redo up to $t$.
+If $D$ differentials separate the level~0 from $t$, the pure differential chain has $1+D$
+backups to apply; the mixed chain has at most $2+D'$, where $D'$ is the number of
+differentials since the last cumulative ($D' \leq 23$ with our hourly schedule).
+\end{property}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1.65cm, every node/.style={font=\scriptsize}]
+  \foreach \d/\n in {0/Sun,1/Mon,2/Tue,3/Wed,4/Thu,5/Fri,6/Sat,7/Sun}{
+    \draw[gray!50] (\d,-0.15) -- (\d,2.35); \node at (\d,-0.4) {\n}; }
+  \fill[blue!60!black] (-0.06,1.9) rectangle (0.06,2.3); \node[anchor=west] at (0.1,2.1) {Level 0 (full base)};
+  \foreach \d in {1,...,6}{ \fill[teal] (\d-0.04,1.3) rectangle (\d+0.04,1.62); }
+  \node[anchor=west] at (7.05,1.46) {L1 cumulative (daily)};
+  \foreach \h in {1,...,167}{ \fill[teal!45] (\h/24-0.006,0.75) rectangle (\h/24+0.006,0.98); }
+  \node[anchor=west] at (7.05,0.86) {L1 diff.\ (hourly)};
+  \fill[orange!80] (0,0.15) rectangle (7,0.32); \node[anchor=west] at (7.05,0.24) {archived redo (every 4 min)};
+  \draw[red, thick, -{Stealth}] (3.55,2.6) -- (3.55,0.0); \node[red, anchor=south] at (3.55,2.6) {incident Wed 13:12};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick] (0,-0.65) -- (3.55,-0.65)
+     node[midway, below=4pt] {restore: L0 (Sun) + L1 cumulative (Wed 06:00) + 7 differentials + redo to 13:12};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Weekly strategy and the restore chain for an incident on Wednesday at 13:12}
+\label{fig:chain}
+\end{figure}
+
+\begin{interpbox}
+The mixed strategy is a trade-off: hourly differentials are small and fast (about
+\SI{20}{s} on the laptop), while the daily cumulative caps the length of the restore chain,
+so the restore time does not grow during the week.
+\end{interpbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Retention: recovery window, obsolete and expired}
+
+\begin{definition}[Recovery window]
+A retention policy \texttt{RECOVERY WINDOW OF $n$ DAYS} requires RMAN to keep every backup and
+archived log needed to recover the database to \emph{any} point of the last $n$ days. A backup
+that is no longer needed for this is \emph{obsolete}. A backup recorded in the repository whose
+file can no longer be found by \texttt{CROSSCHECK} is \emph{expired}.
+\end{definition}
+
+\begin{property}
+With a weekly level~0, a 7-day window keeps up to two level~0 backups: the one older than seven
+days is still needed to recover to the first hours of the window until the next level~0 exists.
+The disk budget is therefore roughly $2 \times |L_0| + 7 \times |L_1^{\text{daily}}| + \text{redo of 7 days}$.
+\end{property}
+
+% ----------------------------------------------------------------------------
+\subsection{Restore, recover and point-in-time recovery}
+
+\begin{definition}[Restore and recover]
+To \emph{restore} is to put back datafiles (or a control file) from a backup. To
+\emph{recover} is to apply incremental backups and redo to the restored files to bring them
+forward in time. \emph{Complete} recovery applies all redo and loses nothing; \emph{incomplete}
+recovery, or \emph{point-in-time recovery} (PITR), stops at a chosen SCN, time or log sequence.
+\end{definition}
+
+\begin{definition}[RESETLOGS and incarnation]
+After an incomplete recovery the database must be opened with \texttt{RESETLOGS}: the redo
+sequence restarts at 1 and a new \emph{incarnation} begins. Backups of the previous incarnation
+can only recover up to the reset point.
+\end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm, every node/.style={font=\scriptsize}]
+  \draw[thick, -{Stealth}] (0,0) -- (13,0) node[right] {time / SCN};
+  \fill[blue!60!black] (0.8,-0.18) rectangle (1.0,0.18); \node[above] at (0.9,0.25) {L0 backup};
+  \fill[orange!80] (1.0,-0.07) rectangle (9.5,0.07);
+  \node[below] at (5,-0.15) {archived + online redo};
+  \draw[green!50!black, very thick] (7.2,-0.45) -- (7.2,0.45); \node[green!50!black, anchor=south east, font=\scriptsize] at (7.15,0.15) {last good SCN};
+  \draw[red, very thick] (8.0,-0.45) -- (8.0,0.45); \node[red, below] at (8.0,-0.5) {\texttt{DELETE \ldots; COMMIT}};
+  \draw[-{Stealth}, thick, green!50!black] (1.0,0.9) .. controls (4,1.5) .. (7.15,0.6);
+  \node[green!50!black] at (4,1.75) {restore L0, then roll forward until the SCN};
+  \draw[dashed, gray] (7.2,0) -- (7.2,-1.2) -- (12.5,-1.2) node[right] {new incarnation (RESETLOGS)};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Point-in-time recovery: the database is rebuilt and stopped just before the error}
+\label{fig:pitr}
+\end{figure}
+
+\begin{property}[PDB point-in-time recovery]
+In a multitenant database with \emph{local undo} (the default since 12.2), one pluggable
+database can be rewound in place, while the root container and the other PDBs stay open. Only
+the business data of the insurer is rewound (Scenario~C).
+\end{property}
+
+\begin{warningbox}
+PITR also removes the \emph{legitimate} transactions committed between the chosen SCN and the
+error. They are not lost silently: our workload ledger lists them one by one so the business
+can re-enter them (three payments in Scenario~C).
+\end{warningbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Recovery objectives, formalised}
+\label{sec:rpoformula}
+
+Let $t_i$ be the instant of the incident, $t_d$ its detection, $t_r$ the instant the service
+is available again with verified data, and $t_c$ the commit time of the last transaction found
+in the recovered database.
+
+\begin{definition}[Measured indicators]
+\begin{align}
+\text{MTTD} &= t_d - t_i, \qquad \text{RTO}_{\text{meas}} = t_r - t_d,\\
+\text{RPO}_{\text{meas}} &= t_i - t_c \quad\text{(0 if every acknowledged commit survived).}
+\end{align}
+\end{definition}
+
+\begin{property}[Worst-case RPO of the schedule]
+If archived redo is backed up and copied off the server every $\Delta$ seconds, and one job
+(backup, crosscheck, copy, hash) takes at most $d$ seconds, the worst loss happens when the site
+is destroyed just before a job finishes:
+\begin{equation}
+\text{RPO}_{\max} = \Delta + d.
+\end{equation}
+\end{property}
+
+With the first schedule ($\Delta = \SI{900}{s}$, $d \approx \SI{20}{s}$) the bound was
+\SI{920}{s}, i.e.\ slightly \emph{above} the original 15-minute target. With the
+tightened target of 5 minutes we chose $\Delta = \SI{240}{s}$, which gives
+$\text{RPO}_{\max} \approx \SI{260}{s} < \SI{300}{s}$, and \texttt{ARCHIVE\_LAG\_TARGET}
+$= \SI{240}{s}$ guarantees that the redo is actually archived at that pace.
+
+
+\begin{interpbox}[{Why RPO = 0 is out of reach for backups alone}]
+Every backup-based design loses the redo that was written after the last copy left the
+server: on a site loss, $\text{RPO} > 0$ by construction. For $\text{RPO} = 0$ you need a
+second database far away that receives every change live, \emph{before} the COMMIT is
+confirmed to the user (synchronous redo transport). That is Oracle Data Guard in maximum
+protection or maximum availability mode, an Enterprise Edition feature not offered by
+Oracle Database Free. It is the first item of our recommendations (Section~\ref{sec:discussion}).
+\end{interpbox}
+
+\begin{property}[Availability]
+With a mean time between failures MTBF and a mean time to repair MTTR (detection plus
+recovery), the steady-state availability is
+\begin{equation}
+A = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}.
+\end{equation}
+\end{property}
+For one serious incident per year (MTBF $\approx \SI{8760}{h}$) and our worst measured
+MTTR (site loss, about two minutes), $A > 99.999\,\%$; with the 15-minute RTO budget it is
+still $99.997\,\%$, far above what a typical service level for a back-office system requires.
+
+% ----------------------------------------------------------------------------
+\subsection{Integrity of the copies and the 3-2-1 rule}
+
+\begin{definition}[Cryptographic fingerprint]
+SHA-256 maps a file to a 256-bit digest. Any change to the file, even one bit, changes the digest,
+and the probability that a random corruption keeps the same digest is about $2^{-256}$.
+\end{definition}
+
+\begin{definition}[3-2-1 rule]
+A widely used rule of data protection: keep \textbf{3} copies of the data, on \textbf{2}
+different media, with \textbf{1} copy off-site \cite{nist80034}.
+\end{definition}
+
+\begin{interpbox}
+The project holds the production data, a primary backup and a separate, hash-verified,
+read-only copy, re-audited daily: the ``3'' and the ``2'' of the rule are met. The ``1 off-site''
+is not, because both copies live on the same physical machine in the lab; Section~\ref{sec:discussion}
+proposes object storage with object lock to close this gap.
+\end{interpbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Synthesis: from concepts to the solution}
+
+\begin{table}[H]
+\centering\small
+\caption{Where each concept is used in the solution}
+\label{tab:concepts}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+\textbf{Concept} & \textbf{Use in the project} & \textbf{Proof}\\
+\midrule
+Redo, SCN, write-ahead logging & Zero loss after a datafile loss; SCN as PITR target & Scenarios B and C\\
+ARCHIVELOG, FRA, lag target & Online backups, redo archived every 240 s & Tests T01, T02\\
+RMAN, autobackup & All backups and restores, control file rebuilt from the copy & Scenario A\\
+Incremental L0 / L1 & Weekly base, daily cumulative, hourly differential & Job history, T04\\
+Recovery window & 7 days, obsolete pieces deleted automatically & T03, crosscheck logs\\
+PITR, RESETLOGS & PDB rewound to the last good SCN, new L0 after it & Scenario C\\
+RPO / RTO formulas & Schedule sized by $\Delta + d < \SI{300}{s}$, measured by ledger & DR Lab\\
+SHA-256, 3-2-1 & Verified read-only copy, daily audit, bit-rot test & T08, T15\\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,72 @@
+{
+ "source": {
+  "profiles": 1338,
+  "mean_charges_usd": 13270,
+  "mean_charges_smoker": 32050,
+  "mean_charges_non_smoker": 8434,
+  "smoker_share_pct": 20.5
+ },
+ "counts": {
+  "clients": 50000,
+  "policies": 103730,
+  "claims": 27892,
+  "payments": 1220039,
+  "transaction_audit": 1401661,
+  "settlements": 16247
+ },
+ "schema_size_mb": 673,
+ "policies_by_type": [
+  {
+   "type": "HEALTH",
+   "count": 50000,
+   "avg_premium_mad": 9175
+  },
+  {
+   "type": "AUTO",
+   "count": 25459,
+   "avg_premium_mad": 4089
+  },
+  {
+   "type": "HOME",
+   "count": 17589,
+   "avg_premium_mad": 2336
+  },
+  {
+   "type": "LIFE",
+   "count": 6655,
+   "avg_premium_mad": 964
+  },
+  {
+   "type": "TRAVEL",
+   "count": 4027,
+   "avg_premium_mad": 572
+  }
+ ],
+ "claims_by_type": [
+  {
+   "type": "HEALTH",
+   "count": 21789,
+   "avg_amount_mad": 6993
+  },
+  {
+   "type": "AUTO",
+   "count": 4252,
+   "avg_amount_mad": 8436
+  },
+  {
+   "type": "HOME",
+   "count": 1399,
+   "avg_amount_mad": 13455
+  },
+  {
+   "type": "TRAVEL",
+   "count": 409,
+   "avg_amount_mad": 5738
+  },
+  {
+   "type": "LIFE",
+   "count": 43,
+   "avg_amount_mad": 206633
+  }
+ ]
+}

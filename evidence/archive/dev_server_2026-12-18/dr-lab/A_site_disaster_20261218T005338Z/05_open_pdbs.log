@@ -1,0 +1,9 @@
+ALTER PLUGGABLE DATABASE ALL OPEN
+*
+ERROR at line 1:
+ORA-01109: database not open
+Help: https://docs.oracle.com/error-help/db/ora-01109/
+
+
+PDB$SEED															 MOUNTED
+FREEPDB1															 MOUNTED

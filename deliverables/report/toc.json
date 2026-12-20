@@ -1,0 +1,387 @@
+[
+ {
+  "level": 1,
+  "title": "Abstract",
+  "page": 4
+ },
+ {
+  "level": 1,
+  "title": "1. General Introduction",
+  "page": 5
+ },
+ {
+  "level": 2,
+  "title": "1.1 Context",
+  "page": 5
+ },
+ {
+  "level": 2,
+  "title": "1.2 Motivation",
+  "page": 5
+ },
+ {
+  "level": 2,
+  "title": "1.3 Problem statement",
+  "page": 5
+ },
+ {
+  "level": 2,
+  "title": "1.4 Objectives",
+  "page": 5
+ },
+ {
+  "level": 2,
+  "title": "1.5 Structure of the report",
+  "page": 5
+ },
+ {
+  "level": 1,
+  "title": "2. Client Company Presentation",
+  "page": 6
+ },
+ {
+  "level": 2,
+  "title": "2.1 Business sector",
+  "page": 6
+ },
+ {
+  "level": 2,
+  "title": "2.2 IT environment",
+  "page": 6
+ },
+ {
+  "level": 2,
+  "title": "2.3 Project sponsor",
+  "page": 6
+ },
+ {
+  "level": 2,
+  "title": "2.4 Business requirements",
+  "page": 6
+ },
+ {
+  "level": 2,
+  "title": "2.5 Operational constraints",
+  "page": 6
+ },
+ {
+  "level": 1,
+  "title": "3. Requirements Analysis and Project Specifications",
+  "page": 8
+ },
+ {
+  "level": 2,
+  "title": "3.1 Data loss risk assessment",
+  "page": 8
+ },
+ {
+  "level": 2,
+  "title": "3.2 Recovery objectives",
+  "page": 8
+ },
+ {
+  "level": 2,
+  "title": "3.3 Functional requirements",
+  "page": 8
+ },
+ {
+  "level": 2,
+  "title": "3.4 Technical and non-functional requirements",
+  "page": 9
+ },
+ {
+  "level": 2,
+  "title": "3.5 Acceptance criteria",
+  "page": 9
+ },
+ {
+  "level": 1,
+  "title": "4. Technology Assessment and Justification",
+  "page": 10
+ },
+ {
+  "level": 2,
+  "title": "4.1 Backup technology",
+  "page": 10
+ },
+ {
+  "level": 2,
+  "title": "4.2 Database edition and platform",
+  "page": 10
+ },
+ {
+  "level": 2,
+  "title": "4.3 Automation and tooling",
+  "page": 10
+ },
+ {
+  "level": 2,
+  "title": "4.4 Backup strategy choices",
+  "page": 11
+ },
+ {
+  "level": 1,
+  "title": "5. System Design and Architecture",
+  "page": 12
+ },
+ {
+  "level": 2,
+  "title": "5.1 Overall architecture",
+  "page": 12
+ },
+ {
+  "level": 2,
+  "title": "5.2 Components and roles",
+  "page": 12
+ },
+ {
+  "level": 2,
+  "title": "5.3 Deployment view",
+  "page": 13
+ },
+ {
+  "level": 2,
+  "title": "5.4 Backup job flow",
+  "page": 13
+ },
+ {
+  "level": 2,
+  "title": "5.5 Backup strategy over a week",
+  "page": 14
+ },
+ {
+  "level": 2,
+  "title": "5.6 Recovery decision model",
+  "page": 14
+ },
+ {
+  "level": 2,
+  "title": "5.7 Security design",
+  "page": 14
+ },
+ {
+  "level": 2,
+  "title": "5.8 Design choices for reliability and maintainability",
+  "page": 15
+ },
+ {
+  "level": 1,
+  "title": "6. Implementation Environment",
+  "page": 16
+ },
+ {
+  "level": 2,
+  "title": "6.1 Hardware",
+  "page": 16
+ },
+ {
+  "level": 2,
+  "title": "6.2 Software",
+  "page": 16
+ },
+ {
+  "level": 2,
+  "title": "6.3 Configuration",
+  "page": 16
+ },
+ {
+  "level": 2,
+  "title": "6.4 Prerequisites and installation",
+  "page": 16
+ },
+ {
+  "level": 1,
+  "title": "7. Solution Implementation",
+  "page": 17
+ },
+ {
+  "level": 2,
+  "title": "7.1 Implementation stages",
+  "page": 17
+ },
+ {
+  "level": 2,
+  "title": "7.2 One-command environment build",
+  "page": 17
+ },
+ {
+  "level": 2,
+  "title": "7.3 RMAN configuration and backup scripts",
+  "page": 17
+ },
+ {
+  "level": 2,
+  "title": "7.4 Secure RMAN execution",
+  "page": 18
+ },
+ {
+  "level": 2,
+  "title": "7.5 The backup pipeline",
+  "page": 18
+ },
+ {
+  "level": 2,
+  "title": "7.6 Separate copy and integrity audit",
+  "page": 18
+ },
+ {
+  "level": 2,
+  "title": "7.7 Scheduling and alerting",
+  "page": 18
+ },
+ {
+  "level": 2,
+  "title": "7.8 Automated disaster recovery laboratory",
+  "page": 19
+ },
+ {
+  "level": 2,
+  "title": "7.9 Test suite, KPIs and dashboard",
+  "page": 20
+ },
+ {
+  "level": 1,
+  "title": "8. Practical Usage Examples",
+  "page": 21
+ },
+ {
+  "level": 2,
+  "title": "8.1 Building the environment",
+  "page": 21
+ },
+ {
+  "level": 2,
+  "title": "8.2 A scheduled archived redo backup",
+  "page": 21
+ },
+ {
+  "level": 2,
+  "title": "8.3 Recovering a deleted datafile while the business works",
+  "page": 21
+ },
+ {
+  "level": 2,
+  "title": "8.4 Undoing a committed mass deletion",
+  "page": 22
+ },
+ {
+  "level": 2,
+  "title": "8.5 Losing the whole server",
+  "page": 22
+ },
+ {
+  "level": 2,
+  "title": "8.6 Detecting a corrupted backup",
+  "page": 22
+ },
+ {
+  "level": 1,
+  "title": "9. Testing and Validation",
+  "page": 23
+ },
+ {
+  "level": 2,
+  "title": "9.1 Methodology",
+  "page": 23
+ },
+ {
+  "level": 2,
+  "title": "9.2 Functional, failure-mode and security tests",
+  "page": 23
+ },
+ {
+  "level": 2,
+  "title": "9.3 Recovery scenarios",
+  "page": 23
+ },
+ {
+  "level": 2,
+  "title": "9.4 Verification of the acceptance criteria",
+  "page": 24
+ },
+ {
+  "level": 1,
+  "title": "10. Performance and Reliability Evaluation",
+  "page": 25
+ },
+ {
+  "level": 2,
+  "title": "10.1 Indicators",
+  "page": 25
+ },
+ {
+  "level": 2,
+  "title": "10.2 Recovery time and data loss",
+  "page": 25
+ },
+ {
+  "level": 2,
+  "title": "10.3 Backup performance",
+  "page": 26
+ },
+ {
+  "level": 2,
+  "title": "10.4 Before and after",
+  "page": 27
+ },
+ {
+  "level": 2,
+  "title": "10.5 Resource consumption",
+  "page": 27
+ },
+ {
+  "level": 1,
+  "title": "11. Challenges Encountered and Solutions",
+  "page": 28
+ },
+ {
+  "level": 1,
+  "title": "12. Discussion and Future Improvements",
+  "page": 29
+ },
+ {
+  "level": 2,
+  "title": "12.1 Strengths",
+  "page": 29
+ },
+ {
+  "level": 2,
+  "title": "12.2 Limitations and remaining risks",
+  "page": 29
+ },
+ {
+  "level": 2,
+  "title": "12.3 Recommendations",
+  "page": 29
+ },
+ {
+  "level": 1,
+  "title": "13. General Conclusion",
+  "page": 30
+ },
+ {
+  "level": 1,
+  "title": "14. References",
+  "page": 31
+ },
+ {
+  "level": 1,
+  "title": "Appendices",
+  "page": 32
+ },
+ {
+  "level": 2,
+  "title": "Appendix A \u2014 Repository structure and execution instructions",
+  "page": 32
+ },
+ {
+  "level": 2,
+  "title": "Appendix B \u2014 Requirements traceability",
+  "page": 32
+ },
+ {
+  "level": 2,
+  "title": "Appendix C \u2014 Team organisation",
+  "page": 32
+ }
+]

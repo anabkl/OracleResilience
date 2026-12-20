@@ -1,0 +1,38 @@
+{
+  "executed_at": "2026-12-18T01:57:26.853+00:00",
+  "target": "db-primary (B, C) and db-recovery from the separate copy (A)",
+  "rto_target_minutes": 60,
+  "rpo_target_minutes": 15,
+  "scenarios": [
+    {
+      "id": "B",
+      "name": "Datafile loss (media failure)",
+      "procedure": "RESTORE/RECOVER DATAFILE, online",
+      "rto_seconds": 5.1,
+      "within_rto_target": true,
+      "data_loss": "0 committed transaction(s), RPO 0.0 s",
+      "finding": "MTTD 0.5 s, RMAN 4.5 s",
+      "evidence_log": "evidence/dr-lab/B_datafile_loss_20261218T015342Z/"
+    },
+    {
+      "id": "C",
+      "name": "Human error: PDB point-in-time recovery",
+      "procedure": "RMAN PDB PITR (SET UNTIL SCN)",
+      "rto_seconds": 13.3,
+      "within_rto_target": true,
+      "data_loss": "3 committed transaction(s), RPO 6.2 s",
+      "finding": "MTTD 0.4 s, RMAN 10.8 s",
+      "evidence_log": "evidence/dr-lab/C_pitr_human_error_20261218T015418Z/"
+    },
+    {
+      "id": "A",
+      "name": "Site disaster: rebuild from separate copy",
+      "procedure": "full restore on db-recovery from the separate copy only",
+      "rto_seconds": 119.9,
+      "within_rto_target": true,
+      "data_loss": "35 committed transaction(s), RPO 71.6 s",
+      "finding": "MTTD 1.1 s, RMAN 66.2 s",
+      "evidence_log": "evidence/dr-lab/A_site_disaster_20261218T015604Z/"
+    }
+  ]
+}

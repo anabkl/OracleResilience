@@ -1,0 +1,62 @@
+-- RMAN script --
+SET DBID 1514744796;
+RESTORE CONTROLFILE FROM '/backups/secondary/autobackup_c-1514744796-20261218-0a.bkp';
+ALTER DATABASE MOUNT;
+CATALOG START WITH '/backups/secondary/' NOPROMPT;
+-- output (2.2s, rc=1) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 00:52:48 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (not mounted)
+
+RMAN> SET DBID 1514744796;
+executing command: SET DBID
+
+
+RMAN> RESTORE CONTROLFILE FROM '/backups/secondary/autobackup_c-1514744796-20261218-0a.bkp';
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=4 device type=DISK
+
+channel ORA_DISK_1: no AUTOBACKUP in 7 days found
+RMAN Command Id : 2026-12-18T00:52:48
+RMAN Command Id : 2026-12-18T00:52:48
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03002: failure of restore command at 12/18/2026 00:52:50
+RMAN-06172: no AUTOBACKUP found or specified handle is not a valid copy or piece
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_451_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_464.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_458.trc
+
+
+RMAN> ALTER DATABASE MOUNT;
+released channel: ORA_DISK_1
+Statement processed
+
+
+RMAN> CATALOG START WITH '/backups/secondary/' NOPROMPT;
+searching for all files that match the pattern /backups/secondary/
+
+List of Files Unknown to the Database
+=====================================
+File Name: /backups/secondary/manifest.json
+cataloging files...
+no files cataloged
+
+List of Files Which Were Not Cataloged
+=======================================
+File Name: /backups/secondary/manifest.json
+  RMAN-07517: Reason: The file header is corrupted
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

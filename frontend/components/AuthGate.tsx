@@ -99,7 +99,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     setSubmitting(true);
     storeCredentials({ username, password });
     try {
-      await apiFetch("/api/overview/database");
+      await apiFetch("/api/auth/check");
       setAuthed(true);
       setDbWarning(null);
     } catch (err) {
@@ -132,7 +132,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
               <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
               <h1 className="text-lg font-semibold text-text">OracleResilience</h1>
             </div>
-            <p className="font-mono text-xs text-dim">oracle-free · FREEPDB1</p>
+            <p className="font-mono text-xs text-dim">Oracle 23ai · FREEPDB1</p>
           </div>
           <div className="space-y-3">
             <label className="block text-sm text-muted">

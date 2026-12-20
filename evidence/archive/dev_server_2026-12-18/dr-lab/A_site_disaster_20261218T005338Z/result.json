@@ -1,0 +1,46 @@
+{
+  "incident": "total loss of the primary server",
+  "recovery": "full restore on db-recovery from the separate copy only",
+  "t_incident": "2026-12-18T00:54:52.811+00:00",
+  "t_detected": "2026-12-18T00:54:54.656+00:00",
+  "t_restored": "2026-12-18T00:55:28.184+00:00",
+  "mttd_seconds": 1.8,
+  "rto_seconds": 33.5,
+  "recovery_server_boot_seconds": 9.5,
+  "rman_seconds": 20.3,
+  "rpo": {
+    "acked_commits_before_incident": 33,
+    "last_recovered_seq": 0,
+    "lost_commits": 33,
+    "rpo_seconds": 64.3,
+    "first_lost_uid": "STREAM-A_site_disaster_20261218T005338Z-000001",
+    "exposure_window_seconds": 60
+  },
+  "counts_before_incident": {
+    "clients": 2000,
+    "policies": 3000,
+    "claims": 1500,
+    "payments": 3757,
+    "settlements": 664,
+    "audit": 10257
+  },
+  "counts_after": {},
+  "verified": false,
+  "run_id": "A_site_disaster_20261218T005338Z",
+  "scenario": "A_site_disaster",
+  "rto_target_seconds": 3600,
+  "rpo_target_seconds": 900,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T00:53:38.691+00:00  refreshing the separate copy: archivelog backup + SHA-256 verified sync",
+    "2026-12-18T00:53:52.662+00:00  business keeps working for 60s after the last backup (this is the exposure window)",
+    "2026-12-18T00:54:53.014+00:00  INCIDENT: primary server lost (container killed, its disks considered destroyed)",
+    "2026-12-18T00:54:54.656+00:00  DETECTED: primary unreachable; disaster declared, recovery starts on the recovery server",
+    "2026-12-18T00:55:06.564+00:00  recovery server up and empty instance ready in 9.5s",
+    "2026-12-18T00:55:06.564+00:00  using ONLY the separate copy: latest controlfile autobackup autobackup_c-1514744796-20261218-0b.bkp (DBID 1514744796)",
+    "2026-12-18T00:55:28.184+00:00  database rebuilt and OPEN on db-recovery (restore controlfile rc=0, recover ok=True, open rc=1)",
+    "2026-12-18T00:55:28.441+00:00  verification on recovered DB: {}; ledger={'acked_commits_before_incident': 33, 'last_recovered_seq': 0, 'lost_commits': 33, 'rpo_seconds': 64.3, 'first_lost_uid': 'STREAM-A_site_disaster_20261218T005338Z-000001', 'exposure_window_seconds': 60}",
+    "2026-12-18T00:55:28.441+00:00  primary left stopped (site lost). Bring it back with: docker compose up -d db-primary"
+  ]
+}

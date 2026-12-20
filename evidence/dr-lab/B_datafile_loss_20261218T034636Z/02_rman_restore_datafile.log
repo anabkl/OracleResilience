@@ -1,0 +1,60 @@
+-- RMAN script --
+RESTORE DATAFILE 25;
+RECOVER DATAFILE 25;
+-- output (7.2s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 03:47:04 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> RESTORE DATAFILE 25;
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=37 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_03l5avhk_3_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_03l5avhk_3_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:03
+Finished restore at 18-DEC-26
+
+
+RMAN> RECOVER DATAFILE 25;
+Starting recover at 18-DEC-26
+using channel ORA_DISK_1
+
+starting media recovery
+
+archived log for thread 1 with sequence 157 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_157_ol9b6v2m_.arc
+archived log for thread 1 with sequence 158 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_158_ol9bfpwb_.arc
+archived log for thread 1 with sequence 159 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_159_ol9bo7l5_.arc
+archived log for thread 1 with sequence 160 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_160_ol9bwrqd_.arc
+archived log for thread 1 with sequence 161 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_161_ol9by92s_.arc
+archived log for thread 1 with sequence 162 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_162_ol9c4z14_.arc
+recovery status time_needed 2026-12-18 03:29:57
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_157_ol9b6v2m_.arc thread=1 sequence=157
+recovery status time_needed 2026-12-18 03:30:34
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_158_ol9bfpwb_.arc thread=1 sequence=158
+recovery status time_needed 2026-12-18 03:34:14
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_159_ol9bo7l5_.arc thread=1 sequence=159
+recovery status time_needed 2026-12-18 03:38:15
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_160_ol9bwrqd_.arc thread=1 sequence=160
+recovery status time_needed 2026-12-18 03:42:16
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_161_ol9by92s_.arc thread=1 sequence=161
+media recovery complete, elapsed time: 00:00:00
+Finished recover at 18-DEC-26
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

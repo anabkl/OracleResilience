@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Assurance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23129b84%27/%3E%3Cpath d=%27M4 26 13 11l5 8 3-4 7 11z%27 fill=%27white%27/%3E%3C/svg%3E">
+<style>
+:root{--navy:#0b2545;--navy2:#13315c;--teal:#0f9d8a;--teal2:#0b7d6e;--gold:#e0a526;--bg:#f4f6fa;--card:#fff;--line:#e3e8ef;--text:#1b2a3d;--muted:#5d6b82;--red:#c0392b;--green:#1e8e5a}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none;cursor:pointer}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.nav{display:flex;align-items:center;gap:30px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.3px}
+.logo small{display:block;font-weight:400;font-size:11px;opacity:.7;letter-spacing:1.6px;text-transform:uppercase}
+.nav nav{display:flex;gap:4px;font-size:14px}
+.nav nav a{padding:8px 11px;border-radius:7px;opacity:.85}.nav nav a:hover,.nav nav a.on{opacity:1;background:rgba(255,255,255,.1)}
+.nav .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+.nav .right a{opacity:.85;padding:6px 8px}.nav .right a:hover{opacity:1}
+.btn{border:0;border-radius:8px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer;background:var(--teal);color:#fff;display:inline-block;text-align:center}
+.btn:hover{background:var(--teal2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4)}
+.btn.gold{background:var(--gold);color:#1b1300}.btn.line{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.line:hover{background:#f3f6fa}
+.btn.red{background:#fff;color:var(--red);border:1px solid #f0c4bf}.btn.red:hover{background:#fdecea}
+.btn.sm{padding:6px 12px;font-size:13px}
+#banner{display:none;padding:14px 0;font-size:15px}
+#banner.down{display:block;background:#fdecea;color:#7a1d14;border-bottom:1px solid #f5c2bc}
+#banner.back{display:block;background:#e6f6ee;color:#0f5132;border-bottom:1px solid #b7e4cb}
+#banner b{margin-right:6px}
+.hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 60%,#1d4e89 100%);color:#fff;padding:56px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:44px;line-height:1.1;margin:0 0 18px}
+.hero p{font-size:17px;opacity:.85;line-height:1.6;max-width:520px}
+.badges{display:flex;gap:22px;margin-top:28px;font-size:13px;opacity:.9}
+.badges div b{display:block;font-size:24px;color:var(--gold)}
+.strip{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:34px 0}
+.strip h1{margin:0;font-size:32px}.strip p{margin:8px 0 0;opacity:.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 6px 24px rgba(11,37,69,.06)}
+.login{color:var(--text)}
+.login h2{margin:0 0 4px;font-size:22px}.login .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:#fff}
+textarea{resize:vertical;min-height:80px}
+.demo{margin-top:16px;font-size:12.5px;color:var(--muted)}
+.demo span{display:inline-block;margin:6px 6px 0 0;padding:4px 9px;border-radius:20px;background:#eef3f9;color:var(--navy2);cursor:pointer;font-family:ui-monospace,Consolas,monospace}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+main{padding:30px 0 60px;min-height:60vh}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;gap:20px}
+.hello h1{margin:0;font-size:28px}.hello p{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:22px}
+.prods{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.prod{cursor:pointer;transition:transform .15s}.prod:hover{transform:translateY(-3px);border-color:var(--teal)}
+.prod .ic{font-size:30px}.prod b{display:block;margin:10px 0 4px}.prod span{font-size:13px;color:var(--muted)}
+.pol{position:relative}
+.pol .type{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#e8f6f3;font-size:20px}
+.pol .num{font-family:ui-monospace,Consolas,monospace;color:var(--muted);font-size:12.5px;margin-top:10px}
+.pol .amt{font-size:26px;font-weight:700;margin:12px 0 2px}.pol .amt small{font-size:13px;color:var(--muted);font-weight:400}
+.st{font-size:11px;font-weight:700;letter-spacing:.8px;padding:4px 8px;border-radius:6px;background:#e6f6ee;color:var(--green)}
+.pol .st{position:absolute;top:22px;right:22px}
+.st.CANCELLED,.st.REJECTED,.st.EXPIRED{background:#fdecea;color:var(--red)}.st.SUBMITTED,.st.UNDER_REVIEW,.st.OPEN{background:#fff4dc;color:#8a5a00}.st.APPROVED{background:#e7f0fb;color:#1d4e89}
+.pol .acts{display:flex;gap:8px;margin-top:14px}.pol .acts .btn{flex:1}
+h3{margin:0 0 14px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid #f0f3f7}
+tr.click{cursor:pointer}tr.click:hover td{background:#f7f9fc}
+td.mono,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.muted{color:var(--muted)}
+.cover{list-style:none;padding:0;margin:0}.cover li{padding:9px 0 9px 28px;position:relative;border-bottom:1px solid #f0f3f7}
+.cover li:before{content:"✓";position:absolute;left:4px;color:var(--teal);font-weight:700}
+.quote{background:#0b2545;color:#fff;border-radius:14px;padding:24px}
+.quote .big{font-size:40px;font-weight:700;color:var(--gold)}
+.quote .f{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.timeline{display:flex;gap:0;margin:18px 0 6px}
+.timeline div{flex:1;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:30px}
+.timeline div:before{content:"";position:absolute;top:8px;left:50%;width:18px;height:18px;border-radius:50%;background:#dfe5ee;transform:translateX(-50%);z-index:1}
+.timeline div:after{content:"";position:absolute;top:16px;left:-50%;width:100%;height:3px;background:#dfe5ee}
+.timeline div:first-child:after{display:none}
+.timeline div.done{color:var(--text);font-weight:600}.timeline div.done:before,.timeline div.done:after{background:var(--teal)}
+.timeline div.bad:before{background:var(--red)}
+.doc{max-width:820px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:48px 56px;box-shadow:0 10px 40px rgba(11,37,69,.08)}
+.doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--navy);padding-bottom:18px;margin-bottom:24px}
+.doc h2{margin:0;font-size:24px;color:var(--navy)}.doc .kv{display:grid;grid-template-columns:200px 1fr;gap:8px 18px;font-size:14.5px}
+.doc .kv div:nth-child(odd){color:var(--muted)}
+.stamp{border:3px solid var(--teal);color:var(--teal);border-radius:10px;padding:8px 14px;font-weight:800;letter-spacing:2px;transform:rotate(-6deg);display:inline-block}
+.modal{position:fixed;inset:0;background:rgba(11,37,69,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal .card{width:440px}
+#toast{position:fixed;right:26px;bottom:26px;background:var(--navy);color:#fff;padding:14px 18px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;max-width:400px;z-index:60}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px}footer a{margin-left:16px}footer a:hover{color:var(--text)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px}.dot.red{background:var(--red)}
+.hidden{display:none!important}
+.faq details{border-bottom:1px solid var(--line);padding:12px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted);margin:8px 0 0;line-height:1.5}
+@media print{header,footer,#banner,.noprint,#toast{display:none!important}body{background:#fff}main{padding:0}.doc{box-shadow:none;border:0;padding:0}}
+</style>
+</head>
+<body>
+<header class="noprint">
+  <div class="wrap nav">
+    <a class="logo" href="#/">
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#0f9d8a"/><path d="M6 25 L14 11 L19 19 L22 15 L28 25 Z" fill="#fff"/><circle cx="24" cy="9" r="2.4" fill="#e0a526"/></svg>
+      <div>Atlas Assurance<small>Insurance · Morocco</small></div>
+    </a>
+    <nav id="mainnav">
+      <a href="#/product/AUTO" data-n="AUTO">Car</a><a href="#/product/HOME" data-n="HOME">Home</a><a href="#/product/HEALTH" data-n="HEALTH">Health</a>
+      <a href="#/product/LIFE" data-n="LIFE">Life</a><a href="#/product/TRAVEL" data-n="TRAVEL">Travel</a><a href="#/claims" data-n="claims">Claims</a><a href="#/help" data-n="help">Help</a>
+    </nav>
+    <div class="right" id="right"></div>
+  </div>
+</header>
+<div id="banner"><div class="wrap" id="bannerText"></div></div>
+<div id="view"></div>
+<footer class="noprint"><div class="wrap"><div>© 2026 Atlas Assurance · Casablanca · fictional company for an academic project</div>
+  <div><span id="status"><span class="dot"></span>All systems operational</span><a href="#/help">Help & contact</a></div></div></footer>
+<div class="modal" id="modal"><div class="card"><h3 id="mTitle"></h3><p class="muted" id="mText"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px"><button class="btn line" id="mNo">Keep it</button><button class="btn red" id="mYes">Confirm</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const V = () => $("view");
+const ICON = {AUTO:"🚗", HOME:"🏠", HEALTH:"🩺", LIFE:"🛡️", TRAVEL:"✈️"};
+const NAME = {AUTO:"Car insurance", HOME:"Home insurance", HEALTH:"Health cover", LIFE:"Life insurance", TRAVEL:"Travel cover"};
+const BLURB = {AUTO:"Drive calm: liability, theft, glass and 24/7 assistance anywhere in Morocco.", HOME:"Your home and everything in it, protected against fire, water and theft.",
+  HEALTH:"Hospital, doctors and medicines for you and your children, paid directly at partner clinics.", LIFE:"A capital for your family if the worst happens.", TRAVEL:"Medical costs, repatriation and luggage, wherever you travel."};
+const FIELDS = {
+  car_value: ["Car value (MAD)", "number", 180000], driver_age: ["Driver age", "number", 35], years_licensed: ["Years with a licence", "number", 10],
+  area_m2: ["Living area (m²)", "number", 90], home_type: ["Type of home", ["apartment", "villa"]], contents_value: ["Value of contents (MAD)", "number", 80000],
+  age: ["Age", "number", 35], bmi: ["Body mass index", "number", 26], smoker: ["Smoker", ["no", "yes"]], children: ["Children covered", "number", 0],
+  capital: ["Capital insured (MAD)", "number", 300000], days: ["Trip length (days)", "number", 10], zone: ["Destination", ["europe", "africa", "world"]], travellers: ["Travellers", "number", 1],
+};
+const mad = (n) => Number(n).toLocaleString("fr-MA", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MAD";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let down = false, wasDown = false, me = null, products = null;
+
+function toast(msg, ms = 4500) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+function confirmBox(title, text) {
+  return new Promise((ok) => { $("mTitle").textContent = title; $("mText").textContent = text; $("modal").style.display = "flex";
+    $("mYes").onclick = () => { $("modal").style.display = "none"; ok(true); }; $("mNo").onclick = () => { $("modal").style.display = "none"; ok(false); }; });
+}
+function setDown(isDown) {
+  down = isDown;
+  document.querySelectorAll("[data-db]").forEach(b => b.disabled = isDown);
+  const b = $("banner");
+  if (isDown) {
+    wasDown = true; b.className = "down";
+    $("bannerText").innerHTML = "<b>⚠ We are experiencing a technical issue.</b> Our technical team has been alerted automatically and is restoring the service. Your data is safe. Payments and claims are paused for a few minutes.";
+    $("status").innerHTML = '<span class="dot red"></span>Service disruption: our team is on it';
+  } else {
+    $("status").innerHTML = '<span class="dot"></span>All systems operational';
+    if (wasDown) { wasDown = false; b.className = "back";
+      $("bannerText").innerHTML = "<b>✓ Service restored.</b> Thank you for your patience. You can pay and file claims again.";
+      setTimeout(() => { if (!down) b.className = ""; }, 15000); route(); }
+  }
+}
+async function api(path, opts = {}) {
+  const r = await fetch(path, {credentials: "same-origin", headers: {"Content-Type": "application/json"}, ...opts});
+  if (r.status === 503) { setDown(true); throw new Error("unavailable"); }
+  const body = await r.json().catch(() => ({}));
+  if (r.status === 401 && !path.endsWith("/login")) { me = null; header(); location.hash = "#/login?next=" + encodeURIComponent(location.hash.slice(1)); throw new Error("Please sign in"); }
+  if (!r.ok) { const d = body.detail; throw new Error(Array.isArray(d) ? d.map(x => x.msg).join(", ") : d || "Error " + r.status); }
+  return body;
+}
+const sorry = (e) => e.message === "unavailable" ? "Service temporarily unavailable: nothing was charged or saved. Please retry in a few minutes." : e.message;
+async function health() { try { const r = await fetch("/api/health", {cache: "no-store"}); setDown(r.status !== 200); } catch { setDown(true); } }
+
+function header() {
+  $("right").innerHTML = me
+    ? `<a href="#/">My space</a><a href="#/payments">Payments</a><a href="#/account">${esc(me.name.split(" ")[0])} ▾</a><button class="btn ghost sm" id="logout">Sign out</button>`
+    : `<a href="#/help">Contact</a><a class="btn sm" href="#/login">Sign in</a>`;
+  if (me) $("logout").onclick = async () => { await fetch("/api/logout", {method: "POST"}); me = null; header(); toast("You are signed out."); location.hash = "#/"; };
+}
+async function loadMe() {
+  try { const r = await fetch("/api/me", {credentials: "same-origin"}); if (r.status === 503) setDown(true); me = r.ok ? await r.json() : (r.status === 401 ? null : me); }
+  catch { /* network: keep the current state */ }
+  header();
+}
+function needLogin() { if (!me) { location.hash = "#/login?next=" + encodeURIComponent(location.hash.slice(1)); return true; } return false; }
+
+// ------------------------------------------------------------ views
+function loginCard(next) {
+  return `<div class="card login"><h2>Sign in to your space</h2><div class="sub">Manage your policies and claims online.</div>
+    <form id="loginForm"><label>Client code</label><input id="code" placeholder="CLI-000000-0000000" autocomplete="username">
+    <label>Password</label><input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn" style="width:100%;margin-top:18px" data-db>Sign in</button><div class="err" id="loginErr"></div></form>
+    <div class="demo">Demo accounts (password <b>atlas2026</b>):<div id="demoList">loading…</div></div></div>`;
+}
+function wireLogin(next) {
+  api("/api/demo-accounts?n=4").then(list => {
+    $("demoList").innerHTML = list.map(a => `<span title="${esc(a.name)}, ${esc(a.city)}">${esc(a.client_code)}</span>`).join("");
+    document.querySelectorAll("#demoList span").forEach(s => s.onclick = () => { $("code").value = s.textContent; $("pw").value = "atlas2026"; });
+  }).catch(() => $("demoList").textContent = "unavailable right now");
+  $("loginForm").onsubmit = async (e) => { e.preventDefault(); $("loginErr").textContent = "";
+    try { await api("/api/login", {method: "POST", body: JSON.stringify({client_code: $("code").value, password: $("pw").value})});
+      await loadMe(); toast("Welcome back, " + me.name.split(" ")[0] + "."); location.hash = "#" + (next || "/"); }
+    catch (err) { $("loginErr").textContent = sorry(err); } };
+}
+
+async function viewHome() {
+  if (!me) {
+    if (!products) products = await api("/api/products").catch(() => null);
+    V().innerHTML = `<section class="hero"><div class="wrap"><div><h1>Insurance that stands firm, like the Atlas.</h1>
+      <p>Car, home, health, life and travel cover for families and businesses across Morocco. Get a price in one minute, pay your premium, follow your claims and download your documents, 24 hours a day.</p>
+      <div class="badges"><div><b>50,000</b>customers</div><div><b>103,000</b>policies</div><div><b>24/7</b>online service</div></div></div>${loginCard()}</div></section>
+      <main><div class="wrap"><h3 style="font-size:20px">Get a quote in one minute</h3><div class="prods">${Object.keys(NAME).map(k => `<a class="card prod" href="#/product/${k}"><div class="ic">${ICON[k]}</div><b>${NAME[k]}</b><span>from ${products ? mad(products[k].from_month) : "…"} / month</span></a>`).join("")}</div></div></main>`;
+    wireLogin(); return;
+  }
+  await loadMe(); if (!me) return route();
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>Hello, ${esc(me.name.split(" ")[0])}</h1><p>Client ${esc(me.client_code)} · ${esc(me.city)}</p></div>
+    <div><a class="btn line" href="#/product/AUTO">+ New policy</a></div></div>
+    <div class="grid"><div><div class="pols">${me.policies.map(p => `<div class="card pol"><div class="st">${p.status}</div>
+      <div class="type"><div class="ic">${ICON[p.type] || "📄"}</div>${NAME[p.type] || p.type}</div><div class="num">${p.number} · until ${p.end}</div>
+      <div class="amt">${mad(p.premium / 12)} <small>/ month</small></div>
+      <div class="acts"><button class="btn" data-db data-pay="${p.id}">Pay this month</button><a class="btn line" href="#/policy/${p.id}">Details</a></div></div>`).join("") || '<div class="card">No active policy. <a class="btn sm" href="#/product/HOME">Get a quote</a></div>'}</div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Recent payments</h3><a class="btn line sm" href="#/payments">View all</a></div>
+      <table><thead><tr><th>Reference</th><th>Date</th><th>Amount</th><th></th></tr></thead><tbody>${me.payments.map(p => `<tr class="click" data-href="#/receipt/${p.ref}"><td class="mono">${p.ref}</td><td>${p.date}</td><td><b>${mad(p.amount)}</b></td><td class="muted">Receipt ›</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No payment yet</td></tr>'}</tbody></table></div></div>
+    <div>${claimForm()}<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>My claims</h3><a class="btn line sm" href="#/claims">All claims</a></div>
+      <table><tbody>${me.claims.map(c => `<tr class="click" data-href="#/claim/${c.number}"><td class="mono">${c.number}<br><span class="muted" style="font-family:inherit">${c.date}</span></td><td style="text-align:right">${mad(c.amount)}<br><span class="st ${c.status}">${c.status.replace("_", " ")}</span></td></tr>`).join("") || '<tr><td class="muted">No claim</td></tr>'}</tbody></table></div></div></div></div></main>`;
+  wireClaimForm(); wirePay(); wireRows(); setDown(down);
+}
+function claimForm() {
+  return `<div class="card" style="margin-bottom:22px"><h3>File a claim</h3><form id="claimForm"><label>Policy</label><select id="claimPolicy">${(me?.policies || []).map(p => `<option value="${p.id}">${NAME[p.type] || p.type} · ${p.number}</option>`).join("")}</select>
+    <label>What happened?</label><textarea id="claimDesc" placeholder="e.g. Water leak in the kitchen on 18 December"></textarea>
+    <label>Estimated amount (MAD)</label><input id="claimAmt" type="number" min="1" step="1" value="4500">
+    <button class="btn gold" style="width:100%;margin-top:16px" data-db>Submit my claim</button><div class="err" id="claimErr"></div></form></div>`;
+}
+function wireClaimForm() {
+  const f = $("claimForm"); if (!f) return;
+  f.onsubmit = async (e) => { e.preventDefault(); $("claimErr").textContent = "";
+    try { const r = await api("/api/claims", {method: "POST", body: JSON.stringify({policy_id: +$("claimPolicy").value, description: $("claimDesc").value, amount: +$("claimAmt").value})});
+      toast(`Claim ${r.claim_number} received. An advisor will contact you within 48 h.`); location.hash = "#/claim/" + r.claim_number; }
+    catch (err) { $("claimErr").textContent = sorry(err); } };
+}
+function wirePay() {
+  document.querySelectorAll("[data-pay]").forEach(b => b.onclick = async () => { b.disabled = true;
+    try { const r = await api("/api/pay", {method: "POST", body: JSON.stringify({policy_id: +b.dataset.pay})}); toast(`Payment confirmed: ${mad(r.amount)} · ref ${r.reference}`); route(); }
+    catch (err) { toast(sorry(err)); b.disabled = down; } });
+}
+function wireRows() { document.querySelectorAll("[data-href]").forEach(r => r.onclick = () => location.hash = r.dataset.href); }
+
+async function viewProduct(kind) {
+  if (!products) products = await api("/api/products");
+  const p = products[kind]; if (!p) return viewHome();
+  const defaults = {...Object.fromEntries(Object.entries(FIELDS).map(([k, v]) => [k, Array.isArray(v[1]) ? v[1][0] : v[2]]))};
+  if (me?.date_of_birth) defaults.age = defaults.driver_age = Math.floor((Date.now() - new Date(me.date_of_birth)) / 3.156e10);
+  V().innerHTML = `<section class="strip"><div class="wrap"><h1>${ICON[kind]} ${p.name}</h1><p>${BLURB[kind]}</p></div></section>
+    <main><div class="wrap"><div class="grid2"><div class="card"><h3>Your price in one minute</h3><form id="qForm">${p.fields.map(f => { const [lab, type] = FIELDS[f];
+      return `<label>${lab}</label>` + (Array.isArray(type) ? `<select name="${f}">${type.map(o => `<option ${o == defaults[f] ? "selected" : ""}>${o}</option>`).join("")}</select>` : `<input name="${f}" type="number" value="${defaults[f]}">`); }).join("")}
+      <button class="btn" style="width:100%;margin-top:18px">Calculate my price</button><div class="err" id="qErr"></div></form>
+      <h3 style="margin-top:26px">What is covered</h3><ul class="cover">${p.cover.map(c => `<li>${c}</li>`).join("")}</ul></div>
+      <div><div class="quote" id="qOut"><div style="opacity:.7">Fill in the form to see your price.</div></div></div></div></div></main>`;
+  const calc = async () => { $("qErr").textContent = "";
+    const params = Object.fromEntries(new FormData($("qForm")).entries());
+    try { const q = await api("/api/quote", {method: "POST", body: JSON.stringify({type: kind, params})});
+      $("qOut").innerHTML = `<div style="opacity:.75;font-size:13px;letter-spacing:1px;text-transform:uppercase">${q.name} · your price</div><div class="big">${mad(q.premium_month)}<span style="font-size:16px;color:#fff;opacity:.7"> / month</span></div>
+        <div style="opacity:.8;margin-bottom:14px">${mad(q.premium_year)} per year</div>${q.factors.map(f => `<div class="f"><span>${esc(f.label)}</span><b>${f.amount < 0 ? "−" : ""}${mad(Math.abs(f.amount))}</b></div>`).join("")}
+        <div style="font-size:12px;opacity:.6;margin:10px 0 18px">Price limits for this product: ${mad(q.min)} to ${mad(q.max)} per year.</div>
+        <button class="btn gold" style="width:100%" id="subBtn" data-db>${me ? "Subscribe and pay the first month" : "Sign in to subscribe"}</button>`;
+      $("subBtn").onclick = async () => { if (needLogin()) return;
+        if (!await confirmBox(`Subscribe to ${q.name}?`, `${mad(q.premium_month)} per month, first month paid now by card. You can cancel at any time from the policy page.`)) return;
+        try { const r = await api("/api/policies", {method: "POST", body: JSON.stringify({type: kind, params})}); toast(`Welcome! Policy ${r.policy_number} is active. First payment ${r.first_payment}.`); location.hash = "#/policy/" + r.policy_id; }
+        catch (err) { toast(sorry(err)); } };
+      setDown(down);
+    } catch (err) { $("qErr").textContent = sorry(err); } };
+  $("qForm").onsubmit = (e) => { e.preventDefault(); calc(); }; calc();
+}
+
+async function viewPolicy(id, offset = 0) {
+  if (needLogin()) return;
+  const p = await api(`/api/policies/${id}?offset=${offset}`);
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>${ICON[p.type]} ${p.name}</h1><p class="mono">${p.number} · <span class="st ${p.status}">${p.status}</span></p></div>
+    <div style="display:flex;gap:10px">${p.status === "ACTIVE" ? `<button class="btn" data-db data-pay="${p.id}">Pay this month</button>` : ""}<a class="btn line" href="#/certificate/${p.id}">Insurance certificate</a>${p.status === "ACTIVE" ? `<button class="btn red" id="cancelBtn" data-db>Cancel policy</button>` : ""}</div></div>
+    <div class="grid"><div class="card"><h3>Payments for this policy</h3><table><thead><tr><th>Reference</th><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+      ${p.payments.map(y => `<tr class="click" data-href="#/receipt/${y.ref}"><td class="mono">${y.ref}</td><td>${y.date}</td><td>${y.method}</td><td><b>${mad(y.amount)}</b></td></tr>`).join("") || '<tr><td colspan="4" class="muted">No payment</td></tr>'}</tbody></table>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="muted">${p.payments_total} payments · ${mad(p.paid_total)} paid in total</span>
+      <span>${offset > 0 ? `<a class="btn line sm" href="#/policy/${id}/${Math.max(0, offset - 10)}">‹ Newer</a>` : ""} ${offset + 10 < p.payments_total ? `<a class="btn line sm" href="#/policy/${id}/${offset + 10}">Older ›</a>` : ""}</span></div></div>
+    <div class="card"><h3>Contract</h3><div class="doc" style="padding:0;border:0;box-shadow:none"><div class="kv"><div>Holder</div><div>${esc(p.holder)}</div><div>Start</div><div>${p.start}</div><div>End</div><div>${p.end}</div><div>Annual premium</div><div><b>${mad(p.premium)}</b></div><div>Monthly</div><div>${mad(p.premium / 12)}</div></div></div>
+      <h3 style="margin-top:22px">Covered</h3><ul class="cover">${p.cover.map(c => `<li>${c}</li>`).join("")}</ul></div></div></div></main>`;
+  wirePay(); wireRows(); setDown(down);
+  if ($("cancelBtn")) $("cancelBtn").onclick = async () => {
+    if (!await confirmBox("Cancel this policy?", `${p.name} ${p.number} will stop today. This cannot be undone online.`)) return;
+    try { await api(`/api/policies/${id}/cancel`, {method: "POST", body: JSON.stringify({confirm: true})}); toast("Your policy is cancelled."); route(); } catch (err) { toast(sorry(err)); } };
+}
+
+async function viewPayments(offset = 0) {
+  if (needLogin()) return;
+  const r = await api(`/api/payments?offset=${offset}`);
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>My payments</h1><p>${r.total} payments on all your policies</p></div></div>
+    <div class="card"><table><thead><tr><th>Reference</th><th>Policy</th><th>Date</th><th>Method</th><th>Amount</th><th></th></tr></thead><tbody>
+    ${r.payments.map(y => `<tr class="click" data-href="#/receipt/${y.ref}"><td class="mono">${y.ref}</td><td>${ICON[y.type] || ""} <span class="mono">${y.policy}</span></td><td>${y.date}</td><td>${y.method}</td><td><b>${mad(y.amount)}</b></td><td class="muted">Receipt ›</td></tr>`).join("")}</tbody></table>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">${offset > 0 ? `<a class="btn line sm" href="#/payments/${Math.max(0, offset - 15)}">‹ Newer</a>` : ""}${offset + 15 < r.total ? `<a class="btn line sm" href="#/payments/${offset + 15}">Older ›</a>` : ""}</div></div></div></main>`;
+  wireRows();
+}
+
+async function viewClaims() {
+  if (needLogin()) return;
+  const list = await api("/api/claims");
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>My claims</h1><p>Follow every claim from declaration to payment</p></div></div>
+    <div class="grid"><div class="card"><table><thead><tr><th>Claim</th><th>Policy</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    ${list.map(c => `<tr class="click" data-href="#/claim/${c.number}"><td class="mono">${c.number}</td><td>${ICON[c.type] || ""} <span class="mono">${c.policy}</span></td><td>${c.date}</td><td>${mad(c.amount)}</td><td><span class="st ${c.status}">${c.status.replace("_", " ")}</span></td></tr>`).join("") || '<tr><td colspan="5" class="muted">No claim yet</td></tr>'}</tbody></table></div>
+    <div>${claimForm()}</div></div></div></main>`;
+  wireRows(); wireClaimForm(); setDown(down);
+}
+
+async function viewClaim(num) {
+  if (needLogin()) return;
+  const c = await api("/api/claims/" + encodeURIComponent(num));
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>Claim ${esc(c.number)}</h1><p>${ICON[c.type] || ""} policy <span class="mono">${c.policy}</span> · filed ${c.filed_at || c.date}</p></div><a class="btn line" href="#/claims">‹ All claims</a></div>
+    <div class="grid"><div class="card"><h3>Progress</h3><div class="timeline">${c.steps.map(s => `<div class="${s.done ? "done" : ""} ${s.status === "REJECTED" ? "bad" : ""}">${s.status.replace("_", " ")}</div>`).join("")}</div>
+      <h3 style="margin-top:24px">What happened</h3><p>${esc(c.description || "—")}</p><div class="doc" style="padding:0;border:0;box-shadow:none;margin-top:10px"><div class="kv"><div>Amount declared</div><div><b>${mad(c.amount)}</b></div><div>Status</div><div><span class="st ${c.status}">${c.status.replace("_", " ")}</span></div><div>Last update</div><div>${c.updated_at || c.filed_at || c.date}</div></div></div></div>
+    <div class="card"><h3>Settlement</h3>${c.settlements.length ? c.settlements.map(s => `<p>Paid <b>${mad(s.amount)}</b> by ${s.method.replace("_", " ").toLowerCase()} on ${s.date}</p><a class="btn line sm" href="#/receipt/${s.ref}">Settlement receipt</a>`).join("")
+      : c.settlement_missing ? `<p style="color:var(--red)"><b>Payment record temporarily unavailable.</b> Our team has been notified.</p>` : `<p class="muted">No payment yet: an advisor is reviewing your claim.</p>`}</div></div></div></main>`;
+}
+
+async function viewDoc(kind, key) {
+  if (needLogin()) return;
+  if (kind === "certificate") {
+    const p = await api(`/api/policies/${key}`);
+    V().innerHTML = `<main><div class="wrap"><div class="noprint" style="display:flex;justify-content:space-between;margin-bottom:18px"><a class="btn line" href="#/policy/${key}">‹ Back</a><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+      <div class="doc"><div class="head"><div><div class="logo" style="color:var(--navy)"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#0f9d8a"/><path d="M6 25 L14 11 L19 19 L22 15 L28 25 Z" fill="#fff"/><circle cx="24" cy="9" r="2.4" fill="#e0a526"/></svg>Atlas Assurance</div><div class="muted" style="font-size:12px;margin-top:6px">Boulevard d'Anfa, Casablanca · ICE 000000000000000 (fictional)</div></div>
+      <div style="text-align:right"><h2>Insurance certificate</h2><div class="mono muted">${p.number}</div></div></div>
+      <p>Atlas Assurance certifies that the person named below holds the following insurance policy:</p>
+      <div class="kv" style="margin:22px 0"><div>Policy holder</div><div><b>${esc(p.holder)}</b></div><div>Client code</div><div class="mono">${p.client_code}</div><div>Date of birth</div><div>${p.date_of_birth || "—"}</div><div>National ID</div><div class="mono">${p.national_id || "—"}</div><div>Address</div><div>${esc(p.address || "—")}, ${esc(p.city || "")}</div>
+        <div>Product</div><div>${p.name}</div><div>Period of cover</div><div>${p.start} to ${p.end}</div><div>Annual premium</div><div>${mad(p.premium)}</div><div>Status</div><div><b>${p.status}</b></div></div>
+      <h3>Guarantees</h3><ul class="cover">${p.cover.map(c => `<li>${c}</li>`).join("")}</ul>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px"><div class="muted" style="font-size:12px">Issued online on ${new Date().toLocaleDateString("en-GB")} · verify at atlas-assurance.example/verify/${p.number}</div>
+      <div class="stamp">${p.status === "ACTIVE" ? "VALID" : p.status}</div></div></div></div></main>`;
+  } else {
+    const r = await api("/api/payments/" + encodeURIComponent(key));
+    V().innerHTML = `<main><div class="wrap"><div class="noprint" style="display:flex;justify-content:space-between;margin-bottom:18px"><a class="btn line" onclick="history.back()">‹ Back</a><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+      <div class="doc"><div class="head"><div class="logo" style="color:var(--navy)"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#0f9d8a"/><path d="M6 25 L14 11 L19 19 L22 15 L28 25 Z" fill="#fff"/><circle cx="24" cy="9" r="2.4" fill="#e0a526"/></svg>Atlas Assurance</div>
+      <div style="text-align:right"><h2>${r.kind === "PREMIUM" ? "Payment receipt" : "Claim settlement"}</h2><div class="mono muted">${r.ref}</div></div></div>
+      <div class="kv" style="margin:10px 0 26px"><div>${r.kind === "PREMIUM" ? "Received from" : "Paid to"}</div><div><b>${esc(r.holder)}</b> (${r.client_code})</div><div>Address</div><div>${esc(r.address || "—")}, ${esc(r.city || "")}</div><div>Policy</div><div>${r.name} · <span class="mono">${r.policy}</span></div><div>Date</div><div>${r.date}</div><div>Method</div><div>${r.method.replace("_", " ")}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#f4f6fa;border-radius:10px;padding:18px 22px"><span>Amount</span><b style="font-size:28px">${mad(r.amount)}</b></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px"><div class="muted" style="font-size:12px">Electronic receipt, valid without signature.</div><div class="stamp">PAID</div></div></div></div></main>`;
+  }
+}
+
+async function viewAccount() {
+  if (needLogin()) return;
+  await loadMe();
+  const tk = await api("/api/tickets").catch(() => []);
+  V().innerHTML = `<main><div class="wrap"><div class="hello"><div><h1>My account</h1><p>Client ${esc(me.client_code)} · born ${me.date_of_birth}</p></div></div>
+    <div class="grid2"><div class="card"><h3>My contact details</h3><form id="pForm"><label>Full name</label><input value="${esc(me.name)}" disabled>
+      <label>E-mail</label><input name="email" value="${esc(me.email || "")}"><label>Phone</label><input name="phone" value="${esc(me.phone || "")}">
+      <label>Address</label><input name="address" value="${esc(me.address || "")}"><label>City</label><input name="city" value="${esc(me.city || "")}">
+      <button class="btn" style="margin-top:18px" data-db>Save changes</button><div class="err" id="pErr"></div></form></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>My support requests</h3><a class="btn line sm" href="#/help">New request</a></div>
+      <table><tbody>${tk.map(t => `<tr><td class="mono">${t.ticket}</td><td>${esc(t.subject)}</td><td>${t.date}</td><td><span class="st ${t.status}">${t.status}</span></td></tr>`).join("") || '<tr><td class="muted">No request</td></tr>'}</tbody></table></div></div></div></main>`;
+  $("pForm").onsubmit = async (e) => { e.preventDefault(); $("pErr").textContent = "";
+    try { await api("/api/profile", {method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData($("pForm")).entries()))}); toast("Your details are saved."); await loadMe(); }
+    catch (err) { $("pErr").textContent = sorry(err); } };
+  setDown(down);
+}
+
+function viewHelp() {
+  V().innerHTML = `<section class="strip"><div class="wrap"><h1>Help & contact</h1><p>An advisor answers within one working day. For an emergency on the road: 0800 00 00 00 (fictional), 24/7.</p></div></section>
+    <main><div class="wrap"><div class="grid2"><div class="card"><h3>Send us a message</h3><form id="cForm">
+      <label>Your name</label><input name="name" value="${esc(me?.name || "")}"><label>E-mail</label><input name="email" value="${esc(me?.email || "")}">
+      <label>Subject</label><select name="subject"><option>My policy</option><option>A claim</option><option>A payment</option><option>My online account</option><option>Something else</option></select>
+      <label>Message</label><textarea name="message" placeholder="How can we help?"></textarea><button class="btn" style="margin-top:16px" data-db>Send</button><div class="err" id="cErr"></div></form></div>
+    <div class="card faq"><h3>Frequent questions</h3>
+      <details><summary>How do I declare a claim?</summary><p>Sign in, open Claims and fill in the form. You can follow every step until the payment.</p></details>
+      <details><summary>Where is my insurance certificate?</summary><p>Open your policy and click "Insurance certificate", then "Print / Save as PDF".</p></details>
+      <details><summary>Can I cancel a policy online?</summary><p>Yes, from the policy page. The cover stops the same day.</p></details>
+      <details><summary>Is my data safe?</summary><p>Your data is stored in an Oracle database with automatic backups every few minutes, a separate verified copy and monitoring 24/7. Every restore procedure is tested.</p></details></div></div></div></main>`;
+  $("cForm").onsubmit = async (e) => { e.preventDefault(); $("cErr").textContent = "";
+    try { const r = await api("/api/contact", {method: "POST", body: JSON.stringify(Object.fromEntries(new FormData($("cForm")).entries()))});
+      toast(`Request ${r.ticket} received. We answer within one working day.`); $("cForm").reset(); if (me) location.hash = "#/account"; }
+    catch (err) { $("cErr").textContent = sorry(err); } };
+  setDown(down);
+}
+
+function viewLogin(next) {
+  if (me) { location.hash = "#" + (next || "/"); return; }
+  V().innerHTML = `<main><div class="wrap" style="max-width:480px">${loginCard()}</div></main>`; wireLogin(next);
+}
+
+async function route() {
+  const h = location.hash.slice(1) || "/";
+  const [path, qs] = h.split("?"); const parts = path.split("/").filter(Boolean);
+  document.querySelectorAll("#mainnav a").forEach(a => a.classList.toggle("on", a.dataset.n === (parts[0] === "product" ? parts[1] : parts[0])));
+  window.scrollTo(0, 0);
+  try {
+    if (!parts.length) await viewHome();
+    else if (parts[0] === "product") await viewProduct(parts[1]);
+    else if (parts[0] === "policy") await viewPolicy(+parts[1], +(parts[2] || 0));
+    else if (parts[0] === "payments") await viewPayments(+(parts[1] || 0));
+    else if (parts[0] === "claims") await viewClaims();
+    else if (parts[0] === "claim") await viewClaim(decodeURIComponent(parts[1]));
+    else if (parts[0] === "certificate") await viewDoc("certificate", parts[1]);
+    else if (parts[0] === "receipt") await viewDoc("receipt", decodeURIComponent(parts[1]));
+    else if (parts[0] === "account") await viewAccount();
+    else if (parts[0] === "help") viewHelp();
+    else if (parts[0] === "login") viewLogin(new URLSearchParams(qs).get("next"));
+    else await viewHome();
+  } catch (err) {
+    if (err.message !== "Please sign in") V().innerHTML = `<main><div class="wrap"><div class="card"><h3>We could not load this page</h3><p class="muted">${esc(sorry(err))}</p><button class="btn line" onclick="route()">Retry</button></div></div></main>`;
+  }
+}
+window.addEventListener("hashchange", route);
+(async () => { await loadMe(); await health(); route(); })();
+setInterval(health, 3000);
+</script>
+</body>
+</html>

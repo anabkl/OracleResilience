@@ -1,0 +1,52 @@
+-- RMAN script --
+RESTORE DATABASE;
+RECOVER DATABASE;
+-- output (2.0s, rc=1) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 00:52:51 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (DBID=1514744796, not open)
+
+RMAN> RESTORE DATABASE;
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=198 device type=DISK
+
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03002: failure of restore command at 12/18/2026 00:52:52
+RMAN-06026: some targets not found - aborting restore
+RMAN-06023: no backup or copy of datafile 23 found to restore
+RMAN-06023: no backup or copy of datafile 22 found to restore
+RMAN-06023: no backup or copy of datafile 21 found to restore
+RMAN-06023: no backup or copy of datafile 7 found to restore
+RMAN-06023: no backup or copy of datafile 4 found to restore
+RMAN-06023: no backup or copy of datafile 3 found to restore
+RMAN-06023: no backup or copy of datafile 2 found to restore
+RMAN-06023: no backup or copy of datafile 1 found to restore
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_931848353_116/trace/ora_rman_469_0.trc
+
+
+RMAN> RECOVER DATABASE;
+Starting recover at 18-DEC-26
+using channel ORA_DISK_1
+
+starting media recovery
+
+archived log for thread 1 with sequence 10 is already on disk as file /opt/oracle/oradata/FREE/redo02.log
+recovery status time_needed 2026-12-18 00:52:44
+archived log file name=/opt/oracle/oradata/FREE/redo02.log thread=1 sequence=10
+media recovery complete, elapsed time: 00:00:00
+Finished recover at 18-DEC-26
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

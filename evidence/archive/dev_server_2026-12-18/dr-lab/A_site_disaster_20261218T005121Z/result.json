@@ -1,0 +1,53 @@
+{
+  "incident": "total loss of the primary server",
+  "recovery": "full restore on db-recovery from the separate copy only",
+  "t_incident": "2026-12-18T00:52:35.824+00:00",
+  "t_detected": "2026-12-18T00:52:37.676+00:00",
+  "t_restored": "2026-12-18T00:52:56.620+00:00",
+  "mttd_seconds": 1.9,
+  "rto_seconds": 18.9,
+  "recovery_server_boot_seconds": 9.6,
+  "rman_seconds": 7.6,
+  "rpo": {
+    "acked_commits_before_incident": 33,
+    "last_recovered_seq": 0,
+    "lost_commits": 33,
+    "rpo_seconds": 64.3,
+    "first_lost_uid": "STREAM-A_site_disaster_20261218T005121Z-000001",
+    "exposure_window_seconds": 60
+  },
+  "counts_before_incident": {
+    "clients": 2000,
+    "policies": 3000,
+    "claims": 1500,
+    "payments": 3724,
+    "settlements": 664,
+    "audit": 10224
+  },
+  "counts_after": {
+    "SELECT 'clients": "'||COUNT(*) FROM insurance_app.clients",
+    "SELECT 'policies": "'||COUNT(*) FROM insurance_app.policies",
+    "SELECT 'claims": "'||COUNT(*) FROM insurance_app.claims",
+    "SELECT 'payments": "'||COUNT(*) FROM insurance_app.payments",
+    "SELECT 'settlements": "'||COUNT(*) FROM insurance_app.payments WHERE payment_type='CLAIM_SETTLEMENT'",
+    "SELECT 'audit": "'||COUNT(*) FROM insurance_app.transaction_audit"
+  },
+  "verified": false,
+  "run_id": "A_site_disaster_20261218T005121Z",
+  "scenario": "A_site_disaster",
+  "rto_target_seconds": 3600,
+  "rpo_target_seconds": 900,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T00:51:21.719+00:00  refreshing the separate copy: archivelog backup + SHA-256 verified sync",
+    "2026-12-18T00:51:35.663+00:00  business keeps working for 60s after the last backup (this is the exposure window)",
+    "2026-12-18T00:52:36.082+00:00  INCIDENT: primary server lost (container killed, its disks considered destroyed)",
+    "2026-12-18T00:52:37.676+00:00  DETECTED: primary unreachable; disaster declared, recovery starts on the recovery server",
+    "2026-12-18T00:52:47.633+00:00  recovery server up and empty instance ready in 9.6s",
+    "2026-12-18T00:52:47.633+00:00  using ONLY the separate copy: latest controlfile autobackup autobackup_c-1514744796-20261218-0a.bkp (DBID 1514744796)",
+    "2026-12-18T00:52:56.620+00:00  database rebuilt and OPEN on db-recovery (restore controlfile rc=1, recover ok=False, open rc=0)",
+    "2026-12-18T00:52:56.856+00:00  verification on recovered DB: {\"SELECT 'clients\": \"'||COUNT(*) FROM insurance_app.clients\", \"SELECT 'policies\": \"'||COUNT(*) FROM insurance_app.policies\", \"SELECT 'claims\": \"'||COUNT(*) FROM insurance_app.claims\", \"SELECT 'payments\": \"'||COUNT(*) FROM insurance_app.payments\", \"SELECT 'settlements\": \"'||COUNT(*) FROM insurance_app.payments WHERE payment_type='CLAIM_SETTLEMENT'\", \"SELECT 'audit\": \"'||COUNT(*) FROM insurance_app.transaction_audit\"}; ledger={'acked_commits_before_incident': 33, 'last_recovered_seq': 0, 'lost_commits': 33, 'rpo_seconds': 64.3, 'first_lost_uid': 'STREAM-A_site_disaster_20261218T005121Z-000001', 'exposure_window_seconds': 60}",
+    "2026-12-18T00:52:56.856+00:00  primary left stopped (site lost). Bring it back with: docker compose up -d db-primary"
+  ]
+}

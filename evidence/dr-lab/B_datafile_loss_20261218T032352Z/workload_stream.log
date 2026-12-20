@@ -1,0 +1,24 @@
+[stream] run=B_datafile_loss_20261218T032352Z interval=2.0s ledger=/home/khalid/OracleResilience/evidence/dr-lab/B_datafile_loss_20261218T032352Z/ledger_B_datafile_loss_20261218T032352Z.jsonl
+[stream] 2026-12-18T03:23:54+00:00 database unavailable: DPY-6005: cannot connect to database (CONNECTION_ID=CJwWsiwHGAtrZXnTov7fJQ==).
+[stream] 2026-12-18T03:23:56+00:00 database unavailable: DPY-6005: cannot connect to database (CONNECTION_ID=MPyVICed9L1OC/mNQ/u23A==).
+[stream] 2026-12-18T03:23:58+00:00 database unavailable: DPY-6005: cannot connect to database (CONNECTION_ID=vhA4nAak6YqaQMMX0S77Og==).
+[stream] 2026-12-18T03:24:00+00:00 database unavailable: DPY-6005: cannot connect to database (CONNECTION_ID=c8Bwu6XjhoX6kB+WyBUB/Q==).
+[stream] 2026-12-18T03:24:02+00:00 database unavailable: DPY-6005: cannot connect to database (CONNECTION_ID=RBuePo/Py8rB1/fUobi+Kw==).
+[stream] 2026-12-18T03:24:05+00:00 database unavailable: ORA-01017: invalid credential or not authorized; logon denied
+[stream] 2026-12-18T03:24:07+00:00 database unavailable: ORA-01045: Login denied. User INSURANCE_APP does not have CREATE SESSION privilege.
+[stream] 2026-12-18T03:24:09+00:00 database unavailable: ORA-01045: Login denied. User INSURANCE_APP does not have CREATE SESSION privilege.
+[stream] connected
+[stream] 2026-12-18T03:24:12+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] 2026-12-18T03:24:14+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] 2026-12-18T03:24:16+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] 2026-12-18T03:24:18+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] 2026-12-18T03:24:20+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] 2026-12-18T03:24:22+00:00 database unavailable: ORA-02290: check constraint (INSURANCE_APP.CHK_PAYMENTS_LINK) violated
+[stream] connected
+[stream] committed seq=10 scn=2269801
+[stream] stopped at seq=16

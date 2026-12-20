@@ -1,0 +1,20 @@
+-- RMAN script --
+ALTER DATABASE OPEN RESETLOGS;
+-- output (9.9s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 03:53:41 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (DBID=1514744796, not open)
+
+RMAN> ALTER DATABASE OPEN RESETLOGS;
+Statement processed
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

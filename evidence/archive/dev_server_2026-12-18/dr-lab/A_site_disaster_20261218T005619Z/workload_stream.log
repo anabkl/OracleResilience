@@ -1,0 +1,6 @@
+[stream] run=A_site_disaster_20261218T005619Z interval=2.0s ledger=/home/user/OracleResilience/evidence/dr-lab/A_site_disaster_20261218T005619Z/ledger_A_site_disaster_20261218T005619Z.jsonl
+[stream] connected
+[stream] committed seq=10 scn=4275815
+[stream] committed seq=20 scn=4275864
+[stream] committed seq=30 scn=4275906
+[stream] stopped at seq=33

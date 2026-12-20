@@ -1,0 +1,7 @@
+[stream] run=A_site_disaster_20261218T030111Z interval=2.0s ledger=/home/user/OracleResilience/evidence/dr-lab/A_site_disaster_20261218T030111Z/ledger_A_site_disaster_20261218T030111Z.jsonl
+[stream] connected
+[stream] committed seq=10 scn=2335486
+[stream] committed seq=20 scn=2335720
+[stream] committed seq=30 scn=2335766
+[stream] 2026-12-18T03:02:29+00:00 database unavailable: DPY-4011: the database or network closed the connection
+[stream] stopped at seq=39

@@ -1,0 +1,999 @@
+OracleResilience test run 20261218T021714Z
+T01  PASS  Database runs in ARCHIVELOG mode -> ARCHIVELOG
+T02  PASS  Fast Recovery Area configured -> /opt/oracle/fra
+T03  PASS  RMAN retention policy + controlfile autobackup -> as expected
+2026-12-18T02:17:17.914053367Z [INFO] Acquired lock for job 'backup_job' (pid 6542).
+2026-12-18T02:17:17.938599268Z [INFO] === Backup job 'level1_differential_20261218T021717Z' starting ===
+2026-12-18T02:17:17.959256368Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T02:17:18.22462469Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T02:17:18.30407869Z [INFO] Preflight: host free disk OK (949 GB).
+2026-12-18T02:17:18.34729669Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T02:17:18.242782472Z [INFO] Preflight: FRA usage OK (1%).
+2026-12-18T02:17:18.247771272Z [INFO] Preflight: all checks passed.
+2026-12-18T02:17:18.393288474Z [INFO] Backup attempt 1/3 (rman/backup/level1_differential.rman)...
+2026-12-18T02:17:18.481232976Z [INFO] Acquired lock for job 'rman_level1_differential' (pid 6603).
+2026-12-18T02:17:18.515153776Z [INFO] Copying rman/backup/level1_differential.rman (substituted: /backups/primary) into oracleresilience-db-primary:/tmp/oracleresilience_level1_differential.rman...
+2026-12-18T02:17:18.605124578Z [INFO] Running RMAN (rman/backup/level1_differential.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:17:18 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_level1_differential.rman
+RMAN> # OracleResilience — Level 1 differential incremental backup (RMAN's
+2> # default Level 1 behavior: every block changed since the most recent
+3> # backup at level 1 or 0, whichever is more recent). Cheapest, fastest
+4> # backup in the rotation; CDB-level, same scope as level0_full.rman.
+5> #
+6> # /backups/primary = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP INCREMENTAL LEVEL 1 DATABASE
+9>   FORMAT '/backups/primary/%d_L1DIFF_%U.bkp'
+10>   TAG 'LEVEL1_DIFFERENTIAL';
+Starting backup at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=57 device type=DISK
+skipping datafile 2; already backed up 1 time(s)
+skipping datafile 4; already backed up 1 time(s)
+skipping datafile 20; already backed up 1 time(s)
+channel ORA_DISK_1: starting incremental level 1 datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00001 name=/opt/oracle/oradata/FREE/system01.dbf
+input datafile file number=00003 name=/opt/oracle/oradata/FREE/sysaux01.dbf
+input datafile file number=00018 name=/opt/oracle/oradata/FREE/undotbs01.dbf
+input datafile file number=00007 name=/opt/oracle/oradata/FREE/users01.dbf
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_L1DIFF_10gt5r9g_32_1_1.bkp tag=LEVEL1_DIFFERENTIAL comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:03
+channel ORA_DISK_1: starting incremental level 1 datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00022 name=/opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+input datafile file number=00021 name=/opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+input datafile file number=00025 name=/opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+input datafile file number=00026 name=/opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+input datafile file number=00023 name=/opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+input datafile file number=00024 name=/opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_L1DIFF_11kt5r9k_33_1_1.bkp tag=LEVEL1_DIFFERENTIAL comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> BACKUP ARCHIVELOG ALL
+2>   FORMAT '/backups/primary/%d_ARC_%U.bkp'
+3>   TAG 'ARCHLOG'
+4>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using channel ORA_DISK_1
+skipping archived logs of thread 1 from sequence 10 to 22; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=23 RECID=14 STAMP=1252289846
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_ARC_13nt5r9n_35_1_1.bkp tag=ARCHLOG comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:17:30.254881147Z [INFO] RMAN job 'rman_level1_differential' finished.
+2026-12-18T02:17:30.652833462Z [INFO] Acquired lock for job 'rman_crosscheck_and_cleanup' (pid 6667).
+2026-12-18T02:17:30.687796963Z [INFO] Copying rman/validation/crosscheck_and_cleanup.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_crosscheck_and_cleanup.rman...
+2026-12-18T02:17:30.786047867Z [INFO] Running RMAN (rman/validation/crosscheck_and_cleanup.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:17:30 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_crosscheck_and_cleanup.rman
+RMAN> # OracleResilience — crosscheck RMAN's catalog against what's actually on
+2> # disk (catches pieces deleted/corrupted outside RMAN's knowledge), then
+3> # remove backups that are genuinely expired or obsolete per the configured
+4> # retention window (see rman/config/00_configure_environment.rman).
+5> # Run after every backup job and before every secondary-copy sync.
+6> 
+7> CROSSCHECK BACKUP;
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=56 device type=DISK
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_018d3op8_1_1_1.bkp RECID=1 STAMP=1252287272
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_02nd3opn_2_1_1.bkp RECID=2 STAMP=1252287287
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_03ud3opu_3_1_1.bkp RECID=3 STAMP=1252287294
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-00.bkp RECID=4 STAMP=1252287302
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_058e3oq8_5_1_1.bkp RECID=5 STAMP=1252287304
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-01.bkp RECID=6 STAMP=1252287305
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_07ce3oqb_7_1_1.bkp RECID=7 STAMP=1252287308
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-02.bkp RECID=8 STAMP=1252287309
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_09ah4pta_9_1_1.bkp RECID=9 STAMP=1252288426
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-03.bkp RECID=10 STAMP=1252288427
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0bdi4pud_11_1_1.bkp RECID=11 STAMP=1252288461
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-04.bkp RECID=12 STAMP=1252288463
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-05.bkp RECID=13 STAMP=1252288499
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0eoj4pvo_14_1_1.bkp RECID=14 STAMP=1252288504
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0fvj4pvv_15_1_1.bkp RECID=15 STAMP=1252288512
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-06.bkp RECID=16 STAMP=1252288515
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0h5k4q05_17_1_1.bkp RECID=17 STAMP=1252288517
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-07.bkp RECID=18 STAMP=1252288519
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0jak4q09_19_1_1.bkp RECID=19 STAMP=1252288522
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-08.bkp RECID=20 STAMP=1252288523
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0l1m4q21_21_1_1.bkp RECID=21 STAMP=1252288577
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-09.bkp RECID=22 STAMP=1252288578
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0nig5qsi_23_1_1.bkp RECID=23 STAMP=1252289426
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0olg5qsl_24_1_1.bkp RECID=24 STAMP=1252289429
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0a.bkp RECID=25 STAMP=1252289431
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0qpg5qsp_26_1_1.bkp RECID=26 STAMP=1252289433
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0b.bkp RECID=27 STAMP=1252289434
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0umj5qvm_30_1_1.bkp RECID=28 STAMP=1252289526
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0c.bkp RECID=29 STAMP=1252289527
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_10gt5r9g_32_1_1.bkp RECID=30 STAMP=1252289841
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_11kt5r9k_33_1_1.bkp RECID=31 STAMP=1252289844
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp RECID=32 STAMP=1252289845
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_13nt5r9n_35_1_1.bkp RECID=33 STAMP=1252289847
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp RECID=34 STAMP=1252289848
+Crosschecked 34 objects
+
+
+RMAN> CROSSCHECK ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=56 device type=DISK
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol93dlc7_.arc RECID=1 STAMP=1252287250
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol93g7jz_.arc RECID=2 STAMP=1252287303
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol940vpx_.arc RECID=3 STAMP=1252287899
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol94k8wq_.arc RECID=4 STAMP=1252288424
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol94ldyl_.arc RECID=5 STAMP=1252288460
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol94mh1b_.arc RECID=6 STAMP=1252288495
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol94n52d_.arc RECID=7 STAMP=1252288517
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol94p06d_.arc RECID=8 STAMP=1252288576
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol95j5xr_.arc RECID=9 STAMP=1252289413
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol95jrqj_.arc RECID=10 STAMP=1252289432
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol95ksjp_.arc RECID=11 STAMP=1252289465
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol95l0fv_.arc RECID=12 STAMP=1252289472
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol95mnrc_.arc RECID=13 STAMP=1252289524
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol95xpx5_.arc RECID=14 STAMP=1252289846
+Crosschecked 14 objects
+
+
+RMAN> 
+RMAN> DELETE NOPROMPT EXPIRED BACKUP;
+using channel ORA_DISK_1
+specification does not match any backup in the repository
+
+RMAN> DELETE NOPROMPT EXPIRED ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=56 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN> DELETE NOPROMPT OBSOLETE;
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to recovery window of 7 days
+using channel ORA_DISK_1
+no obsolete backups found
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:17:34.954096318Z [INFO] RMAN job 'rman_crosscheck_and_cleanup' finished.
+2026-12-18T02:17:35.197407327Z [INFO] Acquired lock for job 'sync_secondary' (pid 6726).
+2026-12-18T02:17:35.201960027Z [INFO] Syncing new backup pieces from oracleresilience-db-primary:/backups/primary to ./backups/secondary...
+[sync] 34 piece(s) on primary, 29 already synced+verified, 5 to copy.
+[sync] copying FREE_ARC_13nt5r9n_35_1_1.bkp...
+[sync] FREE_ARC_13nt5r9n_35_1_1.bkp: OK (sha256 d8e26b9a45c5...)
+[sync] copying FREE_L1DIFF_10gt5r9g_32_1_1.bkp...
+[sync] FREE_L1DIFF_10gt5r9g_32_1_1.bkp: OK (sha256 6c749ed5be27...)
+[sync] copying FREE_L1DIFF_11kt5r9k_33_1_1.bkp...
+[sync] FREE_L1DIFF_11kt5r9k_33_1_1.bkp: OK (sha256 0c99c4200551...)
+[sync] copying autobackup_c-1514744796-20261218-0d.bkp...
+[sync] autobackup_c-1514744796-20261218-0d.bkp: OK (sha256 1940f47b74c4...)
+[sync] copying autobackup_c-1514744796-20261218-0e.bkp...
+[sync] autobackup_c-1514744796-20261218-0e.bkp: OK (sha256 d80a90797725...)
+[sync] done: 5 copied+verified, 0 failed.
+2026-12-18T02:17:36.850758490Z [INFO] Secondary sync completed with no checksum failures.
+[job-history] recorded level1_differential_20261218T021717Z: SUCCESS
+2026-12-18T02:17:36.990507704Z [INFO] Notification sent (status=SUCCESS, job=level1_differential).
+2026-12-18T02:17:36.998937105Z [INFO] === Backup job 'level1_differential_20261218T021717Z' finished: SUCCESS (18934ms, exit 0) ===
+T04  PASS  Level 1 differential incremental backup job -> exit 0 in 20s
+2026-12-18T02:17:37.151600321Z [INFO] Acquired lock for job 'rman_validate_restore' (pid 6867).
+2026-12-18T02:17:37.185803424Z [INFO] Copying rman/validation/validate_restore.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_validate_restore.rman...
+2026-12-18T02:17:37.276315834Z [INFO] Running RMAN (rman/validation/validate_restore.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:17:37 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_validate_restore.rman
+RMAN> # OracleResilience — non-destructive integrity validation.
+2> #
+3> # IMPORTANT: this is NOT a substitute for an actual restore+recover test.
+4> # `RESTORE ... VALIDATE` reads backup pieces and checks block checksums
+5> # without writing any datafile back to disk — it proves the backup is not
+6> # corrupt, nothing more. Every DR Lab scenario (rman/recovery/*.rman) must
+7> # additionally perform a real RESTORE + RECOVER + OPEN + data-verify cycle
+8> # against db-recovery; conflating the two is the single most common
+9> # mistake found across the benchmarked reference repos (see
+10> # docs/benchmark/comparison-matrix.md) and is explicitly forbidden by
+11> # CLAUDE.md.
+12> 
+13> RESTORE DATABASE VALIDATE CHECK LOGICAL;
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=54 device type=DISK
+
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_03ud3opu_3_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_03ud3opu_3_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:01
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0eoj4pvo_14_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_0eoj4pvo_14_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:03
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_0fvj4pvv_15_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_0fvj4pvv_15_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:01
+Finished restore at 18-DEC-26
+
+RMAN> RESTORE ARCHIVELOG ALL VALIDATE;
+Starting restore at 18-DEC-26
+using channel ORA_DISK_1
+
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol93dlc7_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol93g7jz_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol940vpx_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol94k8wq_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol94ldyl_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol94mh1b_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol94n52d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol94p06d_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol95j5xr_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol95jrqj_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol95ksjp_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol95l0fv_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol95mnrc_.arc
+channel ORA_DISK_1: scanning archived log /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol95xpx5_.arc
+Finished restore at 18-DEC-26
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:17:59.798267862Z [INFO] RMAN job 'rman_validate_restore' finished.
+T05  PASS  RESTORE DATABASE VALIDATE CHECK LOGICAL (restorability) -> exit 0 in 22s
+2026-12-18T02:18:00.9225658Z [INFO] Acquired lock for job 'backup_job' (pid 6929).
+2026-12-18T02:18:00.37342157Z [INFO] === Backup job 'archivelog_20261218T021800Z' starting ===
+2026-12-18T02:18:00.58275857Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T02:18:00.124170255Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T02:18:00.135562655Z [INFO] Preflight: host free disk OK (949 GB).
+2026-12-18T02:18:00.139744155Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T02:18:00.332820751Z [INFO] Preflight: FRA usage OK (1%).
+2026-12-18T02:18:00.337399350Z [INFO] Preflight: all checks passed.
+2026-12-18T02:18:00.496538047Z [INFO] Backup attempt 1/2 (rman/backup/archivelog_only.rman)...
+2026-12-18T02:18:00.588332845Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 6989).
+2026-12-18T02:18:00.622782844Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /nonexistent/destination) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T02:18:00.713275842Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:18:00 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /nonexistent/destination = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/nonexistent/destination/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=56 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 23; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=24 RECID=15 STAMP=1252289882
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+RMAN Command Id : 2026-12-18T02:18:00
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03009: failure of backup command on ORA_DISK_1 channel at 12/18/2026 02:18:04
+ORA-19504: failed to create file "/nonexistent/destination/FREE_ARC_15ru5rar_37_1_1.bkp"
+ORA-27041: unable to open file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 9
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_1137_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1149.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1143.trc
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:18:04.982975347Z [WARN] Backup attempt 1 failed.
+2026-12-18T02:18:04.987613947Z [INFO] Retrying in 2s...
+2026-12-18T02:18:07.7615003Z [INFO] Backup attempt 2/2 (rman/backup/archivelog_only.rman)...
+2026-12-18T02:18:07.107441400Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 7047).
+2026-12-18T02:18:07.141705900Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /nonexistent/destination) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T02:18:07.245255997Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:18:07 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /nonexistent/destination = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/nonexistent/destination/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=54 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 23; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=24 RECID=15 STAMP=1252289882
+input archived log thread=1 sequence=25 RECID=16 STAMP=1252289888
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+RMAN Command Id : 2026-12-18T02:18:07
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03009: failure of backup command on ORA_DISK_1 channel at 12/18/2026 02:18:10
+ORA-19504: failed to create file "/nonexistent/destination/FREE_ARC_161v5rb1_38_1_1.bkp"
+ORA-27041: unable to open file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 9
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_1171_0.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1186.trc
+RMAN Server Diagnostic Trace file : /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_1180.trc
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:18:11.426881718Z [WARN] Backup attempt 2 failed.
+[job-history] recorded archivelog_20261218T021800Z: FAILED
+2026-12-18T02:18:11.686661513Z [INFO] Notification sent (status=FAILED, job=archivelog).
+2026-12-18T02:18:11.691268513Z [INFO] === Backup job 'archivelog_20261218T021800Z' finished: FAILED (11550ms, exit 1) ===
+T06  PASS  Invalid backup destination: retried, recorded, alerted -> exit 1, FAILED attempts=2, alerts +1
+2026-12-18T02:18:16.379398324Z [INFO] Acquired lock for job 'backup_job' (pid 7147).
+2026-12-18T02:18:16.403501723Z [INFO] === Backup job 'archivelog_20261218T021816Z' starting ===
+2026-12-18T02:18:16.423898423Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T02:18:16.483549922Z [ERROR] Container 'oracleresilience-db-primary' is not running. Start it first (docker compose up -d <service>).
+2026-12-18T02:18:16.488386221Z [ERROR] Preflight checks failed — aborting before touching RMAN.
+[job-history] recorded archivelog_20261218T021816Z: FAILED
+2026-12-18T02:18:16.609493219Z [INFO] Notification sent (status=FAILED, job=archivelog).
+T07  PASS  Database down: preflight refuses the job and alerts -> exit 1, alerts +1
+[audit] PROBLEM FREE_ARC_13nt5r9n_35_1_1.bkp: checksum mismatch
+[audit] 33/34 pieces intact, 1 problem(s), 4708 MB hashed in 13.67s -> evidence/metrics/secondary_audit_20261218T021838Z.json
+2026-12-18T02:18:38.452164301Z [INFO] Notification sent (status=FAILED, job=secondary_audit).
+[audit] 34/34 pieces intact, 0 problem(s), 4708 MB hashed in 13.61s -> evidence/metrics/secondary_audit_20261218T021853Z.json
+2026-12-18T02:18:53.336534881Z [INFO] Notification sent (status=SUCCESS, job=secondary_audit).
+T08  PASS  Silent corruption of the separate copy (bit rot) -> audit exit 1, alerts +1, after repair exit 0
+2026-12-18T02:18:53.398484084Z [INFO] Acquired lock for job 'backup_job' (pid 7295).
+2026-12-18T02:18:53.422785785Z [INFO] === Backup job 'archivelog_20261218T021853Z' starting ===
+2026-12-18T02:18:53.444282485Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T02:18:53.653647594Z [INFO] Preflight: checking host free disk space (minimum 2 GB)...
+2026-12-18T02:18:53.667008595Z [INFO] Preflight: host free disk OK (949 GB).
+2026-12-18T02:18:53.671359295Z [INFO] Preflight: checking Fast Recovery Area usage...
+2026-12-18T02:18:53.935965806Z [INFO] Preflight: FRA usage OK (1%).
+2026-12-18T02:18:53.940686406Z [INFO] Preflight: all checks passed.
+2026-12-18T02:18:54.107478513Z [INFO] Backup attempt 1/3 (rman/backup/archivelog_only.rman)...
+2026-12-18T02:18:54.196487216Z [INFO] Acquired lock for job 'rman_archivelog_only' (pid 7356).
+2026-12-18T02:18:54.231397418Z [INFO] Copying rman/backup/archivelog_only.rman (substituted: /backups/primary) into oracleresilience-db-primary:/tmp/oracleresilience_archivelog_only.rman...
+2026-12-18T02:18:54.321794622Z [INFO] Running RMAN (rman/backup/archivelog_only.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:18:54 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_archivelog_only.rman
+RMAN> # OracleResilience — archivelog-only backup. Run frequently (every few
+2> # minutes, via cron) between datafile incrementals to keep the gap between
+3> # "last backed-up redo" and "now" inside the RPO target — this, not the
+4> # datafile incrementals, is what actually bounds RPO.
+5> #
+6> # /backups/primary = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+7> 
+8> BACKUP ARCHIVELOG ALL
+9>   FORMAT '/backups/primary/%d_ARC_%U.bkp'
+10>   TAG 'ARCHLOG_ONLY'
+11>   NOT BACKED UP 1 TIMES;
+Starting backup at 18-DEC-26
+current log archived
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=59 device type=DISK
+skipping archived logs of thread 1 from sequence 10 to 23; already backed up
+channel ORA_DISK_1: starting archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=24 RECID=15 STAMP=1252289882
+input archived log thread=1 sequence=25 RECID=16 STAMP=1252289888
+input archived log thread=1 sequence=26 RECID=17 STAMP=1252289935
+channel ORA_DISK_1: starting piece 1 at 18-DEC-26
+channel ORA_DISK_1: finished piece 1 at 18-DEC-26
+piece handle=/backups/primary/FREE_ARC_17h06rch_39_1_1.bkp tag=ARCHLOG_ONLY comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 18-DEC-26
+
+Starting Control File and SPFILE Autobackup at 18-DEC-26
+piece handle=/backups/primary/autobackup_c-1514744796-20261218-0f.bkp comment=NONE
+Finished Control File and SPFILE Autobackup at 18-DEC-26
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021858
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:19:01.262471529Z [INFO] RMAN job 'rman_archivelog_only' finished.
+2026-12-18T02:19:01.688461621Z [INFO] Acquired lock for job 'rman_crosscheck_and_cleanup' (pid 7431).
+2026-12-18T02:19:01.726707130Z [INFO] Copying rman/validation/crosscheck_and_cleanup.rman (substituted: none) into oracleresilience-db-primary:/tmp/oracleresilience_crosscheck_and_cleanup.rman...
+2026-12-18T02:19:01.827099552Z [INFO] Running RMAN (rman/validation/crosscheck_and_cleanup.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 02:19:01 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_crosscheck_and_cleanup.rman
+RMAN> # OracleResilience — crosscheck RMAN's catalog against what's actually on
+2> # disk (catches pieces deleted/corrupted outside RMAN's knowledge), then
+3> # remove backups that are genuinely expired or obsolete per the configured
+4> # retention window (see rman/config/00_configure_environment.rman).
+5> # Run after every backup job and before every secondary-copy sync.
+6> 
+7> CROSSCHECK BACKUP;
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=220 device type=DISK
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_018d3op8_1_1_1.bkp RECID=1 STAMP=1252287272
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_02nd3opn_2_1_1.bkp RECID=2 STAMP=1252287287
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_03ud3opu_3_1_1.bkp RECID=3 STAMP=1252287294
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-00.bkp RECID=4 STAMP=1252287302
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_058e3oq8_5_1_1.bkp RECID=5 STAMP=1252287304
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-01.bkp RECID=6 STAMP=1252287305
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_07ce3oqb_7_1_1.bkp RECID=7 STAMP=1252287308
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-02.bkp RECID=8 STAMP=1252287309
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_09ah4pta_9_1_1.bkp RECID=9 STAMP=1252288426
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-03.bkp RECID=10 STAMP=1252288427
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0bdi4pud_11_1_1.bkp RECID=11 STAMP=1252288461
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-04.bkp RECID=12 STAMP=1252288463
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-05.bkp RECID=13 STAMP=1252288499
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0eoj4pvo_14_1_1.bkp RECID=14 STAMP=1252288504
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L0_0fvj4pvv_15_1_1.bkp RECID=15 STAMP=1252288512
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-06.bkp RECID=16 STAMP=1252288515
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0h5k4q05_17_1_1.bkp RECID=17 STAMP=1252288517
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-07.bkp RECID=18 STAMP=1252288519
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_CTL_0jak4q09_19_1_1.bkp RECID=19 STAMP=1252288522
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-08.bkp RECID=20 STAMP=1252288523
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0l1m4q21_21_1_1.bkp RECID=21 STAMP=1252288577
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-09.bkp RECID=22 STAMP=1252288578
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0nig5qsi_23_1_1.bkp RECID=23 STAMP=1252289426
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_0olg5qsl_24_1_1.bkp RECID=24 STAMP=1252289429
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0a.bkp RECID=25 STAMP=1252289431
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0qpg5qsp_26_1_1.bkp RECID=26 STAMP=1252289433
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0b.bkp RECID=27 STAMP=1252289434
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_0umj5qvm_30_1_1.bkp RECID=28 STAMP=1252289526
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0c.bkp RECID=29 STAMP=1252289527
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_10gt5r9g_32_1_1.bkp RECID=30 STAMP=1252289841
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_L1DIFF_11kt5r9k_33_1_1.bkp RECID=31 STAMP=1252289844
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0d.bkp RECID=32 STAMP=1252289845
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_13nt5r9n_35_1_1.bkp RECID=33 STAMP=1252289847
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0e.bkp RECID=34 STAMP=1252289848
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/FREE_ARC_17h06rch_39_1_1.bkp RECID=35 STAMP=1252289937
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/backups/primary/autobackup_c-1514744796-20261218-0f.bkp RECID=36 STAMP=1252289938
+Crosschecked 36 objects
+
+
+RMAN> CROSSCHECK ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=220 device type=DISK
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_10_ol93dlc7_.arc RECID=1 STAMP=1252287250
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol93g7jz_.arc RECID=2 STAMP=1252287303
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol940vpx_.arc RECID=3 STAMP=1252287899
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol94k8wq_.arc RECID=4 STAMP=1252288424
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol94ldyl_.arc RECID=5 STAMP=1252288460
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol94mh1b_.arc RECID=6 STAMP=1252288495
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol94n52d_.arc RECID=7 STAMP=1252288517
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol94p06d_.arc RECID=8 STAMP=1252288576
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol95j5xr_.arc RECID=9 STAMP=1252289413
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_19_ol95jrqj_.arc RECID=10 STAMP=1252289432
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_20_ol95ksjp_.arc RECID=11 STAMP=1252289465
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_21_ol95l0fv_.arc RECID=12 STAMP=1252289472
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_22_ol95mnrc_.arc RECID=13 STAMP=1252289524
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_23_ol95xpx5_.arc RECID=14 STAMP=1252289846
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_24_ol95ytbn_.arc RECID=15 STAMP=1252289882
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_25_ol95z0ry_.arc RECID=16 STAMP=1252289888
+validation succeeded for archived log
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_26_ol960hwg_.arc RECID=17 STAMP=1252289935
+Crosschecked 17 objects
+
+
+RMAN> 
+RMAN> DELETE NOPROMPT EXPIRED BACKUP;
+using channel ORA_DISK_1
+specification does not match any backup in the repository
+
+RMAN> DELETE NOPROMPT EXPIRED ARCHIVELOG ALL;
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=220 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN> DELETE NOPROMPT OBSOLETE;
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to recovery window of 7 days
+using channel ORA_DISK_1
+no obsolete backups found
+
+RMAN> 
+RMAN> LIST BACKUP SUMMARY;
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+2       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+3       B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+4       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013501
+5       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+6       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013505
+7       B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+8       B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T013509
+9       B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+10      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015347
+11      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+12      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015423
+13      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015459
+14      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+15      B  0  A DISK        18-DEC-26       1       1       NO         LEVEL0_FULL
+16      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015515
+17      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+18      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015519
+19      B  F  A DISK        18-DEC-26       1       1       NO         CONTROLFILE
+20      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015523
+21      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+22      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T015618
+23      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+24      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+25      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021030
+26      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+27      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021034
+28      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+29      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021207
+30      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+31      B  1  A DISK        18-DEC-26       1       1       NO         LEVEL1_DIFFERENTIAL
+32      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021725
+33      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG
+34      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021728
+35      B  A  A DISK        18-DEC-26       1       1       NO         ARCHLOG_ONLY
+36      B  F  A DISK        18-DEC-26       1       1       NO         TAG20261218T021858
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T02:19:06.448894918Z [INFO] RMAN job 'rman_crosscheck_and_cleanup' finished.
+2026-12-18T02:19:06.705787779Z [INFO] Acquired lock for job 'sync_secondary' (pid 7486).
+2026-12-18T02:19:06.710598280Z [INFO] Syncing new backup pieces from oracleresilience-db-primary:/backups/primary to ./backups/secondary...
+[sync] 36 piece(s) on primary, 34 already synced+verified, 2 to copy.
+[sync] copying FREE_ARC_17h06rch_39_1_1.bkp...
+[sync] FREE_ARC_17h06rch_39_1_1.bkp: OK (sha256 b4025803e1af...)
+[sync] copying autobackup_c-1514744796-20261218-0f.bkp...
+[sync] autobackup_c-1514744796-20261218-0f.bkp: OK (sha256 c28f070fd085...)
+[sync] done: 2 copied+verified, 0 failed.
+2026-12-18T02:19:07.617991697Z [INFO] Secondary sync completed with no checksum failures.
+[job-history] recorded archivelog_20261218T021853Z: SUCCESS
+2026-12-18T02:19:07.864793355Z [INFO] Notification sent (status=SUCCESS, job=archivelog).
+2026-12-18T02:19:07.870669357Z [INFO] === Backup job 'archivelog_20261218T021853Z' finished: SUCCESS (14221ms, exit 0) ===
+T09  PASS  Two jobs at once: second refused by the lock -> exit 1, already running
+T10  PASS  Backup operator cannot read business data -> ORA-00942
+T11  PASS  Backup operator holds SYSBACKUP only (not SYSDBA) -> FALSE/TRUE
+T12  PASS  Monitoring account is read-only -> ORA-00942
+T13  PASS  App schema owner: no DBA role, no ANY privilege, no unlimited tablespace -> 0 / 0 / 0
+T14  PASS  No secret in Git (values of .env searched in all tracked files) -> 0 leaks, .env tracked=0
+T15  PASS  Separate copy pieces are read-only -> 444

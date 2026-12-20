@@ -1,0 +1,52 @@
+{
+  "incident": "accidental mass DELETE + COMMIT (human error)",
+  "recovery": "RMAN PDB PITR (SET UNTIL SCN)",
+  "good_scn": 2270100,
+  "t_incident": "2026-12-18T00:51:08.713+00:00",
+  "t_detected": "2026-12-18T00:51:08.958+00:00",
+  "t_restored": "2026-12-18T00:51:16.176+00:00",
+  "mttd_seconds": 0.2,
+  "rto_seconds": 7.2,
+  "rman_seconds": 5.1,
+  "rpo": {
+    "acked_commits_before_incident": 8,
+    "last_recovered_seq": 5,
+    "lost_commits": 3,
+    "rpo_seconds": 6.1,
+    "first_lost_uid": "STREAM-C_pitr_human_error_20261218T005045Z-000006",
+    "note": "PITR rolls back to the chosen SCN; lost_commits = legitimate work between that SCN and the error",
+    "rewind_window_seconds": 5.5
+  },
+  "counts_before": {
+    "clients": 2000,
+    "policies": 3000,
+    "claims": 1500,
+    "payments": 3691,
+    "settlements": 664,
+    "audit": 10191
+  },
+  "counts_after": {
+    "clients": 2000,
+    "policies": 3000,
+    "claims": 1500,
+    "payments": 3691,
+    "settlements": 664,
+    "audit": 10191
+  },
+  "verified": true,
+  "run_id": "C_pitr_human_error_20261218T005045Z",
+  "scenario": "C_pitr_human_error",
+  "rto_target_seconds": 3600,
+  "rpo_target_seconds": 900,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T00:50:45.928+00:00  taking a fresh archivelog backup (baseline for the drill)",
+    "2026-12-18T00:51:03.207+00:00  last known good point: SCN 2270100; settlements=664",
+    "2026-12-18T00:51:08.847+00:00  INCIDENT: operator ran DELETE FROM payments WHERE payment_type='CLAIM_SETTLEMENT' and COMMITTED",
+    "2026-12-18T00:51:08.958+00:00  DETECTED by integrity check: settlements 664 -> 0",
+    "2026-12-18T00:51:11.089+00:00  PDB FREEPDB1 closed (CDB and other PDBs stay open)",
+    "2026-12-18T00:51:16.176+00:00  RMAN PDB point-in-time recovery to SCN 2270100: rc=0 in 5.1s; PDB open RESETLOGS",
+    "2026-12-18T00:51:16.505+00:00  verification: settlements restored 664/664; ledger={'acked_commits_before_incident': 8, 'last_recovered_seq': 5, 'lost_commits': 3, 'rpo_seconds': 6.1, 'first_lost_uid': 'STREAM-C_pitr_human_error_20261218T005045Z-000006', 'note': 'PITR rolls back to the chosen SCN; lost_commits = legitimate work between that SCN and the error', 'rewind_window_seconds': 5.5}"
+  ]
+}

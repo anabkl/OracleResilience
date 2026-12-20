@@ -1,0 +1,39 @@
+-- RMAN script --
+RESTORE DATAFILE Help: https://docs.oracle.com/error-help/db/ora-01012/;
+RECOVER DATAFILE Help: https://docs.oracle.com/error-help/db/ora-01012/;
+-- output (17.9s, rc=1) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 03:24:35 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> RESTORE DATAFILE Help:
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-00558: error encountered while parsing input commands
+RMAN-01009: syntax error: found "identifier": expecting one of: "double-quoted-string, integer, single-quoted-string"
+RMAN-01008: the bad identifier was: Help
+RMAN-01007: at line 1 column 18 file: standard input
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_944_0.trc
+
+RMAN> RECOVER DATAFILE Help:
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-00558: error encountered while parsing input commands
+RMAN-01009: syntax error: found "identifier": expecting one of: "double-quoted-string, integer, single-quoted-string"
+RMAN-01008: the bad identifier was: Help
+RMAN-01007: at line 1 column 18 file: standard input
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_944_1.trc
+
+RMAN> exit
+
+RMAN Client Diagnostic Trace file : /opt/oracle/diag/clients/user_oracle/RMAN_4071152246_116/trace/ora_rman_944_2.trc
+
+Recovery Manager complete.

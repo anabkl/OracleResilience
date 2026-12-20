@@ -1,0 +1,6 @@
+[stream] run=B_datafile_loss_20261218T025913Z interval=2.0s ledger=/home/user/OracleResilience/evidence/dr-lab/B_datafile_loss_20261218T025913Z/ledger_B_datafile_loss_20261218T025913Z.jsonl
+[stream] connected
+[stream] 2026-12-18T02:59:34+00:00 database unavailable: ORA-00376: file 25 cannot be read at this time
+[stream] 2026-12-18T02:59:36+00:00 database unavailable: ORA-00376: file 25 cannot be read at this time
+[stream] connected
+[stream] stopped at seq=8
