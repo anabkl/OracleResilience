@@ -1,0 +1,11 @@
+{"t": "2026-12-21T00:24:58.996+00:00", "event": "start", "scenario": "mass_delete", "kind": "mass_delete", "run_id": "INC-20261221-002458_mass_delete", "incident_id": "INC-20261221-002458", "name": "Human error (mass DELETE)"}
+{"t": "2026-12-21T00:24:59.654+00:00", "event": "log", "msg": "INCIDENT: 16,247 rows deleted from PAYMENTS by ONE transaction (XID 090015008E030000), committed at SCN 2219152 (00:24:55 UTC)"}
+{"t": "2026-12-21T00:24:59.655+00:00", "event": "log", "msg": "DETECTED by the watchdog integrity check: PAYMENTS 1,221,100 -> 1,204,853 rows"}
+{"t": "2026-12-21T00:24:59.656+00:00", "event": "log", "msg": "WAITING for a human decision: reply OK on WhatsApp or approve in the ops platform", "plan": "Proposed fix: PDB point-in-time recovery to SCN 2219152 (just before the bad transaction). The customer portal goes offline for about 1 minute; customer work done after 03:24:55 is listed for re-entry.", "target_scn": 2219152}
+{"t": "2026-12-21T00:25:57.004+00:00", "event": "log", "msg": "APPROVED by the ops platform (user admin) after 58 s"}
+{"t": "2026-12-21T00:26:00.065+00:00", "event": "log", "msg": "PDB FREEPDB1 closed (CDB and other PDBs stay open)"}
+{"t": "2026-12-21T00:26:28.321+00:00", "event": "log", "msg": "RMAN PDB point-in-time recovery to SCN 2219152: rc=0 in 28.2s; PDB open RESETLOGS"}
+{"t": "2026-12-21T00:26:32.775+00:00", "event": "log", "msg": "verification: PAYMENTS back to 1,221,101 rows (before the error: 1,221,100); 38 customer transactions to re-enter"}
+{"t": "2026-12-21T00:26:32.775+00:00", "event": "log", "msg": "post-PITR protection: new Level 0 backup of the new PDB incarnation"}
+{"t": "2026-12-21T00:29:12.196+00:00", "event": "log", "msg": "post-PITR Level 0 backup exit code 0"}
+{"t": "2026-12-21T00:29:12.249+00:00", "event": "end", "verified": true, "rto_seconds": 89.4, "mttd_seconds": 3.9, "rman_seconds": 28.2, "decision_seconds": 58.1, "rpo_seconds": 62.0, "lost_commits": 38}

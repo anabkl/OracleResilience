@@ -1,0 +1,8 @@
+{"t": "2026-12-21T00:10:49.212+00:00", "event": "start", "scenario": "datafile_loss", "kind": "datafile_loss", "run_id": "INC-20261221-001049_datafile_loss", "incident_id": "INC-20261221-001049", "name": "Disk failure (datafile lost)"}
+{"t": "2026-12-21T00:10:49.213+00:00", "event": "log", "msg": "INCIDENT: datafile 25 /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf is unreadable (CANNOT OPEN FILE)"}
+{"t": "2026-12-21T00:10:49.213+00:00", "event": "log", "msg": "DETECTED by the watchdog media check (CHECK DATAFILES, every 2 s)"}
+{"t": "2026-12-21T00:10:49.741+00:00", "event": "log", "msg": "datafile 25 taken OFFLINE, the rest of the database stays open"}
+{"t": "2026-12-21T00:11:00.903+00:00", "event": "log", "msg": "RMAN RESTORE + RECOVER DATAFILE 25 as SYSBACKUP: rc=0 in 11.2s"}
+{"t": "2026-12-21T00:11:00.949+00:00", "event": "log", "msg": "datafile 25 back ONLINE, customers served again"}
+{"t": "2026-12-21T00:11:05.844+00:00", "event": "log", "msg": "verification: 192 confirmed customer transactions checked, 0 missing; rows before={'CLIENTS': 50000, 'POLICIES': 103776, 'CLAIMS': 28057, 'PAYMENTS': 1220705} after={'CLIENTS': 50000, 'POLICIES': 103776, 'CLAIMS': 28058, 'PAYMENTS': 1220708}"}
+{"t": "2026-12-21T00:11:05.844+00:00", "event": "end", "verified": true, "rto_seconds": 11.8, "mttd_seconds": 2.1, "rman_seconds": 11.2, "decision_seconds": null, "rpo_seconds": 0.0, "lost_commits": 0}

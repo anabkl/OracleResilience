@@ -50,7 +50,7 @@ start() {
       say "receiver already open in another window (port 9099): using it"; continue
     fi
     # shellcheck disable=SC2046
-    setsid nohup $(cmd_of "$n") >> "${RUN}/$n.log" 2>&1 < /dev/null &
+    $(command -v setsid) nohup $(cmd_of "$n") >> "${RUN}/$n.log" 2>&1 < /dev/null &
     echo $! > "${RUN}/$n.pid"
     say "started $n (log: evidence/platform/$n.log)"
     [ "$n" = portal ] && sleep 2

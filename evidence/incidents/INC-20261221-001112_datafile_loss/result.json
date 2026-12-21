@@ -1,0 +1,44 @@
+{
+  "incident": "datafile lost (media failure)",
+  "recovery": "automatic: RESTORE/RECOVER DATAFILE online",
+  "t_incident": "2026-12-21T00:11:10.066+00:00",
+  "t_detected": "2026-12-21T00:11:12.159+00:00",
+  "t_restored": "2026-12-21T00:11:23.198+00:00",
+  "mttd_seconds": 2.1,
+  "rto_seconds": 11.0,
+  "rman_seconds": 10.8,
+  "rpo": {
+    "lost_commits": 0,
+    "rpo_seconds": 0.0,
+    "checked_customer_transactions": 185
+  },
+  "counts_before_incident": {
+    "CLIENTS": 50000,
+    "POLICIES": 103776,
+    "CLAIMS": 28058,
+    "PAYMENTS": 1220710
+  },
+  "counts_after": {
+    "CLIENTS": 50000,
+    "POLICIES": 103776,
+    "CLAIMS": 28059,
+    "PAYMENTS": 1220712
+  },
+  "verified": true,
+  "approved_by": "automatic (safe case)",
+  "run_id": "INC-20261221-001112_datafile_loss",
+  "incident_id": "INC-20261221-001112",
+  "scenario": "datafile_loss",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "timeline": [
+    "2026-12-21T00:11:12.206+00:00  INCIDENT: datafile 25 /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf is unreadable (CANNOT OPEN FILE)",
+    "2026-12-21T00:11:12.207+00:00  DETECTED by the watchdog media check (CHECK DATAFILES, every 2 s)",
+    "2026-12-21T00:11:12.320+00:00  datafile 25 taken OFFLINE, the rest of the database stays open",
+    "2026-12-21T00:11:23.110+00:00  RMAN RESTORE + RECOVER DATAFILE 25 as SYSBACKUP: rc=0 in 10.8s",
+    "2026-12-21T00:11:23.198+00:00  datafile 25 back ONLINE, customers served again",
+    "2026-12-21T00:11:27.454+00:00  verification: 185 confirmed customer transactions checked, 0 missing; rows before={'CLIENTS': 50000, 'POLICIES': 103776, 'CLAIMS': 28058, 'PAYMENTS': 1220710} after={'CLIENTS': 50000, 'POLICIES': 103776, 'CLAIMS': 28059, 'PAYMENTS': 1220712}"
+  ],
+  "rto_met": true,
+  "rpo_met": true
+}

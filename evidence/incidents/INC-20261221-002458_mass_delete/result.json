@@ -1,0 +1,58 @@
+{
+  "incident": "accidental mass DELETE + COMMIT (human error)",
+  "recovery": "approved RMAN PDB PITR (SET UNTIL SCN)",
+  "bad_transaction": {
+    "xid": "090015008E030000",
+    "commit_scn": 2219152,
+    "rows": 16247,
+    "committed_at": "2026-12-21T00:24:55"
+  },
+  "target_scn": 2219152,
+  "approved_by": "the ops platform (user admin)",
+  "t_incident": "2026-12-21T00:24:55.000+00:00",
+  "t_detected": "2026-12-21T00:24:58.888+00:00",
+  "t_approved": "2026-12-21T00:25:57.003+00:00",
+  "t_restored": "2026-12-21T00:26:28.317+00:00",
+  "mttd_seconds": 3.9,
+  "decision_seconds": 58.1,
+  "rto_seconds": 89.4,
+  "technical_recovery_seconds": 31.3,
+  "portal_downtime_seconds": 31.3,
+  "rman_seconds": 28.2,
+  "rpo": {
+    "lost_commits": 38,
+    "rpo_seconds": 62.0,
+    "note": "PITR rewinds to just before the bad transaction; customer work after it is re-entered from the portal ledger"
+  },
+  "counts_before_incident": {
+    "CLIENTS": 50000,
+    "POLICIES": 103797,
+    "CLAIMS": 28146,
+    "PAYMENTS": 1221100
+  },
+  "counts_after": {
+    "CLIENTS": 50000,
+    "POLICIES": 103797,
+    "CLAIMS": 28147,
+    "PAYMENTS": 1221101
+  },
+  "verified": true,
+  "run_id": "INC-20261221-002458_mass_delete",
+  "incident_id": "INC-20261221-002458",
+  "scenario": "mass_delete",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "timeline": [
+    "2026-12-21T00:24:59.653+00:00  INCIDENT: 16,247 rows deleted from PAYMENTS by ONE transaction (XID 090015008E030000), committed at SCN 2219152 (00:24:55 UTC)",
+    "2026-12-21T00:24:59.655+00:00  DETECTED by the watchdog integrity check: PAYMENTS 1,221,100 -> 1,204,853 rows",
+    "2026-12-21T00:24:59.656+00:00  WAITING for a human decision: reply OK on WhatsApp or approve in the ops platform",
+    "2026-12-21T00:25:57.003+00:00  APPROVED by the ops platform (user admin) after 58 s",
+    "2026-12-21T00:26:00.064+00:00  PDB FREEPDB1 closed (CDB and other PDBs stay open)",
+    "2026-12-21T00:26:28.321+00:00  RMAN PDB point-in-time recovery to SCN 2219152: rc=0 in 28.2s; PDB open RESETLOGS",
+    "2026-12-21T00:26:32.774+00:00  verification: PAYMENTS back to 1,221,101 rows (before the error: 1,221,100); 38 customer transactions to re-enter",
+    "2026-12-21T00:26:32.775+00:00  post-PITR protection: new Level 0 backup of the new PDB incarnation",
+    "2026-12-21T00:29:12.127+00:00  post-PITR Level 0 backup exit code 0"
+  ],
+  "rto_met": true,
+  "rpo_met": true
+}

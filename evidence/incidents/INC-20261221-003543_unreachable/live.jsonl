@@ -1,0 +1,5 @@
+{"t": "2026-12-21T00:35:43.950+00:00", "event": "start", "scenario": "unreachable", "kind": "unreachable", "run_id": "INC-20261221-003543_unreachable", "incident_id": "INC-20261221-003543", "name": "Production unreachable"}
+{"t": "2026-12-21T00:35:43.960+00:00", "event": "log", "msg": "INCIDENT: production database unreachable (DPY-6005: cannot connect to database (CONNECTION_ID=l8sU5WS6yJ+3G45Ue6Omrw==).)"}
+{"t": "2026-12-21T00:35:43.960+00:00", "event": "log", "msg": "DETECTED by the watchdog service check (3 failed checks in a row)"}
+{"t": "2026-12-21T00:35:58.858+00:00", "event": "log", "msg": "production reachable again, service back"}
+{"t": "2026-12-21T00:35:58.859+00:00", "event": "end", "verified": true, "rto_seconds": 22.1, "mttd_seconds": 2.1, "rman_seconds": null, "decision_seconds": null, "rpo_seconds": null, "lost_commits": null}
