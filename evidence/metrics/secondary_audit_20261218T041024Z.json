@@ -1,0 +1,15 @@
+{
+  "audited_at": "2026-12-18T04:10:24Z",
+  "pieces": 35,
+  "intact": 34,
+  "problems": [
+    {
+      "piece": "FREE_ARC_136dc1p5_35_1_1.bkp",
+      "problem": "checksum mismatch",
+      "expected": "6289a6ec18b46841",
+      "found": "735bc36f9846d73a"
+    }
+  ],
+  "bytes_hashed": 12021294080,
+  "seconds": 36.74
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="OracleResilience: automated, measured Oracle RMAN backup and recovery">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="0.6" stop-color="#10233d"/><stop offset="1" stop-color="#1b3a5f"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8735f"/><stop offset="1" stop-color="#c74634"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04"/></pattern>
+  </defs>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <rect width="1280" height="420" fill="url(#grid)"/>
+  <!-- heartbeat line: incident then recovery -->
+  <polyline points="930,272 985,272 1000,222 1015,318 1030,272 1075,272 1095,336 1135,336 1155,272 1280,272" fill="none" stroke="#2fb27e" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+  <circle cx="1115" cy="336" r="6" fill="#e05a5a"/><text x="1115" y="366" fill="#e8735f" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" text-anchor="middle">incident</text>
+  <circle cx="1155" cy="272" r="6" fill="#2fb27e"/><text x="1200" y="256" fill="#6ee7b7" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" text-anchor="middle">recovered, measured</text>
+  <!-- database icon -->
+  <g transform="translate(1110,70)" fill="none" stroke="#9cc3ea" stroke-width="3" opacity="0.85">
+    <ellipse cx="50" cy="16" rx="50" ry="16"/><path d="M0 16v84c0 9 22 16 50 16s50-7 50-16V16"/><path d="M0 44c0 9 22 16 50 16s50-7 50-16M0 72c0 9 22 16 50 16s50-7 50-16"/>
+  </g>
+  <text x="64" y="74" fill="#e8735f" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3">PROJECT 02 · ORACLE DATABASE ADMINISTRATION · MASTER S2IA</text>
+  <text x="62" y="150" fill="#ffffff" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="72" font-weight="800">Oracle<tspan fill="url(#red)">Resilience</tspan></text>
+  <text x="64" y="196" fill="#cbd5e1" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="24">Automated RMAN backup and <tspan font-weight="700" fill="#ffffff">measured</tspan> recovery for an insurance company</text>
+  <text x="64" y="232" fill="#94a3b8" font-family="Georgia,serif" font-size="19" font-style="italic">“A backup that has never been restored is not a backup. So we restore ours, with a stopwatch.”</text>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700">
+    <rect x="64" y="290" width="150" height="44" rx="10" fill="#0369a1" fill-opacity="0.25" stroke="#2b9bd6"/><text x="139" y="318" fill="#bae6fd" text-anchor="middle">RPO ≤ 5 min</text>
+    <rect x="228" y="290" width="160" height="44" rx="10" fill="#047857" fill-opacity="0.25" stroke="#2fb27e"/><text x="308" y="318" fill="#a7f3d0" text-anchor="middle">RTO ≤ 15 min</text>
+    <rect x="402" y="290" width="200" height="44" rx="10" fill="#b45309" fill-opacity="0.25" stroke="#e8a33a"/><text x="502" y="318" fill="#fde68a" text-anchor="middle">1.2 M payments</text>
+    <rect x="616" y="290" width="130" height="44" rx="10" fill="#6d3fd6" fill-opacity="0.25" stroke="#9b7bea"/><text x="681" y="318" fill="#ddd6fe" text-anchor="middle">15/15 tests</text>
+  </g>
+  <text x="64" y="388" fill="#64748b" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15">Oracle Database 23ai · RMAN · Docker · Python · FastAPI · Next.js · WhatsApp on-call   |   Université Sultan Moulay Slimane · FP Khouribga · 2026–2027</text>
+</svg>

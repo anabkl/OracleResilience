@@ -1,0 +1,7 @@
+ALTER DATABASE DATAFILE Help: https://docs.oracle.com/error-help/db/ora-01012/ OFFLINE
+                        *
+ERROR at line 1:
+ORA-02236: invalid file name
+Help: https://docs.oracle.com/error-help/db/ora-02236/
+
+

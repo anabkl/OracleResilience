@@ -52,3 +52,12 @@ npm-debug.log*
 # Large generated evidence (keep structure, not bulk binary outputs)
 evidence/screenshots/*.png
 !evidence/screenshots/.gitkeep
+whatsapp_qr*.png
+
+# Atlas platform runtime (pids, logs, test traffic)
+evidence/platform/
+
+# defense deck and its sources are kept outside the repository
+deliverables/presentation/
+deliverables/OracleResilience_Defense.*
+deliverables/*.docx

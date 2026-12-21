@@ -1,0 +1,7 @@
+2026-12-18T01:02:01.119Z [INFO] Acquired lock for job 'backup_job' (pid 25388).
+2026-12-18T01:02:01.146Z [INFO] === Backup job 'level1_differential_20261218T010201Z' starting ===
+2026-12-18T01:02:01.161Z [INFO] Preflight: checking container 'oracleresilience-db-primary' is running...
+2026-12-18T01:02:01.188Z [ERROR] Container 'oracleresilience-db-primary' is not running. Start it first (docker compose up -d <service>).
+2026-12-18T01:02:01.190Z [ERROR] Preflight checks failed — aborting before touching RMAN.
+[job-history] recorded level1_differential_20261218T010201Z: FAILED
+2026-12-18T01:02:01.300Z [INFO] Notification sent (status=FAILED, job=level1_differential).

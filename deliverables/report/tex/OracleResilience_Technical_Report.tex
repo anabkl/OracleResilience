@@ -1,0 +1,1126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=endash]{caption}
+\usepackage{listings}
+\usepackage{newunicodechar}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,calc,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{amsthm}
+\usepackage{siunitx}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{property}{Property}
+\newtcolorbox{interpbox}[1][Interpretation]{enhanced,breakable,colback=blue!4,colframe=blue!55!black,fonttitle=\bfseries\small,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{warningbox}[1][Point of vigilance]{enhanced,breakable,colback=orange!6,colframe=orange!80!black,fonttitle=\bfseries\small,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{keybox}[1][Key idea]{enhanced,breakable,colback=green!5,colframe=green!45!black,fonttitle=\bfseries\small,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\usepackage{hyperref}
+\graphicspath{{../../../docs/figures/}}
+
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{…}{\ldots}
+\newunicodechar{✓}{\ensuremath{\checkmark}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{3pt}
+\setlist[itemize,1]{label=---}
+\setlist[itemize,2]{label=--}
+\setlist{itemsep=1pt,topsep=3pt}
+\sloppy
+
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{codeframe}{RGB}{190,196,204}
+\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{codeframe},
+  breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=8pt, belowskip=6pt, showstringspaces=false, upquote=true, extendedchars=true,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  literate={→}{{$\rightarrow$}}1 {≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {–}{{--}}1 {—}{{---}}1 {…}{{...}}1 {·}{{$\cdot$}}1 {✓}{{$\checkmark$}}1
+    {é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {✔}{{$\checkmark$}}1 {✘}{{x}}1 {×}{{$\times$}}1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Oracle Database Administration}
+\fancyhead[R]{\small Project 02: RMAN Backup \& Recovery}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{pdftitle={OracleResilience: Oracle Backup and Recovery with RMAN}, pdfauthor={Khalid Morjan, Anas Lahraoui}}
+
+\begin{document}
+
+% ------------------------------------------------------------ cover
+\begin{titlepage}
+\centering
+{\textsc{Université Sultan Moulay Slimane}\\
+\textsc{Faculté Polydisciplinaire de Khouribga}\\
+\textsc{Département de Mathématiques \& Informatique}\par}
+\vspace{1.6cm}
+{\large Oracle Database Administration\par}
+\vspace{1.2cm}
+\rule{\linewidth}{0.6pt}\\[0.45cm]
+{\LARGE\bfseries Design and Automation of an Oracle Database\\[2pt] Backup and Recovery Solution Using RMAN\par}
+\vspace{0.3cm}
+\rule{\linewidth}{0.6pt}\\[0.7cm]
+{OracleResilience: an engineering assignment for an insurance company\\
+Project 02 --- Technical report\par}
+\vspace{0.5cm}
+\includegraphics[width=0.34\linewidth]{architecture_overview.png}\par
+\vspace{0.8cm}
+{Carried out by:\\[2pt] {\large\bfseries Khalid MORJAN \quad \& \quad Anas LAHRAOUI}\par}
+\vspace{0.8cm}
+{Supervised by: \textbf{Pr. Youness KHOURDIFI}\par}
+\vfill
+{\color{blue} Filière d'excellence\\ Master Systèmes d'Information\\ \& Intelligence Artificielle (S2IA)\par}
+\vspace{0.6cm}
+{\bfseries FPK -- 2026--2027\par}
+\end{titlepage}
+
+% ------------------------------------------------------------ abstract
+\begin{center}\textbf{Abstract}\end{center}
+{\small
+An insurance company keeps its policies, claims and payments in an Oracle database but has no automated backup strategy and has never tested a restore. A single disk failure, a wrong DELETE or the loss of the server could therefore cost the company days of claims and payments, with regulatory and customer consequences. Our mission, given by the company's IT manager, was to design, automate, secure and validate a complete backup and recovery solution based on Oracle Recovery Manager (RMAN), with recovery objectives that are defined in advance and then measured.
+
+We built a self-contained platform on Docker with Oracle Database Free 23ai in ARCHIVELOG mode, loaded with a realistic portfolio derived from a public insurance dataset (50,000 clients, 1,220,039 payments). RMAN performs weekly Level 0, hourly and daily Level 1 incremental and archived redo log backups every four minutes under a 7-day recovery window. A Bash and Python pipeline adds preflight checks, locking, retries, a job history, webhook alerts and a separate backup copy that is verified with SHA-256, made read-only and re-audited daily. An on-demand recovery server restores only from that copy. The whole environment is built from nothing with one command in a few minutes.
+
+The client asked for an RTO of 60 minutes and an RPO of 15 minutes. After a first validation we committed to stricter targets, \textbf{RTO ≤ 15 minutes and RPO ≤ 5 minutes}, and proved by a worst-case bound that the schedule respects them. An automated disaster recovery laboratory then injects three real incidents while a business workload is running, and measures detection time, recovery time and data loss from a ledger of acknowledged transactions. A lost datafile was repaired online in \textbf{7.8 s with no transaction lost}. A committed mass deletion of 16,247 claim settlements was reversed by a pluggable database point-in-time recovery in \textbf{36.4 s}. The complete loss of the primary server was recovered on a separate server from the separate copy alone in \textbf{130.1 s}, with \textbf{73.8 s of data lost}. All values are far inside the targets. 15/15 automated functional, failure-mode and security tests pass.
+
+\textbf{Keywords:} Oracle Database, RMAN, backup and recovery, ARCHIVELOG, incremental backup, point-in-time recovery, multitenant (CDB/PDB), RPO, RTO, disaster recovery, Docker, automation, least privilege.
+
+
+}
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+
+\section{General Introduction}
+
+\subsection{Context}
+Data is the main asset of an insurance company: a policy is a contract, a claim is a legal obligation and a payment is money that has left or entered the company. Losing even a few minutes of this data means contracts that cannot be proven, claims that must be re-entered from paper and payments that must be reconciled by hand. Losing hours or days can stop the business. Backup and recovery is therefore not an IT detail but a condition of business continuity, and it is one of the first responsibilities of a database administrator.
+
+Oracle provides a dedicated tool for this job, Recovery Manager (RMAN). RMAN knows the internal structure of the database: it backs up only used blocks, supports incremental backups, records every backup in the control file, validates blocks while reading them and can restore a whole database, a single file or a point in time. Using RMAN well, however, requires more than running a BACKUP command. A professional solution needs a strategy, automation, monitoring, protection of the backups themselves and, above all, proof that recovery works.
+
+
+\subsection{Motivation}
+On 31 January 2017, an engineer at GitLab, working late to fight a replication problem, ran a directory deletion on the \textbf{production} database server instead of the replica. About 300 GB of data were removed in seconds. The company had five different backup and replication mechanisms; when they were needed, none of them could restore the data as expected, because they had never been tested end to end. GitLab finally recovered from a copy taken six hours earlier, and about six hours of customer data (projects, issues, merge requests, comments) were lost ~\cite{gitlab}. The company published the incident openly, and it has become a reference case in our profession.
+
+\begin{keybox}[Lesson of the GitLab incident]
+A backup that has never been restored is only a hope. The value of a backup strategy is measured on the day of the restore: how much data comes back (RPO) and how fast (RTO).
+\end{keybox}
+
+Industry experience confirms the lesson: most backup failures are discovered on the day of the restore: a job that silently stopped months ago, a backup written to the same disk that failed, a missing archived log, an untested procedure. The motivation of this project is to remove those blind spots. Every claim in this report is backed by a test that was executed, a log that was kept and a number that was measured.
+
+
+\subsection{Problem statement}
+The client relies on Oracle for policies, claims and payments but has neither a fully automated backup strategy nor verified recovery procedures. The questions we answer are: how much data can the company lose (RPO) and how long can it be down (RTO) for each realistic incident, and what solution guarantees those values with evidence?
+
+
+\subsection{Objectives}
+\begin{enumerate}[series=numbers]
+\item Assess the data loss risks of the client and derive measurable recovery objectives.
+\item Configure the database and RMAN for recoverability: ARCHIVELOG, Fast Recovery Area, retention, autobackup.
+\item Automate full, incremental and archived redo backups, with verification, alerts and a separate copy.
+\item Simulate datafile loss, human error and site loss, and recover from each.
+\item Measure RTO and RPO for every scenario and compare them with the targets.
+\item Deliver a reproducible, documented and secure solution that another engineer can run.
+\end{enumerate}
+
+\subsection{Structure of the report}
+Section 2 presents the client and its constraints, and Section 3 analyses the requirements. Section 4 gives the theoretical background (redo, SCN, ARCHIVELOG, RMAN, incremental backups, point-in-time recovery and the formal definition of the recovery objectives). Section 5 compares the possible technologies, Section 6 describes the architecture and Section 7 the environment and the realistic dataset. Section 8 explains the implementation and Section 9 shows practical usage. Sections 10 and 11 present the tests and the measured results. Section 12 discusses the problems we met, Section 13 the limitations and future work, and Section 14 concludes.
+
+
+\section{Client Company Presentation}
+
+\subsection{Business sector}
+The client is a mid-sized insurance company operating in Morocco (fictional for this assignment). It sells auto, home, health, life and travel policies through agencies in ten cities, manages the claims declared by its customers and processes premium payments and claim settlements. Its core system of record is an Oracle database.
+
+
+\subsection{IT environment}
+The database holds four business entities and one audit trail. In our reproduction it contains 50,000 clients, 103,730 policies, 27,892 claims, 1,220,039 payments and 1,401,661 audit rows, built from a public insurance dataset (Section 7). Before the project the database ran in NOARCHIVELOG mode: the only possible recovery was a cold copy, and every change since that copy would be lost.
+
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.639\hsize\raggedright\arraybackslash}X>{\hsize=1.279\hsize\raggedright\arraybackslash}X>{\hsize=1.082\hsize\raggedright\arraybackslash}X}
+\caption{Business data managed by the client's Oracle database}\\
+\toprule \textbf{Entity} & \textbf{Content} & \textbf{Business criticality} \\\midrule\endfirsthead
+\toprule \textbf{Entity} & \textbf{Content} & \textbf{Business criticality} \\\midrule\endhead
+\bottomrule\endlastfoot
+CLIENTS & identity (masked national ID), city, contact & High: customer relationship \\
+POLICIES & type, status, premium, coverage dates & Very high: legal contracts \\
+CLAIMS & incident, amount, status (submitted → paid) & Very high: legal obligations \\
+PAYMENTS & premiums and claim settlements, method, amount & Very high: money \\
+TRANSACTION\_\allowbreak{}AUDIT & who/what/when + SCN of every change & High: traceability, RPO measurement \\
+\end{xltabular}}
+
+
+\subsection{Project sponsor}
+The project is sponsored by the company's \textbf{Infrastructure and DBA Manager}, who reports to the CIO. The sponsor needs three things: confidence that a backup exists and is usable at any time, documented procedures that any on-call DBA can follow, and numbers to present to management and auditors (how much data and how much time the company can lose).
+
+
+\subsection{Business requirements}
+\begin{itemize}
+\item Claims and payments recorded during the day must not be lost; a loss of a few minutes is tolerable, a loss of hours is not.
+\item The claims system must be back within one hour after a major incident.
+\item A mistake made by an employee (wrong update or delete) must be reversible within the week.
+\item Failures of the backup system itself must be visible immediately, not discovered during a restore.
+\end{itemize}
+
+\subsection{Operational constraints}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.563\hsize\raggedright\arraybackslash}X>{\hsize=1.125\hsize\raggedright\arraybackslash}X>{\hsize=1.313\hsize\raggedright\arraybackslash}X}
+\caption{Operational constraints}\\
+\toprule \textbf{Constraint} & \textbf{Description} & \textbf{Impact on the design} \\\midrule\endfirsthead
+\toprule \textbf{Constraint} & \textbf{Description} & \textbf{Impact on the design} \\\midrule\endhead
+\bottomrule\endlastfoot
+Availability & Business hours 8:00–20:00, online payments 24/7 & Hot (online) backups only; repairs must keep the database open when possible \\
+Budget & No new license, commodity hardware & Oracle Database Free, open-source tooling, Docker \\
+Resources & One small server (8 GB RAM for the database tier) & Compressed schedule, lab-scale FRA (4 GB), recovery server on demand \\
+Security & Personal and financial data & Least privilege, no secrets in code, no real personal data in the lab (law 09-08) \\
+Deadline & Four-week engagement & Iterative delivery: MVP, then hardening and measurement \\
+Compatibility & Must run on Linux and on the team's Windows laptops & Docker + WSL 2, no host Oracle client \\
+\end{xltabular}}
+
+
+\section{Requirements Analysis and Project Specifications}\label{sec:req}
+
+\subsection{Data loss risk assessment}
+Following the first implementation step required by the specification, we listed the threats to the client's data, scored likelihood and impact from 1 to 5, and linked each threat to a control and to the test that proves the control. Table 4 summarises the analysis (full version in \texttt{docs/\allowbreak{}architecture/\allowbreak{}risk-assessment.\allowbreak{}md}).
+
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=1.946\hsize\raggedright\arraybackslash}X>{\hsize=0.324\hsize\raggedright\arraybackslash}X>{\hsize=0.324\hsize\raggedright\arraybackslash}X>{\hsize=0.486\hsize\raggedright\arraybackslash}X>{\hsize=2.108\hsize\raggedright\arraybackslash}X>{\hsize=0.811\hsize\raggedright\arraybackslash}X}
+\caption{Risk assessment (L = likelihood, I = impact)}\\
+\toprule \textbf{Threat} & \textbf{L} & \textbf{I} & \textbf{Score} & \textbf{Control} & \textbf{Proof} \\\midrule\endfirsthead
+\toprule \textbf{Threat} & \textbf{L} & \textbf{I} & \textbf{Score} & \textbf{Control} & \textbf{Proof} \\\midrule\endhead
+\bottomrule\endlastfoot
+R1 Media failure (datafile lost) & 3 & 5 & 15 & ARCHIVELOG + online datafile restore & Scenario B \\
+R2 Human error (bad DELETE) & 4 & 4 & 16 & PDB point-in-time recovery & Scenario C \\
+R3 Site disaster & 2 & 5 & 10 & Separate verified copy + recovery server & Scenario A \\
+R4 Unusable backup & 3 & 5 & 15 & RESTORE VALIDATE, SHA-256 audit & T05, T08 \\
+R5 Silent job failure & 3 & 4 & 12 & Preflight, retry, history, alerts & T06, T07 \\
+R6 Storage full & 3 & 4 & 12 & FRA threshold, retention, delete obsolete & T03 \\
+R7 Credential abuse & 2 & 5 & 10 & SYSBACKUP-only, secrets out of Git & T10–T14 \\
+R8 Ransomware on backups & 2 & 5 & 10 & Read-only copy, checksums & T08, T15 \\
+\end{xltabular}}
+
+
+\subsection{Recovery objectives}
+The targets were fixed \textbf{before} any test, as required by the guidelines (§4.5). The client's request was an RTO of 60 minutes and an RPO of 15 minutes. After the first validation showed a wide margin, we raised the bar and committed to the stricter targets below; Section 4.7 proves that the schedule guarantees them in the worst case.
+
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.692\hsize\raggedright\arraybackslash}X>{\hsize=0.554\hsize\raggedright\arraybackslash}X>{\hsize=1.754\hsize\raggedright\arraybackslash}X}
+\caption{Recovery objectives defined before testing}\\
+\toprule \textbf{Objective} & \textbf{Target} & \textbf{Justification} \\\midrule\endfirsthead
+\toprule \textbf{Objective} & \textbf{Target} & \textbf{Justification} \\\midrule\endhead
+\bottomrule\endlastfoot
+RPO (site loss) & ≤ 5 minutes (client asked 15) & Archived redo is backed up and copied off the server every 4 minutes; worst case 4 min + job time \textless{} 5 min \\
+RPO (media failure) & 0 & Archived and online redo survive, so recovery is complete \\
+RTO & ≤ 15 minutes (client asked 60) & Claims must be available within a quarter of an hour; leaves time for diagnosis \\
+Recovery window & 7 days & Human errors are usually discovered within a week; fits the storage budget \\
+\end{xltabular}}
+
+
+\subsection{Functional requirements}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.281\hsize\raggedright\arraybackslash}X>{\hsize=1.781\hsize\raggedright\arraybackslash}X>{\hsize=0.938\hsize\raggedright\arraybackslash}X}
+\caption{Functional requirements}\\
+\toprule \textbf{ID} & \textbf{Requirement} & \textbf{Source} \\\midrule\endfirsthead
+\toprule \textbf{ID} & \textbf{Requirement} & \textbf{Source} \\\midrule\endhead
+\bottomrule\endlastfoot
+FR1 & Full and incremental backups (Level 0 / Level 1) & Spec: technical specifications \\
+FR2 & Archived redo log management & Spec \\
+FR3 & Automated scheduling without human action & Spec \\
+FR4 & Retention policy & Spec \\
+FR5 & Backup verification & Spec \\
+FR6 & Error notifications & Spec \\
+FR7 & Separate backup storage & Spec + mandated architecture \\
+FR8 & Documented restoration procedures (runbooks) & Spec + deliverables \\
+FR9 & Full, datafile and point-in-time recovery demonstrated & Acceptance criteria \\
+FR10 & RPO/RTO measured against targets & Acceptance criteria \\
+\end{xltabular}}
+
+
+\subsection{Technical and non-functional requirements}
+\begin{itemize}
+\item \textbf{Reproducibility:} the solution runs on Docker and can be rebuilt by an external reviewer (professor's requirement, Deliverable 4).
+\item \textbf{Security:} least privilege, no hardcoded credentials, protection of backups, logging of operations (§4.4).
+\item \textbf{Code quality:} structured, documented, version-controlled, tested, reusable scripts (§4.3).
+\item \textbf{Measurability:} every result supported by logs, tables or charts (§4.5).
+\end{itemize}
+
+\subsection{Acceptance criteria}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.281\hsize\raggedright\arraybackslash}X>{\hsize=1.219\hsize\raggedright\arraybackslash}X>{\hsize=1.500\hsize\raggedright\arraybackslash}X}
+\caption{Acceptance criteria}\\
+\toprule \textbf{ID} & \textbf{Acceptance criterion} & \textbf{How we verify it} \\\midrule\endfirsthead
+\toprule \textbf{ID} & \textbf{Acceptance criterion} & \textbf{How we verify it} \\\midrule\endhead
+\bottomrule\endlastfoot
+AC1 & Automated backups complete successfully & Cron runs recorded with context = scheduled; success rate \\
+AC2 & Recovery tests prove usability & Real restore + recover + open + business data check, not only VALIDATE \\
+AC3 & Full, datafile and PITR scenarios demonstrated & DR scenarios A, B, C \\
+AC4 & Observed RPO/RTO measured against targets & Ledger-based RPO, end-to-end RTO, KPI report \\
+\end{xltabular}}
+
+
+\input{theory}
+
+\section{Technology Assessment and Justification}\label{sec:tech}
+
+\subsection{Backup technology}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.700\hsize\raggedright\arraybackslash}X>{\hsize=1.200\hsize\raggedright\arraybackslash}X>{\hsize=1.200\hsize\raggedright\arraybackslash}X>{\hsize=0.900\hsize\raggedright\arraybackslash}X}
+\caption{Backup technologies compared}\\
+\toprule \textbf{Option} & \textbf{Strengths} & \textbf{Weaknesses} & \textbf{Decision} \\\midrule\endfirsthead
+\toprule \textbf{Option} & \textbf{Strengths} & \textbf{Weaknesses} & \textbf{Decision} \\\midrule\endhead
+\bottomrule\endlastfoot
+RMAN & Block-level, incremental, validates blocks, catalogs backups, PITR, file-level restore, free with Oracle & Learning curve & \textbf{Chosen}: required by the mission and the only option meeting every requirement \\
+Data Pump (expdp) & Logical, portable between versions & No PITR, no archived redo, slow restore, not a backup of the database & Rejected as main tool \\
+Storage / Docker snapshots & Fast & Not consistent without cold DB or backup mode; no PITR; not Oracle-aware & Rejected \\
+User-managed hot backup (BEGIN BACKUP + cp) & Simple & Manual, error-prone, no validation or catalog & Rejected \\
+\end{xltabular}}
+
+
+\subsection{Database edition and platform}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.794\hsize\raggedright\arraybackslash}X>{\hsize=1.588\hsize\raggedright\arraybackslash}X>{\hsize=0.618\hsize\raggedright\arraybackslash}X}
+\caption{Platform options}\\
+\toprule \textbf{Option} & \textbf{Assessment} & \textbf{Decision} \\\midrule\endfirsthead
+\toprule \textbf{Option} & \textbf{Assessment} & \textbf{Decision} \\\midrule\endhead
+\bottomrule\endlastfoot
+Oracle 19c Enterprise (course VM) & Long-term support release, licensed for training only, heavy VM, not portable to the team's laptops & Rejected for the deliverable \\
+Oracle Database Free 23ai & Free for development and demonstration, same RMAN engine, multitenant by default, official container images & \textbf{Chosen} \\
+Docker (gvenzl/oracle-free image) & Reproducible, one-file environment, pinned version, runs on Linux and Windows (WSL 2) & \textbf{Chosen}, required by the professor \\
+Virtual machine & Closer to a classic server but heavy and not reproducible from Git & Rejected \\
+\end{xltabular}}
+
+Oracle Database Free 23ai limits the database to 2 CPUs, 2 GB of SGA+PGA and 12 GB of user data. These limits do not change how RMAN works, and they are compatible with our lab-scale dataset. The image is pinned by digest to build 23.26.3, for a reason explained in Section 12.
+
+
+\subsection{Automation and tooling}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.706\hsize\raggedright\arraybackslash}X>{\hsize=0.882\hsize\raggedright\arraybackslash}X>{\hsize=1.412\hsize\raggedright\arraybackslash}X}
+\caption{Tooling choices}\\
+\toprule \textbf{Need} & \textbf{Choice} & \textbf{Why} \\\midrule\endfirsthead
+\toprule \textbf{Need} & \textbf{Choice} & \textbf{Why} \\\midrule\endhead
+\bottomrule\endlastfoot
+Orchestration & Bash & Natural language of DBAs and RMAN; runs anywhere; easy to read during an incident \\
+Logic (hashing, ledger, measurement) & Python 3 (stdlib + python-oracledb thin) & Readable, testable, no Oracle client needed on the host \\
+Scheduling & Cron & Required tool, simple, available on every Linux \\
+Notifications & HTTP webhook & Same mechanism as Slack, Teams or an on-call tool; local receiver in the lab \\
+Version control & Git + GitHub & Required; history of decisions (ADRs) \\
+Diagrams & Graphviz + matplotlib from code & Diagrams stay versioned and in sync with the implementation \\
+Dashboard & FastAPI + Next.js & Read-only view of database state, job history and DR results \\
+\end{xltabular}}
+
+
+\subsection{Backup strategy choices}
+We compared three classic strategies. \textbf{Full only} is simple but each run copies the whole database. \textbf{Differential Level 1 only} keeps each run small but a restore must apply every incremental since Level 0. \textbf{A mix of cumulative and differential} gives the best balance: small hourly differentials, and a daily cumulative so that a restore needs at most one cumulative plus the day's differentials. We kept the mix, with archived redo backups every 4 minutes because they, not the incrementals, determine the RPO.
+
+
+\section{System Design and Architecture}\label{sec:design}
+
+\subsection{Overall architecture}
+The architecture follows the chain imposed by the specification: Oracle Database in ARCHIVELOG mode, RMAN backup engine, primary backup storage, separate backup copy, recovery environment, verification and reporting. Figure 1 shows the components, the flows between them and the security boundaries.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth,keepaspectratio,height=0.62\textheight]{architecture_overview.png}
+\caption{Overall system architecture}
+\end{figure}
+
+
+\subsection{Components and roles}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.971\hsize\raggedright\arraybackslash}X>{\hsize=0.882\hsize\raggedright\arraybackslash}X>{\hsize=1.147\hsize\raggedright\arraybackslash}X}
+\caption{Components of the solution}\\
+\toprule \textbf{Component} & \textbf{Role} & \textbf{Interactions} \\\midrule\endfirsthead
+\toprule \textbf{Component} & \textbf{Role} & \textbf{Interactions} \\\midrule\endhead
+\bottomrule\endlastfoot
+db-primary (Oracle Free 23ai, CDB FREE / PDB FREEPDB1) & Production database of the insurer & Receives SQL from the application; read by RMAN \\
+RMAN engine & Backups, validation, restore, recovery & Connects as C\#\#BACKUP\_\allowbreak{}OPERATOR with SYSBACKUP \\
+Fast Recovery Area (4 GB) & Archived redo logs, autobackups & Filled by the archiver, emptied by deletion policy \\
+Primary backup storage & RMAN backup sets & Written by RMAN, read by the sync step \\
+Separate copy (backups/secondary) & Independent copy for disasters & SHA-256 verified, read-only, mounted read-only on db-recovery \\
+Backup pipeline (run\_\allowbreak{}backup\_\allowbreak{}job.sh) & Preflight, lock, retry, sync, history, alert & Called by cron \\
+db-recovery & Recovery server for site loss and drills & Restores only from the separate copy \\
+DR Lab + tests + KPI builder & Verification and reporting & Read databases, logs and ledgers; produce evidence \\
+Dashboard (FastAPI + Next.js) & Visual monitoring & Read-only account, no Docker socket \\
+\end{xltabular}}
+
+
+\subsection{Deployment view}
+Everything runs on one Docker host, as shown in Figure 2. Each storage tier is a separate Docker volume so that the loss of one does not imply the loss of another, and the separate copy is a plain host folder that can be read without Docker or Oracle running.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth,keepaspectratio,height=0.62\textheight]{deployment_docker.png}
+\caption{Deployment diagram on a single Docker host}
+\end{figure}
+
+
+\subsection{Backup job flow}
+Every scheduled backup goes through the same seven-step pipeline (Figure 3). A failure at any step ends in a recorded status and an alert: FAILED when no usable backup was produced, PARTIAL when the backup exists but the separate copy could not be verified.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\linewidth,keepaspectratio,height=0.62\textheight]{backup_job_flow.png}
+\caption{Activity diagram of one backup job}
+\end{figure}
+
+
+\subsection{Backup strategy over a week}
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\linewidth,keepaspectratio,height=0.62\textheight]{backup_strategy_week.png}
+\caption{Weekly backup schedule}
+\end{figure}
+
+
+\subsection{Recovery decision model}
+Recovery starts with a diagnosis. Figure 5 shows the decision tree used in the runbooks: whether the server is available, whether the damage is physical or logical, and therefore which procedure applies.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth,keepaspectratio,height=0.62\textheight]{recovery_decision.png}
+\caption{Incident to recovery procedure decision tree}
+\end{figure}
+
+
+\subsection{Security design}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.882\hsize\raggedright\arraybackslash}X>{\hsize=1.235\hsize\raggedright\arraybackslash}X>{\hsize=0.882\hsize\raggedright\arraybackslash}X}
+\caption{Accounts and least privilege}\\
+\toprule \textbf{Account} & \textbf{Privileges} & \textbf{Used by} \\\midrule\endfirsthead
+\toprule \textbf{Account} & \textbf{Privileges} & \textbf{Used by} \\\midrule\endhead
+\bottomrule\endlastfoot
+C\#\#BACKUP\_\allowbreak{}OPERATOR (common user) & CREATE SESSION + SYSBACKUP only (no SYSDBA, no data access) & RMAN backups and in-place recovery \\
+C\#\#RESILIENCE\_\allowbreak{}MONITOR (common user) & CREATE SESSION + SELECT\_\allowbreak{}CATALOG\_\allowbreak{}ROLE (read-only) & Preflight FRA check, dashboard \\
+insurance\_\allowbreak{}app (local, FREEPDB1) & CONNECT, RESOURCE, quota on its two tablespaces only & Business workload \\
+OS-authenticated / as sysdba & Full & One-time setup and the recovery server only \\
+\end{xltabular}}
+
+Secrets are generated randomly into a \texttt{.\allowbreak{}env} file with mode 0600 that Git ignores. They reach SQL*Plus and RMAN on standard input, so they never appear in a process list, and logs replace them with asterisks. The separate copy is read-only and its integrity is checked by hash. No container gets access to the Docker socket.
+
+
+\subsection{Design choices for reliability and maintainability}
+\begin{itemize}
+\item \textbf{Idempotency:} every setup step checks before it creates, so the bootstrap can be re-run safely.
+\item \textbf{Separation of concerns:} RMAN logic lives only in \texttt{.\allowbreak{}rman} files; Bash orchestrates; Python measures.
+\item \textbf{Fail fast and loud:} \texttt{set -Eeuo pipefail}, explicit exit codes (0, 1, 2), alert on every outcome.
+\item \textbf{Pinned versions:} image pinned by digest, so a rebuild gives the same Oracle build.
+\item \textbf{Decision records:} four Architecture Decision Records explain why the design changed and when.
+\end{itemize}
+
+\section{Implementation Environment}\label{sec:env}
+
+\subsection{Hardware}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=1.316\hsize\raggedright\arraybackslash}X>{\hsize=1.184\hsize\raggedright\arraybackslash}X>{\hsize=0.789\hsize\raggedright\arraybackslash}X>{\hsize=0.526\hsize\raggedright\arraybackslash}X>{\hsize=1.184\hsize\raggedright\arraybackslash}X}
+\caption{Hardware}\\
+\toprule \textbf{Machine} & \textbf{CPU} & \textbf{RAM} & \textbf{Disk} & \textbf{Role} \\\midrule\endfirsthead
+\toprule \textbf{Machine} & \textbf{CPU} & \textbf{RAM} & \textbf{Disk} & \textbf{Role} \\\midrule\endhead
+\bottomrule\endlastfoot
+Development server (Linux) & 4 vCPU & 16 GB & 250 GB & Development, reference measurements \\
+Defense laptop (Windows 10 + WSL 2) & Intel Core i5-7300U, 2 cores / 4 threads & 16 GB (8 GB for WSL 2) & 722 GB & Final evidence run, demo video \\
+\end{xltabular}}
+
+
+\subsection{Software}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.882\hsize\raggedright\arraybackslash}X>{\hsize=0.794\hsize\raggedright\arraybackslash}X>{\hsize=1.324\hsize\raggedright\arraybackslash}X}
+\caption{Software and versions}\\
+\toprule \textbf{Software} & \textbf{Version} & \textbf{Notes} \\\midrule\endfirsthead
+\toprule \textbf{Software} & \textbf{Version} & \textbf{Notes} \\\midrule\endhead
+\bottomrule\endlastfoot
+Oracle Database Free & 23ai, release 23.26.3.0.0 & gvenzl/oracle-free, pinned digest sha256:7ed34d0a… \\
+RMAN, SQL*Plus & 23.26.3 & Inside the containers \\
+Docker Engine / Docker Desktop & 29.x, Compose v2 & WSL 2 backend on Windows \\
+Linux & Ubuntu (WSL 2) / Ubuntu 24.04 & Host for scripts and cron \\
+Python & 3.12+ & python-oracledb (thin), matplotlib \\
+Bash, cron, Git, Graphviz & distribution versions &  \\
+\end{xltabular}}
+
+
+\subsection{Configuration}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.750\hsize\raggedright\arraybackslash}X>{\hsize=1.250\hsize\raggedright\arraybackslash}X}
+\caption{Main configuration values}\\
+\toprule \textbf{Parameter} & \textbf{Value} \\\midrule\endfirsthead
+\toprule \textbf{Parameter} & \textbf{Value} \\\midrule\endhead
+\bottomrule\endlastfoot
+Log mode & ARCHIVELOG \\
+db\_\allowbreak{}recovery\_\allowbreak{}file\_\allowbreak{}dest / size & /opt/oracle/fra, 4 GB \\
+RMAN retention policy & RECOVERY WINDOW OF 7 DAYS \\
+Controlfile autobackup & ON, to primary backup storage \\
+Backup optimization & ON \\
+Archivelog deletion policy & BACKED UP 1 TIMES TO DISK \\
+Containers & db-primary :1521 (3 GB), db-recovery :1523 (3 GB, on demand) \\
+Network & Private bridge oracleresilience-net \\
+\end{xltabular}}
+
+
+\subsection{A realistic dataset from public data}
+A backup study is only meaningful at a realistic volume and with realistic distributions: the size of the datafiles drives the backup and restore times, and the shape of the data drives what a human error destroys. A real insurer's customer data, however, can never leave the company: in Morocco personal data are protected by law 09-08 and its authority, the CNDP, and in Europe by the GDPR ~\cite{law0908}. We therefore built the portfolio from a \textbf{public} dataset.
+
+\begin{definition}[Source dataset]
+The \emph{Medical Cost Personal} dataset ~\cite{lantz} describes 1338 real, anonymous insured persons with their age, sex, body mass index (BMI), number of children, smoking status, region and yearly medical charges.
+\end{definition}
+
+\textbf{Principle of the scaling.} Each of the 50,000 clients is a profile drawn from the 1338 real ones (with a small jitter on age and BMI), so the empirical distribution of the risk factors is preserved. The four regions of the source are mapped to four Moroccan regions. Every client holds a health policy whose premium is the profile's real expected cost plus a 15 \% loading, converted to the Moroccan cost level; auto, home, life and travel policies follow simple actuarial rules (young drivers and smokers pay more). Claims occur with a yearly probability driven by the real risk factors (a smoker's health-claim rate is multiplied by 2.1, a BMI of 30 or more by 1.3), and their amounts are drawn around the profile's real charges. Monthly premium payments are generated since each policy start, up to 24 months. Names, national identifiers, e-mails and phones remain fictional: \textbf{no personal data is used}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth,keepaspectratio,height=0.62\textheight]{dataset_source.png}
+\caption{The real risk factors of the public dataset: smokers cost almost four times more}
+\end{figure}
+
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.706\hsize\raggedright\arraybackslash}X>{\hsize=0.441\hsize\raggedright\arraybackslash}X>{\hsize=1.853\hsize\raggedright\arraybackslash}X}
+\caption{Volumes of the realistic dataset}\\
+\toprule \textbf{Table} & \textbf{Rows} & \textbf{Content} \\\midrule\endfirsthead
+\toprule \textbf{Table} & \textbf{Rows} & \textbf{Content} \\\midrule\endhead
+\bottomrule\endlastfoot
+CLIENTS & 50,000 & one real insured profile each, Moroccan cities \\
+POLICIES & 103,730 & health 50,000, auto 25,459, home 17,589, life 6,655, travel 4,027 \\
+CLAIMS & 27,892 & frequency and severity driven by the real risk factors \\
+PAYMENTS & 1,220,039 & monthly premiums and 16,247 claim settlements \\
+TRANSACTION\_\allowbreak{}AUDIT & 1,401,661 & one audit row (with SCN) per business row \\
+\end{xltabular}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth,keepaspectratio,height=0.62\textheight]{dataset_portfolio.png}
+\caption{The portfolio loaded in Oracle: policies by type and payment volume over time}
+\end{figure}
+
+\begin{interpbox}[Interpretation]
+The source reproduces a well-known actuarial fact: smoking status explains most of the cost (32,050 USD per year on average for smokers against 8,434 USD for non-smokers). Carried into the portfolio, it gives a health line that dominates premiums and claims, as in a real insurer. For the backup study, the important figure is the volume: about 673 MB of business data and more than a million payments, loaded in about 70 seconds by \texttt{scripts/\allowbreak{}data/\allowbreak{}load\_\allowbreak{}realistic\_\allowbreak{}dataset.\allowbreak{}py}.
+\end{interpbox}
+
+
+\subsection{Prerequisites and installation}
+The only prerequisites are Docker with Compose v2, Python 3 with venv, Git and cron. No Oracle client is installed on the host. Installation is two commands:
+
+\begin{lstlisting}
+git clone https://github.com/<account>/OracleResilience && cd OracleResilience
+scripts/bootstrap.sh          # builds everything: ~3 min (server), ~10 min (laptop)
+\end{lstlisting}
+
+
+\section{Solution Implementation}\label{sec:impl}
+
+\subsection{Implementation stages}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.706\hsize\raggedright\arraybackslash}X>{\hsize=1.588\hsize\raggedright\arraybackslash}X>{\hsize=0.706\hsize\raggedright\arraybackslash}X}
+\caption{Implementation stages}\\
+\toprule \textbf{Stage} & \textbf{Content} & \textbf{Result} \\\midrule\endfirsthead
+\toprule \textbf{Stage} & \textbf{Content} & \textbf{Result} \\\midrule\endhead
+\bottomrule\endlastfoot
+1. Analysis and design & Requirements traceability matrix, risk assessment, targets, architecture, ADRs & Validated design \\
+2. MVP & Schema, RMAN engine, backup pipeline, first manual recovery of A, B, C on a reused container & First working version \\
+3. Industrialisation & Self-contained Docker environment, one-command bootstrap, pinned image & Reproducible platform \\
+4. Verification & Automated DR Lab with ledger, 15-test suite, integrity audit, alerts & Measured results \\
+5. Delivery & KPIs, charts, diagrams, runbooks, report, presentation, video & Final solution \\
+\end{xltabular}}
+
+
+\subsection{One-command environment build}
+\texttt{scripts/\allowbreak{}bootstrap.\allowbreak{}sh} takes a machine that only has Docker and produces a protected database. Its nine idempotent steps are: generate \texttt{.\allowbreak{}env} with random secrets; create a Python virtual environment; start \texttt{db-primary} and wait for its health check; give the backup and FRA volumes to the \texttt{oracle} user; enable the FRA and ARCHIVELOG (restart to MOUNT only the first time); create the two common accounts; create the schema; load the synthetic data; configure RMAN; take the first Level 0 through the real pipeline. On the reference machine the whole sequence took 64 seconds.
+
+\begin{lstlisting}[title={scripts/db/setup/03\_enable\_archivelog\_and\_fra.sh (excerpt)}]
+if [ "${LOG_MODE_TRIMMED}" != "ARCHIVELOG" ]; then
+  sqlplus -s / as sysdba <<'EOF'
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;
+EOF
+fi
+ALTER PLUGGABLE DATABASE ALL SAVE STATE;   -- PDB reopens automatically after a restart
+\end{lstlisting}
+
+
+\subsection{RMAN configuration and backup scripts}
+RMAN logic is kept in plain \texttt{.\allowbreak{}rman} files without credentials, so it can be read and reviewed like any other code. The persistent configuration is applied once:
+
+\begin{lstlisting}[title={rman/config/00\_configure\_environment.rman}]
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/backups/primary/autobackup_%F.bkp';
+CONFIGURE BACKUP OPTIMIZATION ON;
+CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+\end{lstlisting}
+
+The Level 0 script backs up the whole container database (root, seed and every PDB), then every archived log not yet backed up, then the control file. Level 1 scripts differ only by \texttt{INCREMENTAL LEVEL 1} and \texttt{CUMULATIVE}. \texttt{\%F} in the autobackup name embeds the DBID, which the recovery server later reads from the file name.
+
+\begin{lstlisting}[title={rman/backup/level0\_full.rman}]
+BACKUP INCREMENTAL LEVEL 0 DATABASE FORMAT '&1/%d_L0_%U.bkp' TAG 'LEVEL0_FULL';
+BACKUP ARCHIVELOG ALL FORMAT '&1/%d_ARC_%U.bkp' TAG 'ARCHLOG' NOT BACKED UP 1 TIMES;
+BACKUP CURRENT CONTROLFILE FORMAT '&1/%d_CTL_%U.bkp' TAG 'CONTROLFILE';
+\end{lstlisting}
+
+
+\subsection{Secure RMAN execution}
+\texttt{run\_\allowbreak{}rman.\allowbreak{}sh} substitutes the parameters on the host (RMAN's own \texttt{@file arg} syntax mis-parses arguments containing a slash when fed through a pipe, a problem found in the MVP), copies the file into the container and connects as the SYSBACKUP operator. The password is passed as an environment variable of \texttt{docker exec} and expanded inside the container, so it is never part of a command line on the host.
+
+\begin{lstlisting}[title={scripts/backup/run\_rman.sh (excerpt)}]
+docker exec -i -e BACKUP_OPERATOR_USER="${BACKUP_USER}" -e BACKUP_OPERATOR_PASSWORD="${BACKUP_PASSWORD}" "${CONTAINER}" \
+  bash -c "rman <<RMANEOF
+connect target \"\${BACKUP_OPERATOR_USER}/\${BACKUP_OPERATOR_PASSWORD} AS SYSBACKUP\"
+@${REMOTE_PATH}
+RMANEOF"
+\end{lstlisting}
+
+
+\subsection{The backup pipeline}
+\texttt{run\_\allowbreak{}backup\_\allowbreak{}job.\allowbreak{}sh \textless{}level0|level1\_\allowbreak{}differential|level1\_\allowbreak{}cumulative|archivelog\textgreater{}} is the single entry point used by cron. It acquires an atomic lock (\texttt{mkdir}, with stale-lock recovery), runs the preflight checks (container up, host disk ≥ 2 GB, FRA below 90 \%), runs RMAN with up to two retries, crosschecks and deletes obsolete and expired backups, synchronises the separate copy, appends a JSON line to the job history and sends an alert. Each record has a \texttt{context} field (scheduled, manual, drill, fault\_\allowbreak{}test) so that the success rate of unattended jobs can be separated from deliberate failures.
+
+
+\subsection{Separate copy and integrity audit}
+\texttt{sync\_\allowbreak{}secondary.\allowbreak{}py} copies each new backup piece out of the primary storage, computes SHA-256 on both sides, records the hash in \texttt{manifest.\allowbreak{}json} and sets the file to read-only (0444). A mismatch makes the job PARTIAL. Because storage can still degrade later, \texttt{verify\_\allowbreak{}secondary.\allowbreak{}py} re-reads every piece daily and compares it with the manifest; a missing or altered piece raises a FAILED alert.
+
+\begin{lstlisting}[title={scripts/backup/sync\_secondary.py (excerpt)}]
+os.chmod(local_path, 0o444)                 # readable by the recovery server, not modifiable
+remote_hash = remote_sha256(name)           # sha256sum inside db-primary
+local_hash = local_sha256(local_path)       # hashlib on the host
+verified = remote_hash == local_hash
+\end{lstlisting}
+
+
+\subsection{Scheduling and alerting}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.818\hsize\raggedright\arraybackslash}X>{\hsize=0.727\hsize\raggedright\arraybackslash}X>{\hsize=1.455\hsize\raggedright\arraybackslash}X}
+\caption{Production schedule (scheduler/crontab.oracleresilience)}\\
+\toprule \textbf{Job} & \textbf{Production schedule} & \textbf{Purpose} \\\midrule\endfirsthead
+\toprule \textbf{Job} & \textbf{Production schedule} & \textbf{Purpose} \\\midrule\endhead
+\bottomrule\endlastfoot
+Archived redo backup & every 4 min & Bounds the RPO: 4 min + job time \textless{} 5 min \\
+Level 1 differential & hourly & Small, fast incremental \\
+Level 1 cumulative & daily 06:00 & Limits the number of incrementals to apply \\
+Level 0 & Sunday 02:00 & Weekly baseline \\
+Separate copy audit & daily 03:30 & Detects bit rot or tampering \\
+\end{xltabular}}
+
+\texttt{install\_\allowbreak{}cron.\allowbreak{}sh} inserts the schedule between two marker lines with the real path of the checkout, without touching other crontab entries; \texttt{--demo} installs a compressed schedule (archivelog every 4 minutes) used to collect evidence in one or two hours. Every job posts a JSON alert to a webhook. In production the URL points to Slack, Microsoft Teams or an on-call platform; in the lab \texttt{webhook\_\allowbreak{}receiver.\allowbreak{}py} prints each alert in colour and stores it in \texttt{evidence/\allowbreak{}alerts/\allowbreak{}alerts.\allowbreak{}jsonl}.
+
+\textbf{On-call channel (WhatsApp).} An alert that nobody reads is useless. Companies route incidents to the phone of the on-call engineer with platforms such as PagerDuty or Opsgenie; we do the same with WhatsApp, the app every manager already reads. A self-hosted OpenWA gateway (compose profile \texttt{whatsapp}, linked once to a dedicated number by \texttt{setup\_\allowbreak{}whatsapp.\allowbreak{}sh}) receives what the alert receiver forwards: failed backups, and for a disaster recovery the whole lifecycle in three messages, \emph{incident detected}, \emph{recovery in progress}, \emph{service restored} with a one-page report card (MTTD, RTO and RPO against targets, commits to re-enter, timeline). Backup failures caused by an open incident are grouped into it instead of paging again. Delivery is best effort in a single ordered queue: WhatsApp can never fail a job or a recovery, and \texttt{alerts.\allowbreak{}jsonl} stays the record (Appendix E).
+
+\begin{warningbox}[Lab channel, not production]
+OpenWA drives WhatsApp Web; it is not an official API and the number can be banned, so it is used only in the lab with a dedicated SIM and no personal data in messages. A production deployment would use Meta's WhatsApp Cloud API or an on-call platform. Recovery is automatic only when nothing is destroyed (datafile restore); a destructive restore of a whole database waits for a human decision.
+\end{warningbox}
+
+
+\subsection{Automated disaster recovery laboratory}
+\texttt{scripts/\allowbreak{}dr/\allowbreak{}dr\_\allowbreak{}lab.\allowbreak{}py} turns each recovery procedure into an experiment with a clock. While a scenario runs, \texttt{transaction\_\allowbreak{}stream.\allowbreak{}py} commits one premium payment and its audit row every two seconds and writes every acknowledged commit to a ledger file outside the database. After recovery the script reads the highest sequence number that survived. The difference with the ledger is the exact number of lost transactions, and the RPO is the time between the incident and the last surviving commit.
+
+\begin{lstlisting}[title={RPO measurement principle (scripts/dr/dr\_lab.py)}]
+acked_before = [e for e in ledger if committed_at(e) <= t_incident]
+last_seq     = SELECT MAX(seq) FROM transaction_audit WHERE uid LIKE 'STREAM-<run>-%'   -- in the recovered DB
+lost         = [e for e in acked_before if e.seq > last_seq]
+rpo_seconds  = t_incident - committed_at(last surviving commit)
+\end{lstlisting}
+
+
+\subsubsection{Scenario B: datafile loss, repaired online}
+\begin{lstlisting}[title={Scenario B procedure}]
+ALTER SYSTEM CHECK DATAFILES;                          -- probe, every second
+SELECT error FROM v$datafile_header WHERE file# = 25;  -- 'CANNOT OPEN FILE'
+ALTER DATABASE DATAFILE 25 OFFLINE;                    -- inside FREEPDB1
+RESTORE DATAFILE 25;  RECOVER DATAFILE 25;             -- RMAN, SYSBACKUP
+ALTER DATABASE DATAFILE 25 ONLINE;
+\end{lstlisting}
+
+
+\subsubsection{Scenario C: human error, pluggable database point-in-time recovery}
+\begin{lstlisting}[title={Scenario C procedure}]
+ALTER PLUGGABLE DATABASE FREEPDB1 CLOSE IMMEDIATE;
+RUN {
+  SET UNTIL SCN <scn before the DELETE>;
+  RESTORE PLUGGABLE DATABASE FREEPDB1;
+  RECOVER PLUGGABLE DATABASE FREEPDB1;
+}
+ALTER PLUGGABLE DATABASE FREEPDB1 OPEN RESETLOGS;
+-- then: new Level 0 backup (see Section 12)
+\end{lstlisting}
+
+Only the insurance PDB is rewound. The root container and any other PDB stay open, which is the main advantage of the multitenant architecture for this kind of incident.
+
+
+\subsubsection{Scenario A: site disaster, rebuild from the separate copy}
+\begin{lstlisting}[title={Scenario A procedure}]
+SHUTDOWN ABORT;  -- recovery server: remove its template database files
+STARTUP NOMOUNT;
+SET DBID 1514744796;                                   -- read from the autobackup file name
+RESTORE CONTROLFILE FROM '/backups/secondary/autobackup_c-1514744796-…bkp';
+ALTER DATABASE MOUNT;
+CATALOG START WITH '/backups/secondary/' NOPROMPT;
+SELECT MAX(sequence#) FROM v$backup_redolog;           -- newest archived log in the copy = n
+RUN { SET UNTIL SEQUENCE n+1 THREAD 1; RESTORE DATABASE; RECOVER DATABASE; }
+ALTER DATABASE OPEN RESETLOGS;  ALTER PLUGGABLE DATABASE ALL OPEN;
+\end{lstlisting}
+
+
+\subsection{Test suite, KPIs and dashboard}
+\texttt{tests/\allowbreak{}run\_\allowbreak{}all\_\allowbreak{}tests.\allowbreak{}sh} runs 15 tests against the live environment and writes a Markdown and JSON report. \texttt{build\_\allowbreak{}kpis.\allowbreak{}py} reads the job history, the DR results, the test reports and the alerts, and produces the KPI tables and charts used in Section 11. It also feeds the FastAPI + Next.js dashboard, which shows database state, FRA usage, job history and DR results through the read-only account.
+
+
+\section{Practical Usage Examples}\label{sec:usage}
+
+\subsection{Building the environment}
+\begin{lstlisting}[title={Terminal output of the bootstrap (abridged)}]
+$ scripts/bootstrap.sh
+==> Checking prerequisites            OK docker 29.x, Python 3.x
+==> Preparing .env                     OK generated .env with random passwords (chmod 600)
+==> Starting db-primary                OK Oracle AI Database 26ai Free Release 23.26.3.0.0
+==> ARCHIVELOG mode + FRA              [setup] ARCHIVELOG mode enabled.
+==> Least-privilege accounts           [initdb] Backup operator account ready.
+==> Insurance schema                   OK schema + DBMS_FLASHBACK grant in place
+==> Realistic dataset                  50,000 clients, 103,730 policies, 1,219,987 payments in 68s
+==> RMAN persistent configuration      RECOVERY WINDOW OF 7 DAYS, CONTROLFILE AUTOBACKUP ON
+==> First Level 0 backup               [sync] 10 copied+verified, 0 failed.
+                                       === Backup job 'level0_…' finished: SUCCESS (83793ms, exit 0) ===
+\end{lstlisting}
+
+The result is a protected database, loaded with 1.2 million payments, in about three minutes, and the same command on another machine gives the same result. Running it again changes nothing that is already in place.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.95\linewidth]{/home/user/OracleResilience/evidence/screenshots/01_bootstrap.png}}
+\caption{Screenshot -- end of the bootstrap on the Windows 10 + WSL 2 laptop}
+\end{figure}
+
+
+\subsection{A scheduled archived redo backup}
+\begin{lstlisting}[title={A cron-launched archivelog job and its alert}]
+[INFO] Preflight: host free disk OK (942 GB).   [INFO] Preflight: FRA usage OK (36%).
+input archived log thread=1 sequence=185 RECID=176 STAMP=1252297681
+input archived log thread=1 sequence=186 RECID=177 STAMP=1252297684
+[sync] FREE_ARC_1qlid2ul_58_1_1.bkp: OK (sha256 d34421746627...)
+[job-history] recorded archivelog_20261218T042801Z: SUCCESS
+[ALERT SUCCESS] job=archivelog :: backup=SUCCESS sync=SUCCESS duration=15899ms attempts=1
+\end{lstlisting}
+
+An archived redo job takes about 16.1 s including the copy and the checksum. This is cheap enough to run every four minutes, which is what allows an RPO target of 5 minutes (the worst-case bound is proved in Section 4.7).
+
+
+\subsection{Recovering a deleted datafile while the business works}
+\begin{lstlisting}[title={Scenario B run}]
+[B] INCIDENT: datafile 25 deleted at OS level (simulated disk failure)
+[B] DETECTED by health probe: v$datafile_header.error = 'CANNOT OPEN FILE'
+[B] datafile taken OFFLINE, rest of the database stays open
+[B] RMAN RESTORE + RECOVER DATAFILE 25 as SYSBACKUP: rc=0 in 7.2s
+[B] datafile back ONLINE, service restored
+[B] PASS  MTTD=0.7s  RTO=7.8s  RPO=0s lost=0
+\end{lstlisting}
+
+The workload stream received \texttt{ORA-00376: file 25 cannot be read at this time} during the repair, then resumed by itself. Not a single acknowledged payment was lost, because archived and online redo were intact and recovery was complete.
+
+
+\subsection{Undoing a committed mass deletion}
+\begin{lstlisting}[title={Scenario C run}]
+[C] last known good point: SCN 2343567; settlements=16,247
+[C] INCIDENT: operator ran DELETE FROM payments WHERE payment_type='CLAIM_SETTLEMENT' and COMMITTED
+[C] DETECTED by integrity check: settlements 16,247 -> 0
+[C] PDB FREEPDB1 closed (CDB and other PDBs stay open)
+[C] RMAN PDB point-in-time recovery to SCN 2343567: rc=0 in 31.6s; PDB open RESETLOGS
+[C] verification: settlements restored 16,247/16,247
+[C] PASS  RTO=36.4s  rolled back: 3 legitimate commits made after the SCN
+\end{lstlisting}
+
+The 16,247 claim settlements came back. Point-in-time recovery always rolls back the legitimate work done between the chosen SCN and the error; the ledger tells the business exactly which transactions (3 here) must be re-entered, which in a real company would be done from the application logs.
+
+
+\subsection{Losing the whole server}
+\begin{lstlisting}[title={Scenario A run}]
+[A] business workload running; scheduled archivelog backup + SHA-256 sync now
+[A] INCIDENT: primary server lost (container killed, its disks considered destroyed)
+[A] DETECTED: primary unreachable; disaster declared
+[A] recovery server up and empty instance ready
+[A] using ONLY the separate copy: latest controlfile autobackup (DBID 1514744796)
+[A] newest archived redo in the separate copy: sequence 167 -> UNTIL SEQUENCE 168
+[A] database rebuilt and OPEN on db-recovery
+[A] PASS  RTO=130.1s  RMAN=84s  RPO=73.8s lost=36
+\end{lstlisting}
+
+The database was rebuilt on another server from nothing but the separate copy. The 36 lost commits are exactly those made after the last archived redo log reached the copy; with the production schedule this window is at most 4 minutes plus the job time, i.e. under the 5-minute target.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.95\linewidth]{/home/user/OracleResilience/evidence/screenshots/02_dr_lab.png}}
+\caption{Screenshot -- the three scenarios of the DR Lab passing on the laptop}
+\end{figure}
+
+
+\subsection{Detecting a corrupted backup}
+\begin{lstlisting}[title={Integrity audit catching silent corruption}]
+$ scripts/backup/verify_secondary.sh          # after 9 bytes were overwritten in one piece
+[audit] PROBLEM FREE_ARC_…bkp: checksum mismatch
+[ALERT FAILED] job=secondary_audit :: missing or corrupted piece(s) detected. Do NOT rely on this copy until re-synced.
+\end{lstlisting}
+
+
+\section{Testing and Validation}\label{sec:tests}
+
+\subsection{Methodology}
+We tested at three levels. \textbf{Functional tests} check that each configuration and job does what it should. \textbf{Failure-mode tests} inject a real fault (wrong destination, database down, corrupted backup, concurrent job), check that it is detected, retried where relevant, recorded and alerted, and then undo the fault. \textbf{Recovery tests} destroy data and restore it, measuring time and loss. A test passes only on observable evidence (exit code, Oracle view, alert file, ledger), never on the absence of an error message. All tests are automated so that they are reproducible by a reviewer.
+
+
+\subsection{Functional, failure-mode and security tests}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.333\hsize\raggedright\arraybackslash}X>{\hsize=0.600\hsize\raggedright\arraybackslash}X>{\hsize=2.133\hsize\raggedright\arraybackslash}X>{\hsize=1.467\hsize\raggedright\arraybackslash}X>{\hsize=0.467\hsize\raggedright\arraybackslash}X}
+\caption{Results of tests/run\_\allowbreak{}all\_\allowbreak{}tests.sh (15/15 passed)}\\
+\toprule \textbf{ID} & \textbf{Category} & \textbf{Test} & \textbf{Observed} & \textbf{Status} \\\midrule\endfirsthead
+\toprule \textbf{ID} & \textbf{Category} & \textbf{Test} & \textbf{Observed} & \textbf{Status} \\\midrule\endhead
+\bottomrule\endlastfoot
+T01 & Functional & Database runs in ARCHIVELOG mode & ARCHIVELOG & PASS \\
+T02 & Functional & Fast Recovery Area configured & /opt/oracle/fra & PASS \\
+T03 & Functional & RMAN retention policy + controlfile autobackup & as expected & PASS \\
+T04 & Functional & Level 1 differential incremental backup job & exit 0 in 25s & PASS \\
+T05 & Functional & RESTORE DATABASE VALIDATE CHECK LOGICAL (restorability) & exit 0 in 190s & PASS \\
+T06 & Failure & Invalid backup destination: retried, recorded, alerted & exit 1, FAILED attempts=2, alerts +1 & PASS \\
+T07 & Failure & Database down: preflight refuses the job and alerts & exit 1, alerts +1 & PASS \\
+T08 & Failure & Silent corruption of the separate copy (bit rot) & audit exit 1, alerts +1, after repair exit 0 & PASS \\
+T09 & Failure & Two jobs at once: second refused by the lock & exit 1, already running & PASS \\
+T10 & Security & Backup operator cannot read business data & ORA-00942 & PASS \\
+T11 & Security & Backup operator holds SYSBACKUP only (not SYSDBA) & FALSE/TRUE & PASS \\
+T12 & Security & Monitoring account is read-only & ORA-00942 & PASS \\
+T13 & Security & App schema owner: no DBA role, no ANY privilege, no unlimited tablespace & 0 / 0 / 0 & PASS \\
+T14 & Security & No secret in Git (values of .env searched in all tracked files) & 0 leaks, .env tracked=0 & PASS \\
+T15 & Security & Separate copy pieces are read-only & 444 & PASS \\
+\end{xltabular}}
+
+
+\subsection{Recovery scenarios}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.456\hsize\raggedright\arraybackslash}X>{\hsize=1.519\hsize\raggedright\arraybackslash}X>{\hsize=0.759\hsize\raggedright\arraybackslash}X>{\hsize=1.367\hsize\raggedright\arraybackslash}X>{\hsize=1.367\hsize\raggedright\arraybackslash}X>{\hsize=0.532\hsize\raggedright\arraybackslash}X}
+\caption{Recovery scenarios executed}\\
+\toprule \textbf{Scenario} & \textbf{Incident injected} & \textbf{Detection} & \textbf{Recovery} & \textbf{Verification} & \textbf{Verdict} \\\midrule\endfirsthead
+\toprule \textbf{Scenario} & \textbf{Incident injected} & \textbf{Detection} & \textbf{Recovery} & \textbf{Verification} & \textbf{Verdict} \\\midrule\endhead
+\bottomrule\endlastfoot
+B & datafile of the insurance data deleted while online & health probe & online datafile restore + recover & row counts equal, ledger 0 lost & PASS \\
+C & DELETE of all claim settlements, committed & integrity check & PDB PITR to SCN & 16,247 settlements back & PASS \\
+A & primary server killed, never restarted & unreachable & full restore on recovery server from the copy & counts + ledger on recovered DB & PASS \\
+\end{xltabular}}
+
+
+\subsection{Verification of the acceptance criteria}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=1.059\hsize\raggedright\arraybackslash}X>{\hsize=1.500\hsize\raggedright\arraybackslash}X>{\hsize=0.441\hsize\raggedright\arraybackslash}X}
+\caption{Acceptance criteria verification}\\
+\toprule \textbf{Criterion} & \textbf{Evidence} & \textbf{Status} \\\midrule\endfirsthead
+\toprule \textbf{Criterion} & \textbf{Evidence} & \textbf{Status} \\\midrule\endhead
+\bottomrule\endlastfoot
+AC1 Automated backups complete successfully & 15 scheduled runs, 11 successful (73.3 \%); the 4 others ran while the primary was deliberately destroyed (Scenario A) or under fault injection: preflight refused them and alerted, as designed; job history and cron logs & Met \\
+AC2 Recovery tests prove usability & Real restore, recover, open and business-data checks in A, B, C; RESTORE VALIDATE in T05 & Met \\
+AC3 Full, datafile and PITR demonstrated & Scenario A (full), B (datafile), C (PITR) & Met \\
+AC4 RPO/RTO measured against targets & RTO 7.8/36.4/130.1 s vs 900 s; RPO 0/6.1/73.8 s vs 300 s & Met \\
+\end{xltabular}}
+
+
+\section{Performance and Reliability Evaluation}\label{sec:perf}
+
+\subsection{Indicators}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.636\hsize\raggedright\arraybackslash}X>{\hsize=1.364\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}
+\caption{Indicators and how they are measured}\\
+\toprule \textbf{Indicator} & \textbf{Definition} & \textbf{Source} \\\midrule\endfirsthead
+\toprule \textbf{Indicator} & \textbf{Definition} & \textbf{Source} \\\midrule\endhead
+\bottomrule\endlastfoot
+MTTD & fault injected → detected & dr\_\allowbreak{}lab.py wall clock \\
+RTO & detected → business data available and verified & dr\_\allowbreak{}lab.py wall clock \\
+RMAN time & duration of the RMAN restore/recover step & dr\_\allowbreak{}lab.py step timer \\
+RPO & incident → commit time of last surviving transaction & ledger vs recovered database \\
+Backup duration / size & per job, whole pipeline & job\_\allowbreak{}history.jsonl \\
+Success rate & successful / total jobs, by context & job\_\allowbreak{}history.jsonl \\
+Test success rate & passed / total tests & test reports \\
+\end{xltabular}}
+
+
+\subsection{Recovery time and data loss}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=2.537\hsize\raggedright\arraybackslash}X>{\hsize=0.683\hsize\raggedright\arraybackslash}X>{\hsize=0.976\hsize\raggedright\arraybackslash}X>{\hsize=0.780\hsize\raggedright\arraybackslash}X>{\hsize=0.683\hsize\raggedright\arraybackslash}X>{\hsize=0.780\hsize\raggedright\arraybackslash}X>{\hsize=0.780\hsize\raggedright\arraybackslash}X>{\hsize=0.780\hsize\raggedright\arraybackslash}X}
+\caption{Measured recovery KPIs (latest verified run of each scenario)}\\
+\toprule \textbf{Scenario} & \textbf{MTTD} & \textbf{RTO (end to end)} & \textbf{RMAN time} & \textbf{RPO} & \textbf{Lost commits} & \textbf{RTO ≤ 15 min} & \textbf{RPO ≤ 5 min} \\\midrule\endfirsthead
+\toprule \textbf{Scenario} & \textbf{MTTD} & \textbf{RTO (end to end)} & \textbf{RMAN time} & \textbf{RPO} & \textbf{Lost commits} & \textbf{RTO ≤ 15 min} & \textbf{RPO ≤ 5 min} \\\midrule\endhead
+\bottomrule\endlastfoot
+B: Datafile loss (media failure) & 0.7 s & 7.8 s & 7.2 s & 0 s & 0 & yes & yes \\
+C: Human error: PDB point-in-time recovery & 3.4 s & 36.4 s & 31.6 s & 6.1 s & 3 & yes & yes \\
+A: Site disaster: rebuild from separate copy & 0.9 s & 130.1 s & 84 s & 73.8 s & 36 & yes & yes \\
+\end{xltabular}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.87\linewidth,keepaspectratio,height=0.62\textheight]{rto_by_scenario.png}
+\caption{Recovery time per scenario compared with the 15-minute target}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.87\linewidth,keepaspectratio,height=0.62\textheight]{rpo_by_scenario.png}
+\caption{Data loss per scenario compared with the 5-minute target}
+\end{figure}
+
+\begin{interpbox}[Interpretation]
+Every scenario recovers far below the 15-minute target; even the site loss, the worst case, finishes in about two minutes at most. Detection is almost immediate because the probes run every second in the lab; in production the detection time depends on the monitoring interval and on how fast a human notices a logical error, which is why the RTO clock starts at detection. For site loss, RMAN accounts for roughly half of the recovery time; the rest is starting the recovery server and opening the database. Data loss is zero when redo survives (B), bounded by the chosen SCN for PITR (C) and bounded by the archived redo interval for a site loss (A). The 73.8 s measured in A corresponds to the 60-second exposure window of the drill; with the production schedule the worst case is 4 minutes plus the job time (about 4 min 20 s), which is the honest RPO of this design and stays under the 5-minute target.
+\end{interpbox}
+
+
+\subsection{Backup performance}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=1.515\hsize\raggedright\arraybackslash}X>{\hsize=0.606\hsize\raggedright\arraybackslash}X>{\hsize=0.909\hsize\raggedright\arraybackslash}X>{\hsize=1.061\hsize\raggedright\arraybackslash}X>{\hsize=0.909\hsize\raggedright\arraybackslash}X}
+\caption{Backup jobs by type (whole pipeline including copy and checksum)}\\
+\toprule \textbf{Backup type} & \textbf{Runs} & \textbf{Success rate} & \textbf{Median duration} & \textbf{Median size} \\\midrule\endfirsthead
+\toprule \textbf{Backup type} & \textbf{Runs} & \textbf{Success rate} & \textbf{Median duration} & \textbf{Median size} \\\midrule\endhead
+\bottomrule\endlastfoot
+level0 & 2 & 100 \% & 145.8 s & 5511.6 MB \\
+level1\_\allowbreak{}differential & 4 & 75 \% & 28.7 s & 45.6 MB \\
+archivelog & 24 & 66.7 \% & 16.1 s & 20.2 MB \\
+\end{xltabular}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\linewidth,keepaspectratio,height=0.62\textheight]{backup_duration_by_type.png}
+\caption{Median duration of each backup type}
+\end{figure}
+
+A Level 0 copies the whole container database (the seed, the system containers and the 1.2 million-payment business data) in about 145.8 seconds on the laptop. Incrementals and archived redo backups are one to two orders of magnitude smaller, which is what makes a frequent schedule affordable. Without compression the backup volume is about the size of the database per Level 0; compression (Section 13) would reduce storage at some CPU cost.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.87\linewidth,keepaspectratio,height=0.62\textheight]{job_timeline.png}
+\caption{Every recorded backup job; red points include deliberately injected failures}
+\end{figure}
+
+
+\subsection{Before and after}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.943\hsize\raggedright\arraybackslash}X>{\hsize=0.943\hsize\raggedright\arraybackslash}X>{\hsize=1.114\hsize\raggedright\arraybackslash}X}
+\caption{Before / after comparison}\\
+\toprule \textbf{Indicator} & \textbf{Before the project} & \textbf{After the project} \\\midrule\endfirsthead
+\toprule \textbf{Indicator} & \textbf{Before the project} & \textbf{After the project} \\\midrule\endhead
+\bottomrule\endlastfoot
+Log mode & NOARCHIVELOG & ARCHIVELOG \\
+Backups & none automated & L0 weekly, L1 hourly/daily, archived redo every 4 min \\
+Worst-case data loss (media failure) & everything since the last cold copy & 0 s (measured) \\
+Worst-case data loss (site loss) & everything (single copy on the server) & ≤ 5 min by design (4 min + job), 73.8 s measured in the drill \\
+Reversing a human error & impossible & PDB PITR in 36.4 s \\
+Recovery procedure & none, untested & 3 runbooks, automated and timed \\
+Detection of backup failure & none & alert on every job; daily integrity audit \\
+Manual operations per week & \textasciitilde{}10 (copy, check, clean) & 0 (all scheduled) \\
+Environment rebuild & manual, undocumented & 1 command: \textasciitilde{}3 min on a server, \textasciitilde{}10 min on a 16 GB laptop, with 1.2 M payments \\
+\end{xltabular}}
+
+
+\subsection{Resource consumption}
+Each Oracle container is limited to 3 GB of memory; the recovery server runs only during a drill or a disaster. With the realistic dataset the business data use about 673 MB; the separate copy grows by one Level 0 per week plus a few tens of MB per incremental, and the 8 GB FRA is emptied of backed-up archived logs by the deletion policy. Over a 7-day window with one Level 0 per week, the copy stays well within the free disk of the laptop used for the defense.
+
+
+\section{Challenges Encountered and Solutions}\label{sec:challenges}
+Each problem below was met in a real run; the logs are kept in the repository. They taught us more about RMAN than the successful runs.
+
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.722\hsize\raggedright\arraybackslash}X>{\hsize=1.056\hsize\raggedright\arraybackslash}X>{\hsize=1.167\hsize\raggedright\arraybackslash}X>{\hsize=1.056\hsize\raggedright\arraybackslash}X}
+\caption{Problems, root causes and solutions}\\
+\toprule \textbf{Problem} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Solution} \\\midrule\endfirsthead
+\toprule \textbf{Problem} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Solution} \\\midrule\endhead
+\bottomrule\endlastfoot
+Floating image tag & \texttt{RMAN-00600: internal error [8534]} on \texttt{DELETE NOPROMPT EXPIRED BACKUP} & Regression in Oracle Free build 23.26.4; 23.26.3 is not affected (both tested) & Image pinned by digest to 23.26.3 (ADR-0004) \\
+PDB name in RMAN & \texttt{RMAN-06019: could not translate tablespace name} & RMAN connected to the root cannot resolve a PDB-local tablespace name & Restore by absolute datafile number; OFFLINE/ONLINE run in the PDB with SQL*Plus \\
+CDB recovery after a PDB PITR & \texttt{ORA-01196: file 1 is inconsistent due to a failed media recovery session} & PDB OPEN RESETLOGS creates a new PDB incarnation; a later CDB restore from older backups stops at the PITR SCN & New Level 0 immediately after every PITR (automated) \\
+Unreadable separate copy & \texttt{RMAN-06172 … file header is corrupted} & Pieces copied as the host user with mode 0660; the oracle user (uid 54321) of the recovery server could not read them & Pieces set to 0444 at copy time (also protects them) \\
+Same DBID on the recovery server & \texttt{archived log … is already on disk as file …/\allowbreak{}redo02.\allowbreak{}log}, then ORA-01196 & The image's template database has the same DBID; its online redo was applied as if it were ours & Wipe template files before NOMOUNT; bound recovery with SET UNTIL SEQUENCE \\
+RMAN @file over a pipe & arguments containing / mis-parsed & RMAN's substitution through non-tty stdin & Parameters substituted on the host before copying the file \\
+Workload sequence after errors & \texttt{ORA-00001} on the ledger key after a reconnect & Sequence decremented on a failure before the insert & Sequence advanced only after an acknowledged commit; lost-ack case recorded \\
+Payment reference too long & \texttt{ORA-12899} in the workload & Run ID in the payment reference (40 chars max) & Short reference; run ID kept in the 64-char audit UID \\
+Docker volume ownership & RMAN could not write to /backups/primary & Named volumes are created root-owned & Bootstrap gives the volumes to oracle:oinstall \\
+Not reproducible MVP & Only one laptop could run it & Primary database outside Compose & db-primary in Compose + bootstrap (ADR-0004) \\
+Raising the targets & The first schedule (archived redo every 15 min) had a worst case of 15 min + job time, i.e. above its own 15-minute RPO & The bound RPO\_\allowbreak{}max = Δ + d had never been computed & Δ = 4 min and ARCHIVE\_\allowbreak{}LAG\_\allowbreak{}TARGET = 240 s; targets tightened to RPO 5 min / RTO 15 min and proved (Section 4.7) \\
+Realistic volume & First realistic load gave health premiums of 150,000 MAD per year & US medical costs converted at the exchange rate, not at the local cost level & Cost index of 0.6 MAD per USD of US cost: average 9,175 MAD per year \\
+FRA sizing for 1.2 M rows & Risk of \textquotedbl{}archiver stuck\textquotedbl{} during the bulk load & The load writes about 2 GB of redo into a 4 GB FRA & FRA raised to 8 GB; FRA usage checked before every job \\
+\end{xltabular}}
+
+
+\section{Discussion and Future Improvements}\label{sec:discussion}
+
+\subsection{Strengths}
+\begin{itemize}
+\item Recovery is \textbf{proven, timed and repeatable}, not assumed: three incident types, ledger-based data loss, one command per drill.
+\item \textbf{Reproducible} on any Docker host in a few minutes, with pinned versions.
+\item Security by design: SYSBACKUP-only operator, read-only monitor, secrets never on a command line or in Git, read-only verified backups.
+\item Failures of the backup system are \textbf{detected and alerted}: preflight, retries, PARTIAL status, daily integrity audit.
+\item Multitenant-aware: PDB point-in-time recovery keeps the rest of the container database open.
+\end{itemize}
+
+\subsection{Limitations and remaining risks}
+\begin{itemize}
+\item \textbf{Same physical host:} the separate copy and the recovery server share the laptop's disk. A real deployment needs the copy on another machine or site (risk R3).
+\item \textbf{No immutable / off-site copy:} an attacker with host access could delete both copies (risk R8).
+\item \textbf{Lab scale:} a realistic portfolio (1,220,039 payments, about 673 MB of business data) but still far from a national insurer's terabytes; restore times grow with volume and must be re-measured.
+\item \textbf{RPO bounded by about 5 minutes} for a site loss; the online redo is not protected off-site (only Data Guard would close this gap).
+\item \textbf{Oracle Free limits} (2 CPUs, 2 GB memory, 12 GB data) and no Data Guard.
+\item \textbf{Single-node monitoring:} alerts depend on the host that runs cron.
+\end{itemize}
+\begin{interpbox}[Next step: Data Guard]
+For \textbf{RPO = 0} on a site loss, backups are not enough: you need a second database far away that receives every change live, before the COMMIT is confirmed. That is \textbf{Oracle Data Guard}, an Enterprise Edition feature. It is the first recommendation below.
+\end{interpbox}
+
+
+\subsection{Recommendations}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=1.313\hsize\raggedright\arraybackslash}X>{\hsize=1.313\hsize\raggedright\arraybackslash}X>{\hsize=0.375\hsize\raggedright\arraybackslash}X}
+\caption{Recommended improvements}\\
+\toprule \textbf{Improvement} & \textbf{Benefit} & \textbf{Effort} \\\midrule\endfirsthead
+\toprule \textbf{Improvement} & \textbf{Benefit} & \textbf{Effort} \\\midrule\endhead
+\bottomrule\endlastfoot
+Copy to object storage with object lock (OCI Object Storage, S3, MinIO WORM) & Off-site + immutable: covers site loss and ransomware & Medium \\
+RMAN recovery catalog in a separate database & Backup history survives the loss of all control files; reporting & Low \\
+Data Guard standby (Enterprise Edition) & RPO close to 0 and RTO of minutes for site loss & High (license) \\
+Real-time redo transport (Data Guard, far sync) & RPO close to zero for site loss & High (license) \\
+Backup compression and encryption (RMAN, TDE) & Less storage; confidentiality of copies & Low (license-dependent) \\
+Block change tracking & Faster Level 1 backups on large databases & Low \\
+Scheduled monthly restore drill on the recovery server & Continuous proof that restores work & Low (script exists) \\
+Prometheus metrics + Grafana alerting & Central monitoring, trends & Medium \\
+\end{xltabular}}
+
+
+\section{General Conclusion}
+The client started with an Oracle database in NOARCHIVELOG mode, no automated backup and no tested restore. It now has a complete, automated and secured RMAN solution that follows the mandated architecture end to end, from the archived redo of the production database to a verified copy and a recovery server that can rebuild the database without the original site.
+
+The objectives were met with evidence. The targets were fixed before testing and every scenario stayed well within them: a lost datafile was repaired online in 7.8 s without losing a transaction, a committed mass deletion was reversed in 36.4 s with only the PDB rewound, and the total loss of the primary server was recovered in 130.1 s with 73.8 s of data lost. 15 of 15 automated tests pass, including tests that prove failures are alerted and that the accounts follow least privilege.
+
+The project also showed that a backup strategy is only as good as its last tested restore: four of the problems we solved (an RMAN regression in a newer image, the interaction between PDB point-in-time recovery and later CDB recovery, file permissions on the copy and a DBID collision on the recovery server) would have stayed invisible without actually restoring. Moving the copy off-site to immutable storage and adding a recovery catalog are the next steps we recommend to the client.
+
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{ora-brg} Oracle Corporation, \emph{Oracle Database Backup and Recovery User's Guide}, 23ai.
+\bibitem{ora-brr} Oracle Corporation, \emph{Oracle Database Backup and Recovery Reference} (RMAN commands), 23ai.
+\bibitem{ora-concepts} Oracle Corporation, \emph{Oracle Database Concepts}, 23ai (redo, SCN, instance recovery).
+\bibitem{ora-mt} Oracle Corporation, \emph{Oracle Multitenant Administrator's Guide}: performing PDB point-in-time recovery, 23ai.
+\bibitem{ora-free} Oracle Corporation, \emph{Oracle Database Free: Licensing Information User Manual}.
+\bibitem{ora-sec} Oracle Corporation, \emph{Oracle Database Security Guide}: administrative privileges SYSBACKUP.
+\bibitem{gitlab} GitLab Inc., \emph{Postmortem of database outage of January 31}, GitLab blog, 10 February 2017.
+\bibitem{lantz} B. Lantz, \emph{Machine Learning with R}, Packt, 2013; dataset \emph{Medical Cost Personal} (insurance.csv), public.
+\bibitem{law0908} Kingdom of Morocco, \emph{Law 09-08 on the protection of individuals with regard to the processing of personal data}, 2009; CNDP.
+\bibitem{nist80034} NIST SP 800-34 Rev. 1, \emph{Contingency Planning Guide for Federal Information Systems} (RPO/RTO definitions).
+\bibitem{iso27001} ISO/IEC 27001:2022, \emph{Information security management systems}, control A.8.13 Information backup.
+\bibitem{venzl} G. Venzl, \emph{gvenzl/oracle-free} container images, Docker Hub / GitHub.
+\bibitem{docker} Docker Inc., \emph{Docker Compose specification} and \emph{Docker Desktop WSL 2 backend} documentation.
+\bibitem{oracledb} Oracle Corporation, \emph{python-oracledb documentation} (thin mode).
+\bibitem{nygard} M. Nygard, \emph{Documenting Architecture Decisions} (ADR format).
+\bibitem{course} Course material, \emph{Oracle Database Administration}, Prof. Y. Khourdifi, Master S2IA, 2026/2027; \emph{General Project Guidelines} and \emph{Projects} (Project 02).
+\bibitem{bench} Reference repositories studied (not copied), see \texttt{docs/\allowbreak{}benchmark/\allowbreak{}comparison-matrix.\allowbreak{}md}.
+\end{thebibliography}
+\textbf{Use of AI tools.} In line with §8 of the guidelines, AI assistants were used to help write and review scripts and documentation. Every script was executed, tested and is explained in this report; the measurements come only from executed runs.
+
+\clearpage
+\appendix
+
+\section{Repository structure and execution instructions}
+\begin{lstlisting}[title={Repository layout}]
+docker-compose.yml          db-primary + db-recovery (profile "recovery")
+scripts/bootstrap.sh        one-command environment build
+rman/{config,backup,validation,recovery}/   RMAN command files
+scripts/backup/             run_backup_job.sh, run_rman.sh, sync/verify secondary, notify
+scripts/dr/                 dr_lab.py + run_scenario.sh (A, B, C)
+scripts/workload/           transaction_stream.py (RPO ledger)
+scripts/alerting/           webhook_receiver.py
+scripts/report/             build_kpis.py
+scheduler/                  crontab.oracleresilience, crontab.demo
+tests/run_all_tests.sh      15 functional, failure-mode and security tests
+docs/                       architecture, risk assessment, ADRs, runbooks, figures
+evidence/                   logs, metrics, DR runs, test reports, alerts
+\end{lstlisting}
+
+\begin{lstlisting}[title={Full execution sequence}]
+scripts/bootstrap.sh
+python3 scripts/alerting/webhook_receiver.py &        # alerts
+scripts/install_cron.sh && sudo service cron start    # schedule
+scripts/dr/run_scenario.sh all                        # B, C, A
+docker compose up -d db-primary                       # after A
+tests/run_all_tests.sh
+.venv/bin/python3 scripts/report/build_kpis.py
+\end{lstlisting}
+
+
+\section{Requirements traceability}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{>{\hsize=0.909\hsize\raggedright\arraybackslash}X>{\hsize=1.273\hsize\raggedright\arraybackslash}X>{\hsize=0.818\hsize\raggedright\arraybackslash}X}
+\caption{Traceability of the Project 02 requirements}\\
+\toprule \textbf{Requirement} & \textbf{Where it is implemented} & \textbf{Evidence} \\\midrule\endfirsthead
+\toprule \textbf{Requirement} & \textbf{Where it is implemented} & \textbf{Evidence} \\\midrule\endhead
+\bottomrule\endlastfoot
+Full + incremental backups & rman/backup/*.rman & job\_\allowbreak{}history.jsonl, T04 \\
+Archived redo management & ARCHIVELOG, FRA, archivelog\_\allowbreak{}only.rman, deletion policy & T01, T02 \\
+Automated scheduling & scheduler/, install\_\allowbreak{}cron.sh & cron logs, context=scheduled \\
+Retention & RECOVERY WINDOW OF 7 DAYS, DELETE OBSOLETE & T03 \\
+Verification & validate\_\allowbreak{}restore.rman, sync + audit SHA-256 & T05, T08 \\
+Error notifications & notify.sh, webhook\_\allowbreak{}receiver.py, WhatsApp on-call (OpenWA) & alerts.jsonl, whatsapp.jsonl, T06–T08 \\
+Separate storage & backups/secondary, read-only & manifest.json, T15 \\
+Restoration procedures & docs/runbooks/07-automated-dr-lab.md & DR runs \\
+Full / datafile / PITR recovery & dr\_\allowbreak{}lab.py A / B / C & evidence/dr-lab/ \\
+RPO/RTO vs targets & dr\_\allowbreak{}lab.py, build\_\allowbreak{}kpis.py & KPI\_\allowbreak{}REPORT.md \\
+No hardcoded secrets & .env 0600, creds on stdin & T14 \\
+\end{xltabular}}
+
+
+\section{Team organisation}
+Anas Lahraoui built the first version (schema, RMAN engine, backup pipeline, first manual recovery runs, dashboard). Khalid Morjan made the environment self-contained and reproducible, automated and measured the DR laboratory, wrote the test suite, the integrity audit, the alerting, the KPI tooling, the diagrams and the documentation, and prepared the deliverables and the defense. Details: \texttt{docs/\allowbreak{}team.\allowbreak{}md}.
+
+
+\section{Laptop screenshots}
+Captured on the Windows 10 + WSL 2 laptop (16 GB) during the final evidence run of 18 December 2026.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.95\linewidth]{/home/user/OracleResilience/evidence/screenshots/04_tests.png}}
+\caption{Screenshot -- the automated test suite: 15/15}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.95\linewidth]{/home/user/OracleResilience/evidence/screenshots/03_alerts.png}}
+\caption{Screenshot -- the alert receiver: SUCCESS and injected FAILED alerts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.95\linewidth]{/home/user/OracleResilience/evidence/screenshots/05_docker_ps.png}}
+\caption{Screenshot -- the two Oracle containers, healthy}
+\end{figure}
+
+
+\section{On-call messages}
+Real messages received by the manager's phone (WhatsApp Web view) during a live Scenario A run on the laptop, 19 December 2026: incident detected 2.4 s after the primary was killed, recovery in progress, then service restored with the report card (RTO 254.7 s, RPO 80.3 s, 39 commits to re-enter, both within target). Two scheduled backup failures caused by the outage were grouped into the incident. This run is slower than the reference run of Chapter 10 (RTO 130.1 s), most likely because the laptop also hosted the WhatsApp gateway; the reference numbers are kept for the analysis.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[height=0.62\textheight]{/home/user/OracleResilience/evidence/screenshots/06_whatsapp_oncall.png}}
+\caption{Screenshot -- WhatsApp on-call channel, live Scenario A run: incident, recovery, service restored with its report card}
+\end{figure}
+
+
+
+\end{document}

@@ -1,0 +1,28 @@
+{
+  "incident": "production unreachable",
+  "recovery": "service came back",
+  "t_incident": "2026-12-21T00:35:34.691+00:00",
+  "t_detected": "2026-12-21T00:35:36.781+00:00",
+  "t_restored": "2026-12-21T00:35:58.857+00:00",
+  "mttd_seconds": 2.1,
+  "rto_seconds": 22.1,
+  "rpo": {},
+  "counts_after": {
+    "CLIENTS": 50000,
+    "POLICIES": 103811,
+    "CLAIMS": 28211,
+    "PAYMENTS": 1221347
+  },
+  "verified": true,
+  "run_id": "INC-20261221-003543_unreachable",
+  "incident_id": "INC-20261221-003543",
+  "scenario": "unreachable",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "timeline": [
+    "2026-12-21T00:35:43.952+00:00  INCIDENT: production database unreachable (DPY-6005: cannot connect to database (CONNECTION_ID=l8sU5WS6yJ+3G45Ue6Omrw==).)",
+    "2026-12-21T00:35:43.960+00:00  DETECTED by the watchdog service check (3 failed checks in a row)",
+    "2026-12-21T00:35:58.857+00:00  production reachable again, service back"
+  ],
+  "rto_met": true
+}

@@ -1,0 +1,103 @@
+-- RMAN script --
+SET DBID 1514744796;
+RESTORE CONTROLFILE FROM '/backups/secondary/autobackup_c-1514744796-20261218-09.bkp';
+ALTER DATABASE MOUNT;
+CATALOG START WITH '/backups/secondary/' NOPROMPT;
+-- output (18.2s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 01:58:21 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+connected to target database: FREE (not mounted)
+
+RMAN> SET DBID 1514744796;
+executing command: SET DBID
+
+
+RMAN> RESTORE CONTROLFILE FROM '/backups/secondary/autobackup_c-1514744796-20261218-09.bkp';
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=200 device type=DISK
+
+channel ORA_DISK_1: restoring control file
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+output file name=/opt/oracle/oradata/FREE/control01.ctl
+output file name=/opt/oracle/oradata/FREE/control02.ctl
+Finished restore at 18-DEC-26
+
+
+RMAN> ALTER DATABASE MOUNT;
+released channel: ORA_DISK_1
+Statement processed
+
+
+RMAN> CATALOG START WITH '/backups/secondary/' NOPROMPT;
+searching for all files that match the pattern /backups/secondary/
+
+List of Files Unknown to the Database
+=====================================
+File Name: /backups/secondary/FREE_ARC_058e3oq8_5_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-06.bkp
+File Name: /backups/secondary/manifest.json
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-09.bkp
+File Name: /backups/secondary/FREE_ARC_0l1m4q21_21_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-02.bkp
+File Name: /backups/secondary/FREE_L0_0eoj4pvo_14_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0bdi4pud_11_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-05.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-00.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-01.bkp
+File Name: /backups/secondary/FREE_CTL_07ce3oqb_7_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0h5k4q05_17_1_1.bkp
+File Name: /backups/secondary/FREE_L0_018d3op8_1_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_09ah4pta_9_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0fvj4pvv_15_1_1.bkp
+File Name: /backups/secondary/FREE_L0_03ud3opu_3_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-07.bkp
+File Name: /backups/secondary/FREE_L0_02nd3opn_2_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-03.bkp
+File Name: /backups/secondary/FREE_CTL_0jak4q09_19_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-08.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-04.bkp
+cataloging files...
+cataloging done
+
+List of Cataloged Files
+=======================
+File Name: /backups/secondary/FREE_ARC_058e3oq8_5_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-06.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-09.bkp
+File Name: /backups/secondary/FREE_ARC_0l1m4q21_21_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-02.bkp
+File Name: /backups/secondary/FREE_L0_0eoj4pvo_14_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0bdi4pud_11_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-05.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-00.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-01.bkp
+File Name: /backups/secondary/FREE_CTL_07ce3oqb_7_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_0h5k4q05_17_1_1.bkp
+File Name: /backups/secondary/FREE_L0_018d3op8_1_1_1.bkp
+File Name: /backups/secondary/FREE_ARC_09ah4pta_9_1_1.bkp
+File Name: /backups/secondary/FREE_L0_0fvj4pvv_15_1_1.bkp
+File Name: /backups/secondary/FREE_L0_03ud3opu_3_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-07.bkp
+File Name: /backups/secondary/FREE_L0_02nd3opn_2_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-03.bkp
+File Name: /backups/secondary/FREE_CTL_0jak4q09_19_1_1.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-08.bkp
+File Name: /backups/secondary/autobackup_c-1514744796-20261218-04.bkp
+
+List of Files Which Were Not Cataloged
+=======================================
+File Name: /backups/secondary/manifest.json
+  RMAN-07517: Reason: The file header is corrupted
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

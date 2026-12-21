@@ -1,0 +1,51 @@
+{
+  "incident": "datafile loss (media failure)",
+  "recovery": "RESTORE/RECOVER DATAFILE, online",
+  "t_incident": "2026-12-18T03:47:02.812+00:00",
+  "t_detected": "2026-12-18T03:47:03.484+00:00",
+  "t_restored": "2026-12-18T03:47:11.291+00:00",
+  "mttd_seconds": 0.7,
+  "rto_seconds": 7.8,
+  "rman_seconds": 7.2,
+  "rpo": {
+    "acked_commits_before_incident": 5,
+    "last_recovered_seq": 8,
+    "lost_commits": 0,
+    "rpo_seconds": 0.0,
+    "first_lost_uid": null
+  },
+  "counts_before": {
+    "clients": 50000,
+    "policies": 103730,
+    "claims": 27892,
+    "payments": 1220522,
+    "settlements": 16247,
+    "audit": 1402144
+  },
+  "counts_after": {
+    "clients": 50000,
+    "policies": 103730,
+    "claims": 27892,
+    "payments": 1220530,
+    "settlements": 16247,
+    "audit": 1402152
+  },
+  "verified": true,
+  "run_id": "B_datafile_loss_20261218T034636Z",
+  "scenario": "B_datafile_loss",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T03:46:36.417+00:00  target: datafile 25 /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf (CLAIMS, POLICIES, PAYMENTS data)",
+    "2026-12-18T03:46:36.417+00:00  taking a fresh archivelog backup so the datafile backup chain is current",
+    "2026-12-18T03:47:02.812+00:00  business workload running (5 commits so far)",
+    "2026-12-18T03:47:03.002+00:00  INCIDENT: datafile 25 deleted at OS level (simulated disk failure)",
+    "2026-12-18T03:47:03.484+00:00  DETECTED by health probe: v$datafile_header.error = 'CANNOT OPEN FILE'",
+    "2026-12-18T03:47:03.891+00:00  datafile taken OFFLINE, rest of the database stays open",
+    "2026-12-18T03:47:11.073+00:00  RMAN RESTORE + RECOVER DATAFILE 25 as SYSBACKUP: rc=0 in 7.2s",
+    "2026-12-18T03:47:11.291+00:00  datafile back ONLINE, service restored",
+    "2026-12-18T03:47:19.600+00:00  verification: counts before={'clients': 50000, 'policies': 103730, 'claims': 27892, 'payments': 1220522, 'settlements': 16247, 'audit': 1402144} after={'clients': 50000, 'policies': 103730, 'claims': 27892, 'payments': 1220530, 'settlements': 16247, 'audit': 1402152} ledger={'acked_commits_before_incident': 5, 'last_recovered_seq': 8, 'lost_commits': 0, 'rpo_seconds': 0.0, 'first_lost_uid': None}"
+  ]
+}

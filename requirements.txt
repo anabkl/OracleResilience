@@ -8,3 +8,5 @@
 #
 # Setup: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 oracledb==26.2.0
+# Pillow draws the recovery report card sent to WhatsApp (scripts/alerting/report_card.py)
+pillow>=10.1

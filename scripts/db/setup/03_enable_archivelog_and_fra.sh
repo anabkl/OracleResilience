@@ -23,6 +23,9 @@ echo "[setup] Setting FRA size to ${FRA_SIZE_GB}G and destination to ${FRA_PATH}
 sqlplus -s / as sysdba <<EOF
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 ALTER SYSTEM SET db_recovery_file_dest_size=${FRA_SIZE_GB}G SCOPE=BOTH;
+-- RPO 5 min: force a log switch at least every 240 s, so no redo stays
+-- unarchived (and unprotected) longer than the RPO even when the load is low.
+ALTER SYSTEM SET archive_lag_target=240 SCOPE=BOTH;
 ALTER SYSTEM SET db_recovery_file_dest='${FRA_PATH}' SCOPE=BOTH;
 EXIT;
 EOF

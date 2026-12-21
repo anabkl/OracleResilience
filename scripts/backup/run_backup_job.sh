@@ -35,6 +35,10 @@ case "${JOB_TYPE}" in
 esac
 
 CONTAINER="${ORACLE_CONTAINER_NAME:-oracle-free}"
+# Fault-injection hook used only by tests/run_all_tests.sh (never set in .env):
+# points RMAN at a destination that does not exist, to prove that failures
+# are retried, recorded and alerted.
+BACKUP_PRIMARY_PATH="${OR_FAULT_BACKUP_PATH:-${BACKUP_PRIMARY_PATH}}"
 MAX_RETRIES="${BACKUP_MAX_RETRIES:-2}"
 RETRY_DELAY_SECONDS="${BACKUP_RETRY_DELAY_SECONDS:-30}"
 

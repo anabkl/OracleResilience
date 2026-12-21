@@ -1,0 +1,92 @@
+-- RMAN script --
+RUN {
+  SET UNTIL SCN 2270100;
+  RESTORE PLUGGABLE DATABASE FREEPDB1;
+  RECOVER PLUGGABLE DATABASE FREEPDB1;
+}
+ALTER PLUGGABLE DATABASE FREEPDB1 OPEN RESETLOGS;
+-- output (5.1s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 00:51:11 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> RUN {
+2>   SET UNTIL SCN 2270100;
+3>   RESTORE PLUGGABLE DATABASE FREEPDB1;
+4>   RECOVER PLUGGABLE DATABASE FREEPDB1;
+5> }
+executing command: SET until clause (SCN)
+
+Starting restore at 18-DEC-26
+using target database control file instead of recovery catalog
+List of Pluggable Database Incarnations
+DB Key  PDB Key PDBInc Key DBInc Key   PDB Name   Status     Inc SCN           Inc Time           Begin Reset SCN   Begin Reset Time
+------- ------- --------   ---------   -------    --------  ---------------   ------------------  ---------------  ------------------
+2       3        1          2          FREEPDB1   CURRENT    2264760          18-DEC-26            2265852          18-DEC-26            
+End Reset SCN:2265852          End Reset Time:18-DEC-26        Guid:5A4CDD399CF90FFBE0632600010A057A
+2       3        0          2          FREEPDB1   PARENT     2084882          30-AUG-26            2084882          30-AUG-26            
+End Reset SCN:2084882          End Reset Time:30-AUG-26        Guid:5A4CDD399CF90FFBE0632600010A057A
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=217 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00021 to /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf
+channel ORA_DISK_1: restoring datafile 00022 to /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00023 to /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00024 to /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: restoring datafile 00026 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_idx01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_02r90llr_2_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_02r90llr_2_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+Finished restore at 18-DEC-26
+
+Starting recover at 18-DEC-26
+List of Pluggable Database Incarnations
+DB Key  PDB Key PDBInc Key DBInc Key   PDB Name   Status     Inc SCN           Inc Time           Begin Reset SCN   Begin Reset Time
+------- ------- --------   ---------   -------    --------  ---------------   ------------------  ---------------  ------------------
+2       3        1          2          FREEPDB1   CURRENT    2264760          18-DEC-26            2265852          18-DEC-26            
+End Reset SCN:2265852          End Reset Time:18-DEC-26        Guid:5A4CDD399CF90FFBE0632600010A057A
+2       3        0          2          FREEPDB1   PARENT     2084882          30-AUG-26            2084882          30-AUG-26            
+End Reset SCN:2084882          End Reset Time:30-AUG-26        Guid:5A4CDD399CF90FFBE0632600010A057A
+current log archived
+using channel ORA_DISK_1
+
+
+starting media recovery
+
+archived log for thread 1 with sequence 11 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_11_ol909yr5_.arc
+archived log for thread 1 with sequence 12 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_12_ol90jhcj_.arc
+archived log for thread 1 with sequence 13 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_13_ol90jyh7_.arc
+archived log for thread 1 with sequence 14 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_14_ol90nhto_.arc
+archived log for thread 1 with sequence 15 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_15_ol90stjd_.arc
+archived log for thread 1 with sequence 16 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_16_ol90t5yp_.arc
+archived log for thread 1 with sequence 17 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_17_ol90v7d5_.arc
+archived log for thread 1 with sequence 18 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_18/o1_mf_1_18_ol90w265_.arc
+recovery status time_needed 2026-12-18 00:41:31
+recovery status time_needed 2026-12-18 00:41:34
+recovery status time_needed 2026-12-18 00:45:03
+recovery status time_needed 2026-12-18 00:45:18
+recovery status time_needed 2026-12-18 00:47:11
+recovery status time_needed 2026-12-18 00:50:02
+recovery status time_needed 2026-12-18 00:50:13
+media recovery complete, elapsed time: 00:00:01
+Finished recover at 18-DEC-26
+
+
+RMAN> ALTER PLUGGABLE DATABASE FREEPDB1 OPEN RESETLOGS;
+Statement processed
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

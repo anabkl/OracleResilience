@@ -1,20 +1,16 @@
 #!/bin/bash
-# Thin wrapper: load .env, then run the independent secondary-copy
-# re-verification (see verify_secondary.py's own docstring for why this
-# is separate from sync_secondary.sh's at-copy-time check).
-#
-# Deliberately not wired into every run_backup_job.sh run: re-hashing
-# every piece on every backup would mean repeatedly reading the entire
-# secondary copy's contents (which only grows), wasted CPU/IO for a lab
-# machine with limited resources. Run this periodically instead (e.g. a
-# weekly cron line, or by hand before a report/demo).
-#
+# OracleResilience — runs the integrity audit of the separate backup copy and
+# raises an alert if any piece is missing or altered. Scheduled daily by cron.
 # Usage: scripts/backup/verify_secondary.sh
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/common.sh
 source "${SCRIPT_DIR}/../lib/common.sh"
-
 load_env
-acquire_pipeline_lock
-python3 "${SCRIPT_DIR}/verify_secondary.py"
+cd "${ORACLERESILIENCE_ROOT}"
+if python3 "${SCRIPT_DIR}/verify_secondary.py"; then
+  "${SCRIPT_DIR}/notify.sh" "SUCCESS" "secondary_audit" "Separate backup copy audit: all pieces intact."
+else
+  "${SCRIPT_DIR}/notify.sh" "FAILED" "secondary_audit" "Separate backup copy audit: missing or corrupted piece(s) detected. Do NOT rely on this copy until re-synced."
+  exit 1
+fi

@@ -1,0 +1,125 @@
+{
+  "backup_jobs_total": 30,
+  "backup_status": {
+    "FAILED": 9,
+    "SUCCESS": 21
+  },
+  "backup_success_rate_pct": 70.0,
+  "backup_by_type": [
+    {
+      "type": "level0",
+      "runs": 2,
+      "success": 2,
+      "success_rate": 100.0,
+      "median_s": 145.8,
+      "max_s": 186.7,
+      "median_mb": 5511.6
+    },
+    {
+      "type": "level1_cumulative",
+      "runs": 0,
+      "success": 0,
+      "success_rate": null,
+      "median_s": null,
+      "max_s": null,
+      "median_mb": null
+    },
+    {
+      "type": "level1_differential",
+      "runs": 4,
+      "success": 3,
+      "success_rate": 75.0,
+      "median_s": 28.7,
+      "max_s": 30.4,
+      "median_mb": 45.6
+    },
+    {
+      "type": "archivelog",
+      "runs": 24,
+      "success": 16,
+      "success_rate": 66.7,
+      "median_s": 16.1,
+      "max_s": 45.3,
+      "median_mb": 20.2
+    }
+  ],
+  "backup_by_context": {
+    "drill": {
+      "runs": 6,
+      "success": 5,
+      "success_rate": 83.3
+    },
+    "manual": {
+      "runs": 1,
+      "success": 1,
+      "success_rate": 100.0
+    },
+    "scheduled": {
+      "runs": 15,
+      "success": 11,
+      "success_rate": 73.3
+    },
+    "fault_test": {
+      "runs": 8,
+      "success": 4,
+      "success_rate": 50.0
+    }
+  },
+  "dr_scenarios": [
+    {
+      "id": "B",
+      "name": "Datafile loss (media failure)",
+      "runs": 2,
+      "passed": 1,
+      "mttd_s": 0.7,
+      "rto_s": 7.8,
+      "rman_s": 7.2,
+      "rpo_s": 0.0,
+      "lost": 0,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "B_datafile_loss_20261218T034636Z"
+    },
+    {
+      "id": "C",
+      "name": "Human error: PDB point-in-time recovery",
+      "runs": 1,
+      "passed": 1,
+      "mttd_s": 3.4,
+      "rto_s": 36.4,
+      "rman_s": 31.6,
+      "rpo_s": 6.1,
+      "lost": 3,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "C_pitr_human_error_20261218T034719Z"
+    },
+    {
+      "id": "A",
+      "name": "Site disaster: rebuild from separate copy",
+      "runs": 1,
+      "passed": 1,
+      "mttd_s": 0.9,
+      "rto_s": 130.1,
+      "rman_s": 84.0,
+      "rpo_s": 73.8,
+      "lost": 36,
+      "rto_met": true,
+      "rpo_met": true,
+      "run_id": "A_site_disaster_20261218T035015Z"
+    }
+  ],
+  "alerts_delivered": 12,
+  "alerts_by_status": {
+    "SUCCESS": 9,
+    "FAILED": 3
+  },
+  "tests_last_run": {
+    "total": 15,
+    "passed": 15
+  },
+  "targets": {
+    "rto_seconds": 900,
+    "rpo_seconds": 300
+  }
+}

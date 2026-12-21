@@ -1,0 +1,44 @@
+{
+  "incident": "datafile loss (media failure)",
+  "recovery": "RESTORE/RECOVER DATAFILE, online",
+  "t_incident": "2026-12-18T03:24:33.617+00:00",
+  "t_detected": "2026-12-18T03:24:35.545+00:00",
+  "t_restored": "2026-12-18T03:24:53.911+00:00",
+  "mttd_seconds": 1.9,
+  "rto_seconds": 18.4,
+  "rman_seconds": 17.9,
+  "rpo": {
+    "acked_commits_before_incident": 5,
+    "last_recovered_seq": 16,
+    "lost_commits": 0,
+    "rpo_seconds": 0.0,
+    "first_lost_uid": null
+  },
+  "counts_before": {},
+  "counts_after": {
+    "clients": 50000,
+    "policies": 103730,
+    "claims": 27892,
+    "payments": 80016,
+    "settlements": 0,
+    "audit": 261638
+  },
+  "verified": false,
+  "run_id": "B_datafile_loss_20261218T032352Z",
+  "scenario": "B_datafile_loss",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T03:23:53.070+00:00  target: datafile Help: https://docs.oracle.com/error-help/db/ora-01012/ Help: https://docs.oracle.com/error-help/db/sp2-0552/ (CLAIMS, POLICIES, PAYMENTS data)",
+    "2026-12-18T03:23:53.070+00:00  taking a fresh archivelog backup so the datafile backup chain is current",
+    "2026-12-18T03:24:33.617+00:00  business workload running (5 commits so far)",
+    "2026-12-18T03:24:33.886+00:00  INCIDENT: datafile Help: https://docs.oracle.com/error-help/db/ora-01012/ deleted at OS level (simulated disk failure)",
+    "2026-12-18T03:24:35.545+00:00  DETECTED by health probe: v$datafile_header.error = 'Help: https://docs.oracle.com/error-help/db/sp2-0552/'",
+    "2026-12-18T03:24:35.781+00:00  datafile taken OFFLINE, rest of the database stays open",
+    "2026-12-18T03:24:53.707+00:00  RMAN RESTORE + RECOVER DATAFILE Help: https://docs.oracle.com/error-help/db/ora-01012/ as SYSBACKUP: rc=1 in 17.9s",
+    "2026-12-18T03:24:53.911+00:00  datafile back ONLINE, service restored",
+    "2026-12-18T03:25:04.917+00:00  verification: counts before={} after={'clients': 50000, 'policies': 103730, 'claims': 27892, 'payments': 80016, 'settlements': 0, 'audit': 261638} ledger={'acked_commits_before_incident': 5, 'last_recovered_seq': 16, 'lost_commits': 0, 'rpo_seconds': 0.0, 'first_lost_uid': None}"
+  ]
+}

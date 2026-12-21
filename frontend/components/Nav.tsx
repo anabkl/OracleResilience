@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/backups", label: "Backups" },
   { href: "/storage", label: "Storage" },
   { href: "/dr-lab", label: "DR Lab" },
+  { href: "/incident", label: "Operations Center" },
 ];
 
 export default function Nav() {
@@ -28,9 +29,9 @@ export default function Nav() {
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
-          <span className="truncate font-semibold text-text">OracleResilience</span>
+          <span className="truncate font-semibold text-text">Atlas Ops · OracleResilience</span>
           <span className="hidden truncate font-mono text-xs text-dim sm:inline">
-            · oracle-free · FREEPDB1
+            · Oracle 23ai · FREEPDB1
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-3">

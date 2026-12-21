@@ -1,0 +1,55 @@
+-- RMAN script --
+RESTORE DATAFILE 25;
+RECOVER DATAFILE 25;
+-- output (10.8s, rc=0) --
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Mon Dec 21 00:11:12 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744599)
+
+RMAN> RESTORE DATAFILE 25;
+Starting restore at 21-DEC-26
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=59 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00025 to /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L0_01kepeqj_1_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L0_01kepeqj_1_1_1.bkp tag=LEVEL0_FULL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:07
+Finished restore at 21-DEC-26
+
+
+RMAN> RECOVER DATAFILE 25;
+Starting recover at 21-DEC-26
+using channel ORA_DISK_1
+channel ORA_DISK_1: starting incremental datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+destination for restore of datafile 00025: /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+channel ORA_DISK_1: reading from backup piece /backups/primary/FREE_L1DIFF_0fg9rglg_15_1_1.bkp
+channel ORA_DISK_1: piece handle=/backups/primary/FREE_L1DIFF_0fg9rglg_15_1_1.bkp tag=LEVEL1_DIFFERENTIAL
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+
+starting media recovery
+
+archived log for thread 1 with sequence 183 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_21/o1_mf_1_183_oljvblhb_.arc
+archived log for thread 1 with sequence 184 is already on disk as file /opt/oracle/fra/FREE/archivelog/2026_12_21/o1_mf_1_184_oljvl2j2_.arc
+recovery status time_needed 2026-12-21 00:05:04
+archived log file name=/opt/oracle/fra/FREE/archivelog/2026_12_21/o1_mf_1_183_oljvblhb_.arc thread=1 sequence=183
+media recovery complete, elapsed time: 00:00:01
+Finished recover at 21-DEC-26
+
+
+RMAN> exit
+
+
+Recovery Manager complete.

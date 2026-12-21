@@ -27,20 +27,6 @@ PRIMARY_PATH = os.environ["BACKUP_PRIMARY_PATH"]
 SECONDARY_PATH = os.environ["BACKUP_SECONDARY_PATH"]
 MANIFEST_PATH = os.path.join(SECONDARY_PATH, "manifest.json")
 
-# Oracle's own controlfile-autobackup mechanism writes to the FRA's
-# default location whenever a session runs without the persisted
-# `CONFIGURE CONTROLFILE AUTOBACKUP FORMAT ... TO <PRIMARY_PATH>/...`
-# in effect — confirmed for real: a single autobackup from 2026-12-12
-# 17:41 (before that CONFIGURE was first issued) sat here, fully
-# cataloged, genuinely needed, and silently never synced to secondary
-# because this script only ever scanned PRIMARY_PATH. Scanning this
-# directory too, every run, means that gap can't recur even if a future
-# session ever runs without the configured format for any reason. See
-# docs/runbooks/12-uncataloged-pieces-investigation.md.
-FRA_AUTOBACKUP_PATH = os.environ.get(
-    "ORACLE_FRA_AUTOBACKUP_PATH", "/opt/oracle/fast_recovery_area/FREE/autobackup"
-)
-
 CHUNK_SIZE = 4 * 1024 * 1024
 
 
@@ -52,29 +38,13 @@ def docker_exec(*args: str) -> str:
     return result.stdout
 
 
-def list_remote_pieces() -> dict[str, str]:
-    """Returns {basename: absolute remote path}, merging PRIMARY_PATH
-    (the normal, expected location) with the FRA autobackup tree (a
-    fallback location Oracle can write to directly — see
-    FRA_AUTOBACKUP_PATH's own comment). PRIMARY_PATH wins on a name
-    collision, since it's the path this project's own RMAN configuration
-    deliberately targets."""
-    pieces: dict[str, str] = {}
-    out = docker_exec("bash", "-c", f"find {FRA_AUTOBACKUP_PATH} -type f 2>/dev/null || true")
-    for line in out.splitlines():
-        path = line.strip()
-        if path:
-            pieces[os.path.basename(path)] = path
+def list_remote_pieces() -> list[str]:
     out = docker_exec("bash", "-c", f"ls -1 {PRIMARY_PATH} 2>/dev/null || true")
-    for line in out.splitlines():
-        name = line.strip()
-        if name:
-            pieces[name] = f"{PRIMARY_PATH}/{name}"
-    return pieces
+    return [line.strip() for line in out.splitlines() if line.strip()]
 
 
-def remote_sha256(remote_path: str) -> str:
-    out = docker_exec("sha256sum", remote_path)
+def remote_sha256(filename: str) -> str:
+    out = docker_exec("sha256sum", f"{PRIMARY_PATH}/{filename}")
     return out.split()[0]
 
 
@@ -111,22 +81,35 @@ def main() -> int:
     }
     to_sync = [f for f in remote_files if f not in already_synced]
 
-    print(f"[sync] {len(remote_files)} piece(s) on primary (incl. FRA autobackup fallback), "
+    print(f"[sync] {len(remote_files)} piece(s) on primary, "
           f"{len(already_synced)} already synced+verified, "
           f"{len(to_sync)} to copy.")
 
     synced_ok = 0
     failed = []
     for name in to_sync:
-        remote_path = remote_files[name]
         local_path = os.path.join(SECONDARY_PATH, name)
-        print(f"[sync] copying {name} (from {remote_path})...")
-        subprocess.run(
-            ["docker", "cp", f"{CONTAINER}:{remote_path}", local_path],
-            check=True,
-        )
-        remote_hash = remote_sha256(remote_path)
-        local_hash = local_sha256(local_path)
+        print(f"[sync] copying {name}...")
+        try:
+            # A copy left half-done (e.g. the primary died during a sync) is
+            # read-only and unverified: replace it instead of failing on it.
+            if os.path.exists(local_path):
+                os.chmod(local_path, 0o644)
+                os.remove(local_path)
+                print(f"[sync] {name}: replacing an unverified earlier copy")
+            subprocess.run(
+                ["docker", "cp", f"{CONTAINER}:{PRIMARY_PATH}/{name}", local_path],
+                check=True,
+            )
+            # Read-only for everyone: the recovery server (oracle uid 54321) can
+            # read the copy, nobody can modify it in place by accident.
+            os.chmod(local_path, 0o444)
+            remote_hash = remote_sha256(name)
+            local_hash = local_sha256(local_path)
+        except (OSError, subprocess.CalledProcessError) as err:
+            failed.append(name)
+            print(f"[sync] {name}: COPY FAILED ({err})", file=sys.stderr)
+            continue
         verified = remote_hash == local_hash
         manifest[name] = {
             "sha256": local_hash,

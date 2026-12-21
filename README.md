@@ -1,155 +1,435 @@
-# OracleResilience
+<div align="center">
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-![Oracle](https://img.shields.io/badge/Oracle-23ai%20Free-F80000.svg)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
-![Node](https://img.shields.io/badge/Node-20%2B-339933.svg)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg)
+<img src="docs/assets/readme/banner.svg" alt="OracleResilience: automated RMAN backup and measured recovery for an insurance company" width="100%"/>
 
-**Design and Automation of an Oracle Database Backup and Recovery Solution Using RMAN**
+<br/>
 
-These badges describe the tech stack only — there is no CI pipeline yet,
-so no "build passing" or "tests passing" badge is shown here. Real test
-results are in `docs/requirements/traceability-matrix.md` and the
-runbooks under `docs/runbooks/`, not implied by a badge.
+![Oracle](https://img.shields.io/badge/Oracle_Database-23ai_Free-C74634?style=for-the-badge&logo=oracle&logoColor=white)
+![RMAN](https://img.shields.io/badge/RMAN-Level_0_%2F_1_%2B_PITR-1E3A5F?style=for-the-badge)
+![Docker](https://img.shields.io/badge/Docker-one_command-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![WhatsApp](https://img.shields.io/badge/On--call-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
-Master 1 — Information Systems and Artificial Intelligence (SIIA), Université Sultan Moulay Slimane. Oracle Database Administration course, Project 02 of 22.
+![RPO](https://img.shields.io/badge/RPO_target-%E2%89%A4_5_min-0369A1)
+![RTO](https://img.shields.io/badge/RTO_target-%E2%89%A4_15_min-047857)
+![Worst RTO](https://img.shields.io/badge/worst_measured_RTO-130.1_s-047857)
+![Tests](https://img.shields.io/badge/tests-15%2F15_passing-6D3FD6)
+![Data](https://img.shields.io/badge/dataset-1.2_M_payments-B45309)
 
-New here? → **[QUICKSTART.md](QUICKSTART.md)**. Changes over time → **[CHANGELOG.md](CHANGELOG.md)**. Something broke → **[docs/troubleshooting.md](docs/troubleshooting.md)**.
+**[The story](#-the-story)** ·
+**[Results](#-results-measured-not-estimated)** ·
+**[Architecture](#%EF%B8%8F-architecture)** ·
+**[Atlas platform](#-atlas-assurance-a-company-that-heals-itself)** ·
+**[Quick start](#-quick-start)** ·
+**[DR Lab](#-the-dr-lab-we-break-it-on-purpose)** ·
+**[Security](#-security-by-design)** ·
+**[Docs](#-documentation-map)**
 
-> Status: core backup-and-recovery engine, the FastAPI/Next.js monitoring dashboard, and a full reproducibility/developer-tooling layer are all implemented, tested, and proven against the real `oracle-free` instance — see `docs/requirements/traceability-matrix.md` for the authoritative, per-requirement status. **Done and evidenced:** insurance schema live with a real synthetic dataset; ARCHIVELOG + FRA configured; RMAN Level 0, Level 1 differential, Level 1 cumulative, and archivelog-only backups each executed for real as genuinely distinct operations (`docs/runbooks/08-rman-dr-final-validation.md`); Bash/Python automation (preflight, locking, retry, SHA-256-verified secondary copy + independent re-verification, job history, real webhook notifications); a real RPO gap found and fixed (the archivelog job now forces a redo log switch before every run), with a real measured methodology (`docs/runbooks/14-rpo-measurement-methodology.md`); all three mandatory DR Lab scenarios executed for real with both RMAN execution time and total service recovery time measured (`docs/runbooks/05-disaster-recovery-lab.md`, `08-rman-dr-final-validation.md`); the dashboard (Overview/Backups/Storage/DR Lab) built, redesigned, security-audited, and verified end-to-end; a `make doctor`/`setup`/`start`/`stop`/`status`/`test`/`backup-check`/`credentials` developer interface, tested end-to-end on this project's own resource-constrained development machine; a second, isolated Mode B (standalone, from-scratch Oracle install) for anyone without an existing `oracle-free` container (`docs/architecture/mode-b-standalone.md`); a real RMAN retention cycle confirmed firing (2.17 GB of genuinely obsolete pieces correctly identified, nothing deleted without explicit approval); multiple security audits (`docs/runbooks/09-security-audit.md`, `16-security-portability-audit-2026-12-20.md`). **Known, honestly-documented limitations:** Cron is written and extensively validated by direct invocation, but not yet verified as an actually-firing unattended schedule — blocked by two machine-side macOS issues (Full Disk Access + a hanging crontab-write), not an application bug (`docs/runbooks/07-cron-validation.md`); a full authenticated browser walkthrough of the dashboard has not been re-run since 2026-12-15 (reading the login credential to drive a fresh one was refused by this session's own permission policy — see `docs/runbooks/17-feature-verification-2026-12-20.md`); the written technical report and defense slides have not yet been started, per the user's explicit instruction to complete validation first.
+</div>
 
-## What this is
+---
 
-A fictional insurance company (policies, claims, payments) needs a fully automated, verified Oracle backup and recovery strategy with measurable Recovery Point/Time Objectives. This project designs, automates, secures, and validates that solution end-to-end:
+> **OracleResilience** is an end-to-end Oracle backup and recovery platform built with **RMAN**. One command builds a production database with 1.2 million real-shaped insurance payments. Backups run on their own and are verified, copied and fingerprinted. Then we **break the database on purpose**: a dead disk, a human error, the loss of the whole server. Each time it comes back, and a stopwatch records how long it took and how much data was lost.
+>
+> On top of it runs **Atlas Assurance**, a fictional insurer with a real customer website. A watchdog repairs safe failures **by itself** in seconds. Before any repair that rewinds time, it **asks the on-call manager on WhatsApp**.
 
-```
-Oracle Database (ARCHIVELOG) → RMAN backup engine → primary backup storage
-  → separate backup copy → recovery environment → verification & reporting
-```
+<br/>
 
-RMAN is the actual backup/recovery engine throughout — not Data Pump, not Docker volume snapshots. All recovery claims in this repo are backed by executed, evidenced tests under `evidence/`, never a plan or a mock.
+## 📖 The story
 
-## Prerequisites
+<table>
+<tr>
+<td width="55%">
 
-- Docker Desktop (tested on Apple Silicon macOS; Docker VM needs ~3+ GiB free)
-- Python 3.11+
-- Node.js 20+
-- Git
-- No local Oracle client tools required — RMAN/SQLcl run inside the containers
+**31 January 2017.** A tired engineer at GitLab deletes data on the **wrong server**: production. The company had **five** backup and replication methods. On the day it needed them, **none of them worked**, because nobody had ever tested a restore. About **six hours** of customer data were lost, live, in front of the world.
 
-See `docs/architecture/environment.md` for the exact hardware/software envelope this was built and tested against, including known resource constraints (limited RAM/disk) and how the design works around them.
+Our client, an insurance company, had **the same blind spot**:
 
-## Repository layout
+- ❌ `NOARCHIVELOG` mode: only a cold copy was possible
+- ❌ **0** automated backups
+- ❌ **0** restores ever tested
 
-See `CLAUDE.md` for the full map and the rules governing this repository (security, safety, non-negotiables). Short version:
+**Our mission:** turn "we have backups" into a **promise written in minutes**, and then prove it.
 
-- `database/` — insurance schema DDL, tablespaces, users
-- `rman/` — RMAN command files only (backup/validation/recovery/config)
-- `scripts/` + `scheduler/` — Bash/Python orchestration and Cron wiring around RMAN; `scripts/setup/` specifically holds the `make doctor/setup/start/stop/...` developer-interface scripts
-- `backend/` + `frontend/` — FastAPI + Next.js dashboard (built after the core engine was proven, now implemented and E2E-tested — `docs/runbooks/06-dashboard.md`, `10-final-e2e-testing.md`)
-- `Makefile` — the developer command interface (`make help` lists everything)
-- `evidence/` — logs, metrics, screenshots backing every result claimed in the report
-- `docs/` — requirements traceability, architecture, benchmark of reference projects, ADRs, runbooks, troubleshooting, operations (local-state inventory)
+</td>
+<td width="45%">
 
-## Quick start
+| | The client asked | **We delivered** |
+|---|:---:|:---:|
+| **RPO**, data we may lose | 15 min | **≤ 5 min** |
+| **RTO**, time we may be down | 60 min | **≤ 15 min** |
+| Recovery window | – | **7 days** |
+| Restore tested | never | **every scenario, timed** |
 
-Two deployment modes:
+</td>
+</tr>
+</table>
 
-- **Mode A** (default): reuse an existing `oracle-free` container (see
-  ADR-0003) — how this project has actually been developed and
-  validated.
-- **Mode B**: a complete, isolated, from-scratch Oracle instance for
-  anyone who doesn't already have `oracle-free` — see
-  `docs/architecture/mode-b-standalone.md`.
+<details>
+<summary><b>💡 How Oracle brings data back, in one picture (click to open)</b></summary>
 
-### Fresh-machine setup (Mode A)
+<br/>
 
-```bash
-git clone https://github.com/anabkl/OracleResilience.git
-cd OracleResilience
-make doctor   # checks Docker/Python/Node/disk/memory/ports — read its output
-make setup    # idempotent: generates .env, creates accounts, applies schema,
-              # configures RMAN, seeds synthetic data, installs dependencies
-```
+Think of the database as the company's **notebook**.
 
-See `QUICKSTART.md` for the full walkthrough, including what each setup
-step actually does and why. Requires: Docker Desktop (with an
-already-running `oracle-free` container — `make setup` does not create
-one; use `scripts/setup/setup_standalone.sh` for Mode B if you don't
-have one), Python 3.10+, Node.js 20+, Git. No local Oracle Client/SQLcl
-install needed on the host — `python-oracledb` runs in thin mode, and
-RMAN/SQLcl invocations happen inside the container via `docker exec`.
-
-### Starting everything (day-to-day)
-
-```bash
-make start     # backend (:8001) + frontend (:3000) dev processes
-make status    # what's currently running
-make test      # real health checks + secondary-copy integrity + typecheck
-make stop      # backend + frontend only — oracle-free is never touched
-```
-
-`make start`/`make stop` never start, stop, or recreate `oracle-free` or
-`db-recovery` — only the app's own two dev processes. See
-`make help` for the full command list.
-
-### URLs
-
-| What | URL |
+| Oracle concept | Notebook analogy |
 |---|---|
-| Dashboard | http://localhost:3000 |
-| Backend API | http://127.0.0.1:8001 |
-| Backend API docs (Swagger) | http://127.0.0.1:8001/docs |
-| Backend health check (unauthenticated) | http://127.0.0.1:8001/api/health |
+| **Backup** (RMAN Level 0 / Level 1) | a photocopy of the notebook |
+| **Redo log** | a diary: every change, line by line |
+| **ARCHIVELOG** | Oracle keeps every full page of the diary |
+| **Restore** | put the photocopy back |
+| **Recover** | replay the diary on top, up to the moment we choose (an **SCN**) |
+| **RMAN** | the tool that makes, checks, lists, restores and recovers |
 
-### Credentials
+**Why not just copy the files?** While Oracle runs, it keeps writing blocks. A file copy can catch a block that is half old and half new, called a *fractured block*. RMAN reads every block through Oracle, checks its checksum, and records every backup in the control file.
 
-Dashboard login uses `API_AUTH_USERNAME`/`API_AUTH_PASSWORD` from `.env` — never hardcoded, never printed by Claude Code. `make credentials` reports which credentials are set, and their length, without ever printing a value. To view or reset the actual value yourself, in your own terminal (never ask an AI assistant to run `show`/`reset` for you):
+</details>
 
-```bash
-make credentials                                # which credentials are set (values never shown)
-scripts/dashboard/manage_credentials.sh show     # print current username/password
-scripts/dashboard/manage_credentials.sh reset    # generate + store a fresh password
+<br/>
+
+## 📊 Results: measured, not estimated
+
+Three real incidents were injected on a Windows 10 laptop (WSL 2 + Docker) with the full dataset loaded. Every number comes from `evidence/` and is regenerated by `scripts/report/build_kpis.py`.
+
+| Scenario | What we broke | Recovery | ⏱ Detect (MTTD) | ⏱ Recover (RTO) | 💾 Data lost (RPO) | Verdict |
+|:---:|---|---|:---:|:---:|:---:|:---:|
+| **B** | a datafile deleted while customers are paying | `RESTORE` + `RECOVER DATAFILE`, the database stays open | **0.7 s** | **7.8 s** | **0 s · 0 transactions** | ✅ PASS |
+| **C** | **16,247** claim payments deleted **and committed** | PDB point-in-time recovery to the SCN just before the error | **3.4 s** | **36.4 s** | 6.1 s · 3 transactions, listed for re-entry | ✅ PASS |
+| **A** | the whole production server destroyed | rebuild on a **separate recovery server** from the separate copy only | **0.9 s** | **130.1 s** | 73.8 s · 36 transactions, listed | ✅ PASS |
+
+<div align="center">
+
+| 🎯 Worst RTO | 🎯 Worst RPO | 🧪 Automated tests | 💽 Data lost on a disk failure |
+|:---:|:---:|:---:|:---:|
+| **130.1 s** / 900 s target | **73.8 s** / 300 s target | **15 / 15** | **0** |
+
+</div>
+
+> [!NOTE]
+> **Why is A not zero?** The newest redo pages were still on the destroyed server. By design, our formula caps that window at **4 min 20 s**: archived redo every 4 minutes (`ARCHIVE_LAG_TARGET = 240 s`) plus about 20 seconds for the copy. RPO = 0 across sites needs **Oracle Data Guard** (Enterprise Edition), which is our first production enhancement.
+
+<p align="center">
+  <img src="docs/figures/rto_by_scenario.png" width="49%" alt="Recovery time by scenario"/>
+  <img src="docs/figures/rpo_by_scenario.png" width="49%" alt="Data lost by scenario"/>
+</p>
+
+<br/>
+
+## 🏗️ Architecture
+
+The mandatory chain is **Oracle (ARCHIVELOG) → RMAN engine → primary backup storage → separate backup copy → recovery environment → verification and reporting**, plus a live business platform on top.
+
+```mermaid
+flowchart LR
+    subgraph BIZ["🏢 Atlas Assurance (live business)"]
+        P["🌐 Customer portal<br/>:8080"]
+        C["👥 Simulated customers<br/>~40 tx/min"]
+    end
+    subgraph PROD["🟥 Production · db-primary"]
+        DB[("Oracle 23ai Free<br/>CDB FREE · PDB FREEPDB1<br/>ARCHIVELOG · FRA 8 GB")]
+    end
+    subgraph SAFE["🛡️ Backup chain"]
+        R["⚙️ RMAN engine<br/>SYSBACKUP only"]
+        PB[("Primary backups<br/>L0 · L1 · archived redo")]
+        SC[("Separate copy<br/>SHA-256 · read-only")]
+        RS[("🟩 db-recovery<br/>on-demand server")]
+    end
+    subgraph OPS["👁️ Operations"]
+        W["🐕 Watchdog<br/>every 2 s"]
+        OC["📊 Operations Center<br/>:8001"]
+        WA["📱 WhatsApp on-call"]
+    end
+    C --> P --> DB
+    DB --> R --> PB --> SC --> RS
+    W -.checks.-> DB
+    W --> OC
+    W --> WA
+    WA -.OK.-> W
+    W -.repairs with.-> R
 ```
 
-### Shutting down
+| Component | Role | Technology |
+|---|---|---|
+| `db-primary` | Production database with the insurance schema (clients, policies, claims, payments) | Oracle Database Free 23ai, `gvenzl/oracle-free` **pinned by digest** |
+| RMAN engine | backup, validation, restore and recovery | `rman/*.rman`, run as `C##BACKUP_OPERATOR` (**SYSBACKUP, never SYSDBA**) |
+| Automation | lock → preflight → RMAN → crosscheck → copy + hash → history → alert | Bash + Python, cron (`scheduler/`) |
+| Separate copy | an independent copy used for disaster recovery | `backups/secondary`, pieces `0444`, SHA-256 manifest, re-audited daily |
+| `db-recovery` | the recovery server, started only for a disaster or a drill | same image, **read-only** mount of the separate copy |
+| Watchdog | detects datafile loss, mass deletes and outages | `scripts/watchdog/watchdog.py` |
+| Web | customer portal, Operations Center, monitoring dashboard | FastAPI + Next.js (static export, no Node needed to run) |
+| On-call | incident, recovery and report messages, plus approval by reply | webhook receiver + WhatsApp (OpenWA in the lab) |
 
-```bash
-make stop             # backend + frontend only
-make db-stop          # also stop oracle-free (non-destructive — data persists in its volume)
+<details>
+<summary><b>📐 More diagrams: deployment, backup pipeline, incident decision tree, weekly strategy</b></summary>
+
+<br/>
+
+| | |
+|:---:|:---:|
+| <img src="docs/figures/deployment_docker.png" alt="Docker deployment"/> | <img src="docs/figures/backup_job_flow.png" alt="Backup job pipeline"/> |
+| **Docker deployment** | **Backup job pipeline** |
+| <img src="docs/figures/recovery_decision.png" alt="Incident decision tree"/> | <img src="docs/figures/backup_strategy_week.png" alt="Weekly backup strategy"/> |
+| **Incident decision tree** | **A week of backups** |
+
+All diagrams are generated from code (`docs/diagrams/make_diagrams.py`).
+
+</details>
+
+<br/>
+
+## 🗓️ Backup strategy, sized by a formula
+
+| Layer | When | Job |
+|---|---|---|
+| **Level 0** (full) | Sunday 02:00 | the base of every restore |
+| **Level 1 cumulative** | every day 06:00 | a short restore path: Level 0 + one Level 1 |
+| **Level 1 differential** | every hour | small, fast incrementals |
+| **Archived redo** | **every 4 minutes** | **this layer sets the RPO** |
+
+```math
+\mathrm{RPO}_{\max} = \Delta + d = 4\ \text{min} + 20\ \text{s} < 5\ \text{min}
 ```
 
-### Recovery sandbox (the only container this project owns)
+`Δ` is the interval between archived-redo backups and `d` is the duration of one job (backup, copy and hash). `ARCHIVE_LAG_TARGET = 240` makes Oracle close a redo page at least every 4 minutes, even when the business is quiet. Retention is `RECOVERY WINDOW OF 7 DAYS`, with `DELETE OBSOLETE` after every job.
 
-```bash
-docker compose --profile recovery up -d db-recovery   # on-demand DR Lab sandbox only
-docker compose --profile recovery down                # tear down after a drill
+<br/>
+
+## 🏢 Atlas Assurance: a company that heals itself
+
+Scripts are not a company. So **we built the company**: a customer website on Oracle, customers who pay and file claims all the time, and a watchdog that guards the database the way an on-call DBA team would.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/readme/portal_home.jpg" alt="Atlas Assurance customer portal"/><br/><sub><b>Customer portal</b>: quotes, subscriptions, premium payments, claims, receipts and certificates. Every button is a real Oracle transaction.</sub></td>
+<td width="50%"><img src="docs/assets/readme/portal_outage.jpg" alt="Maintenance banner during an incident"/><br/><sub><b>During an incident</b>: customers see a calm banner, not an error page, and every write button is disabled.</sub></td>
+</tr>
+</table>
+
+### The rule: safe repairs are automatic, a repair that rewinds time waits for a human "yes"
+
+| Accident (typed for real in a terminal) | How the watchdog sees it | What happens | Measured |
+|---|---|---|---|
+| 💥 **Disk failure**: `rm` of a datafile | `CHECK DATAFILES` from a **fresh** SYSDBA session every 2 s | **Automatic**: file `OFFLINE` → RMAN `RESTORE` + `RECOVER DATAFILE` → `ONLINE` | detected < 1 s · repaired in **7 s** · **0 of 122** payments lost |
+| 🧑‍💻 **Human error**: `DELETE` 16,247 payments + `COMMIT` | row-count drop, then **Flashback Version Query** finds the one bad transaction (XID + commit SCN) | **Human decision**: WhatsApp alert → manager replies **OK** (or types `APPROVE` in the Operations Center) → PDB PITR to that SCN → verify → new Level 0 | RTO **16.4 s** · decision 5.6 s · 5 customer transactions listed for re-entry |
+| 🔌 **Outage** | 3 failed logins in a row | alert + manual runbook | – |
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Emp as Employee
+    participant DB as Oracle FREEPDB1
+    participant W as Watchdog
+    participant M as Manager (WhatsApp)
+    participant R as RMAN
+    Emp->>DB: DELETE FROM payments, then COMMIT
+    W->>DB: row count every 2 s
+    W->>DB: Flashback Version Query
+    DB-->>W: one transaction, XID 0300…, SCN 8474003
+    W->>M: 🔴 16,247 rows deleted. Reply OK to rewind to SCN 8474003
+    M-->>W: OK
+    W->>DB: ALTER PLUGGABLE DATABASE CLOSE
+    W->>R: RESTORE + RECOVER PLUGGABLE DATABASE UNTIL SCN 8474003
+    R-->>DB: OPEN RESETLOGS
+    W->>DB: verify rows are back
+    W->>M: 🟢 Service restored + report card + list of transactions to re-enter
 ```
 
-### Automated backups (Cron)
+<table>
+<tr>
+<td width="68%"><img src="docs/assets/readme/ops_decision.jpg" alt="Operations Center waiting for a human decision"/><br/><sub><b>Operations Center</b> (DBA team only): the exact bad transaction, its SCN and the proposed fix wait for approval, while the customer traffic and Oracle alert log stream live.</sub></td>
+<td width="32%"><img src="docs/assets/readme/whatsapp_oncall.jpg" alt="WhatsApp on-call messages"/><br/><sub><b>The manager's phone</b>: incident → recovery in progress → service restored, with a report card.</sub></td>
+</tr>
+</table>
 
-Written and extensively validated by direct script invocation, but **not yet verified as a live, firing, unattended schedule** on this development machine — see `docs/runbooks/07-cron-validation.md` for the two specific macOS-side blockers (Full Disk Access, a hanging crontab-write) and why they can't be fixed from a script. To install once those are resolved:
+<details>
+<summary><b>🖼️ More screenshots: automatic repair, service restored, quotes, claims, DR Lab console</b></summary>
+
+<br/>
+
+| | |
+|:---:|:---:|
+| <img src="docs/assets/readme/ops_auto_repair.jpg" alt="Automatic datafile repair"/> | <img src="docs/assets/readme/ops_restored.jpg" alt="Service restored after PITR"/> |
+| **Disk failure: automatic RMAN repair in progress** | **Mass delete: restored in 16.4 s after approval** |
+| <img src="docs/assets/readme/portal_quote.jpg" alt="Insurance quote"/> | <img src="docs/assets/readme/portal_claim.jpg" alt="Claim timeline"/> |
+| **A real quote: the price follows the risk factors** | **A claim and its timeline** |
+| <img src="docs/assets/readme/console_dr_lab.jpg" alt="DR Lab results in the console"/> | |
+| **Monitoring console: DR Lab results from evidence** | |
+
+</details>
+
+<br/>
+
+## 🚀 Quick start
+
+**You need:** Docker with Compose v2, Python 3.10+, Git and cron. Docker needs 6 GB of RAM (8 GB to run both databases) and about 15 GB of free disk. It works on Linux, macOS and Windows 10/11 with WSL 2. No Oracle client is needed: SQL\*Plus and RMAN run inside the containers.
 
 ```bash
-scripts/scheduler/install_crontab.sh            # idempotent — safe to re-run, never duplicates entries
-scripts/scheduler/install_crontab.sh --remove   # uninstall, leaves every other crontab entry untouched
+# 1. Build everything: database, ARCHIVELOG, accounts, 1.2 M payments, RMAN config, first Level 0
+git clone https://github.com/anabkl/OracleResilience.git && cd OracleResilience
+scripts/bootstrap.sh                      # ~10 min, idempotent: re-run at any time
+
+# 2. Start the company: alerts, watchdog, customer portal, customers, Operations Center
+scripts/platform.sh start                 # status | logs | stop
+#    customer portal    → http://localhost:8080        (demo password: atlas2026)
+#    Operations Center  → http://localhost:8001/incident/   (admin login from .env)
+
+# 3. Optional: link a WhatsApp on-call number (scan the QR code once)
+scripts/alerting/setup_whatsapp.sh <manager-number>
+
+# 4. Schedule the backups
+scripts/install_cron.sh                   # production schedule (--demo for a compressed one)
 ```
 
-See `docs/runbooks/` for every other procedure (schema setup, RMAN backup engine, automation engine, synthetic data generator, DR Lab, dashboard, final RMAN/DR validation, security audit, final E2E testing) — each runbook documents the real commands run and real output obtained, not a planned procedure.
+<details>
+<summary><b>🧰 Everyday commands</b></summary>
 
-## Known limitations
+```bash
+# backup jobs (the same pipeline cron runs)
+scripts/backup/run_backup_job.sh level0 | level1_differential | level1_cumulative | archivelog
+scripts/backup/verify_secondary.sh        # re-hash every piece of the separate copy
 
-- **Cron is not yet verified as a live, unattended schedule.** Blocked by two macOS-side issues on this development machine — Full Disk Access denying `cron` exec access under `~/Desktop`, and crontab-write operations hanging indefinitely — neither fixable from a script. Every backup job type has been extensively verified by direct invocation instead, which exercises the identical code path. See `docs/runbooks/07-cron-validation.md`.
-- **RPO is bounded by the last scheduled archivelog run, not zero.** Anything committed after that run and before a disaster that destroys the redo log media itself (not merely an instance crash) falls outside the ≤15-minute target. Documented in `docs/runbooks/08-rman-dr-final-validation.md` rather than implied away.
-- **RMAN retention pruning has been confirmed firing for real** (as of 2026-12-20, `make backup-check`): 25 pieces (2.17 GB) aged outside the 7-day recovery window and were correctly identified via `REPORT OBSOLETE`, cross-checked against the secondary manifest. Nothing has been deleted yet — per this project's own rule, an actual deletion requires an explicit, reviewed `--confirm-candidates` approval, never an automatic one.
-- **An exposed credential requires the user's own action.** A security audit found the real `oracle-free` SYS password had been committed to a doc in an earlier session and pushed to GitHub; it's been redacted from the current file, but rotating the password and deciding whether to rewrite Git history are deliberately left to the user — see `docs/runbooks/09-security-audit.md`.
-- The written technical report and defense presentation have not been started yet, by explicit instruction, until this validation pass is reviewed.
+# disaster recovery drills, measured
+scripts/dr/run_scenario.sh B | C | A | all
+docker compose up -d db-primary           # bring production back after scenario A
 
-## Academic context
+# live accidents on the Atlas platform (see docs/runbooks/09-atlas-platform.md)
+docker exec oracleresilience-db-primary rm -f /opt/oracle/oradata/FREE/FREEPDB1/tbs_insurance_data01.dbf
+scripts/watchdog/oops.sh                  # SQL*Plus as the app user, for the human-error drill
 
-This is one of 22 possible projects from the course's `Projects.pdf`. Four other local repositories were studied as technical references (not copied) — see `docs/benchmark/` for the comparison matrix, what each one does well, its gaps, and where this project makes an original contribution.
+# tests and KPIs
+tests/run_all_tests.sh
+.venv/bin/python3 scripts/report/build_kpis.py
+```
 
-## License
+</details>
 
-MIT — see `LICENSE`. Reference-repository attributions, where applicable, are recorded in `docs/benchmark/`.
+<br/>
+
+## 🧪 The DR Lab: we break it on purpose
+
+```mermaid
+flowchart LR
+    A["💸 Workload<br/>a payment every 2 s,<br/>each one in a ledger"] --> B["💥 Incident<br/>injected for real"]
+    B --> C["🔎 Detect<br/>MTTD"]
+    C --> D["🛠️ RMAN recover<br/>RTO"]
+    D --> E["✅ Verify<br/>counts + ledger → RPO"]
+```
+
+The ledger lives **outside** the database, so it tells us exactly which committed payments survived. RPO is counted from that ledger, not estimated.
+
+```text
+RPO measured = t(incident) − t(last commit we got back)
+RTO measured = t(service back) − t(detection)
+```
+
+**15 automated tests** (`tests/run_all_tests.sh`) run against the live environment and write a report to `evidence/tests/`:
+
+| Category | What is proven |
+|---|---|
+| ⚙️ Functional | ARCHIVELOG on · FRA configured · retention + autobackup · incremental job · `RESTORE DATABASE VALIDATE CHECK LOGICAL` |
+| 💣 Failure modes | wrong destination (retried, recorded, alerted) · database down (preflight refuses) · **bit rot** in the separate copy (SHA-256 audit catches it) · two jobs at once (the lock refuses) |
+| 🔐 Security | backup account cannot read business data · SYSBACKUP only · monitor is read-only · app owner has no DBA/ANY privilege · **no secret in Git** · copy is read-only |
+
+<br/>
+
+## 🔐 Security by design
+
+- **Least privilege everywhere.** RMAN runs as a **SYSBACKUP-only** account: it can back up and restore, but cannot read a single customer row (`ORA-00942`). The dashboard uses a read-only monitor account. The schema owner has no DBA role, no `ANY` privilege and a quota only on its own tablespaces.
+- **No secret in Git, no secret on a command line.** `.env` is generated with random passwords (mode `0600`, gitignored). Credentials reach SQL\*Plus and RMAN on **stdin**, so `ps` never shows them, and logs mask them. Test T14 checks this on every run.
+- **Backups you can trust.** Every piece is SHA-256 fingerprinted at copy time, made read-only and re-audited daily. The recovery server mounts the copy read-only.
+- **No dangerous API.** There is no SYSDBA in the frontend, no Docker socket in the web apps, and no generic SQL or shell endpoint. A destructive recovery needs a human "yes", by WhatsApp from the authorised number only, or typed in the Operations Center.
+- **Lawful data.** The data is built from a **public insurance dataset** (1,338 real profiles: age, BMI, smoking, real medical costs) and scaled ×37 with the risk factors kept. There is no personal data (Moroccan law 09-08).
+
+Threats, controls and residual risks: [`docs/architecture/risk-assessment.md`](docs/architecture/risk-assessment.md).
+
+<br/>
+
+## 🧠 What we learned (the hard way)
+
+| Problem we hit | Fix |
+|---|---|
+| The first schedule's worst case was **above its own RPO target** | wrote the formula `RPOmax = Δ + d`, archived redo every 4 min, `ARCHIVE_LAG_TARGET 240` |
+| A newer Oracle Free build crashed with `RMAN-00600 [8534]` on `DELETE EXPIRED` | tested both builds, **pinned the image by digest** |
+| `ORA-01196` after a PITR: a later full restore stopped at the PITR point (new incarnation) | a **new Level 0 right after every PITR**, automatically |
+| The watchdog did not see a deleted datafile | its old session still held the file open: **each check now uses a fresh session** |
+| Archived redo was not closing often enough to meet the RPO | archivelog jobs **force a log switch** first |
+| Crosscheck could race a running backup | one shared **pipeline lock** for every catalog-touching job |
+
+<br/>
+
+## 🛣️ Roadmap: five enhancements for production
+
+| # | Enhancement | What it gains |
+|:---:|---|---|
+| 1 | 📞 **Phone-call escalation** (PagerDuty / Twilio voice) when nobody answers within 2 min | no incident missed at 3 a.m. |
+| 2 | 🔁 **Data Guard** standby in another site, with Fast-Start Failover | site loss: RPO ≈ 0, RTO < 1 min |
+| 3 | ⏪ **Flashback Table / Database** | undo a wrong DELETE in seconds and keep the work done after it |
+| 4 | ☁️ **Immutable off-site copy** (object lock, encrypted RMAN backups) | backups that ransomware cannot delete |
+| 5 | ✅ **Official on-call channels** (Meta WhatsApp Cloud API, Slack/Teams, rotations) | supported and audited. OpenWA is for the lab only |
+
+<br/>
+
+## 📚 Documentation map
+
+| | |
+|---|---|
+| 📘 **Technical report** (43 pages, LaTeX) | [`deliverables/OracleResilience_Technical_Report.pdf`](deliverables/OracleResilience_Technical_Report.pdf) · sources in [`deliverables/report/`](deliverables/report) |
+| 🧭 Requirements traceability | [`docs/requirements/traceability-matrix.md`](docs/requirements/traceability-matrix.md) |
+| 🏛️ Architecture, targets, risks | [`docs/architecture/`](docs/architecture) |
+| 📜 Decisions (ADRs) | [`docs/decisions/`](docs/decisions): self-contained Docker ([0004](docs/decisions/0004-self-contained-docker-primary.md)) · auto-repair vs human approval ([0006](docs/decisions/0006-watchdog-auto-repair-vs-human-approval.md)) |
+| 🛠️ Runbooks | [`docs/runbooks/`](docs/runbooks): backup engine, DR Lab, RPO methodology, Atlas platform, security audits |
+| 🧾 Evidence | [`evidence/`](evidence): job history, DR results, test reports, KPI report |
+
+<details>
+<summary><b>🗂️ Repository layout</b></summary>
+
+```text
+docker-compose.yml     db-primary + db-recovery (profile "recovery") + OpenWA (profile "whatsapp")
+scripts/bootstrap.sh   one-command environment build
+rman/                  pure RMAN command files: config, backup, validation, recovery
+scripts/backup/        job pipeline, secondary copy sync + SHA-256 audit, retention, notifications
+scripts/dr/            automated DR Lab (MTTD / RTO / RPO)
+scripts/watchdog/      self-healing watchdog + human-approved PITR
+scripts/alerting/      webhook receiver, WhatsApp bot, report cards
+scripts/workload/      business workload + RPO ledger
+scripts/report/        KPI tables and charts
+scripts/setup/         doctor, setup, credentials, standalone mode
+atlas/                 Atlas Assurance customer portal + simulated customers
+backend/ frontend/     monitoring dashboard + Operations Center (FastAPI + Next.js)
+scheduler/             cron schedules (production, demo)
+tests/                 functional, failure-mode and security tests
+database/              schema DDL, tablespaces, users
+docs/                  architecture, ADRs, runbooks, traceability, figures
+evidence/              logs, metrics, test reports, alerts: real execution only
+deliverables/          technical report
+```
+
+</details>
+
+<br/>
+
+## 👥 Team
+
+<table>
+<tr>
+<td align="center" width="50%"><b>Anas Lahraoui</b><br/><sub>First MVP (12–15 Dec 2026): schema, RMAN engine, backup pipeline, first manual recovery scenarios, monitoring dashboard, storage hardening</sub></td>
+<td align="center" width="50%"><b>Khalid Morjan</b><br/><sub>Final version (18–20 Dec 2026): self-contained Docker stack, automated DR Lab with measured MTTD/RTO/RPO, tests, realistic dataset, on-call alerting, Atlas platform, report and defense</sub></td>
+</tr>
+</table>
+
+<div align="center">
+
+**Master S2IA**, Systèmes d'Information et Intelligence Artificielle · Département de Mathématiques et Informatique<br/>
+Faculté Polydisciplinaire de Khouribga · Université Sultan Moulay Slimane<br/>
+Oracle Database Administration, supervised by **Pr. Youness KHOURDIFI** · 2026–2027
+
+<sub>AI assistants were used during development, as the course guidelines allow (§8). Every script was run, tested and is explained in the report.<br/>
+Oracle Database Free is used under its free-use licence. Atlas Assurance is a fictional company built for an academic project.</sub>
+
+<br/>
+
+**Recovery is now proven, timed and repeatable. Not a hope: a number.**
+
+</div>

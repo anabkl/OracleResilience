@@ -46,6 +46,8 @@ def main() -> None:
         "sync_status": args.sync_status,
         "overall_status": args.overall_status,
         "backup_bytes_added": args.backup_bytes_added,
+        # scheduled (cron) | manual | drill (DR Lab) | fault_test (tests/)
+        "context": os.environ.get("OR_JOB_CONTEXT", "manual"),
     }
 
     os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)

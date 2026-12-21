@@ -31,14 +31,23 @@ log_info "Applying schema to PDB '${PDB}' in container '${CONTAINER}'..."
 
 run_as_sysdba() {
   local script_file="$1"; shift
-  log_info "  [sysdba] ${script_file} $*"
-  docker exec -i "${CONTAINER}" sqlplus -s / as sysdba "@/dev/stdin" "$@" < "${ORACLERESILIENCE_ROOT}/database/${script_file}"
+  log_info "  [sysdba] ${script_file}"   # arguments not logged: one of them is a password
+  # SET VERIFY OFF stops SQL*Plus from echoing the substituted values (password).
+  { echo "SET VERIFY OFF"; cat "${ORACLERESILIENCE_ROOT}/database/${script_file}"; } \
+    | docker exec -i "${CONTAINER}" sqlplus -s / as sysdba "@/dev/stdin" "$@"
 }
 
 run_as_app_user() {
   local script_file="$1"
   log_info "  [${APP_USER}] ${script_file}"
-  docker exec -i "${CONTAINER}" sqlplus -s "${APP_USER}/${APP_PASSWORD}@//localhost:1521/${PDB}" "@/dev/stdin" < "${ORACLERESILIENCE_ROOT}/database/${script_file}"
+  # Credentials are sent on stdin (CONNECT inside the session), never on the
+  # sqlplus command line, so they cannot be read from `ps` inside the container.
+  # ddl_lock_timeout: wait up to 60 s for a busy table instead of failing at
+  # once with ORA-00054 (seen once on a laptop while creating IX_PAYMENTS_DATE).
+  { printf 'CONNECT %s/"%s"@//localhost:1521/%s\n' "${APP_USER}" "${APP_PASSWORD}" "${PDB}"
+    echo "ALTER SESSION SET ddl_lock_timeout = 60;"
+    cat "${ORACLERESILIENCE_ROOT}/database/${script_file}"; } \
+    | docker exec -i "${CONTAINER}" sqlplus -s /nolog
 }
 
 # 0. App schema owner (sysdba, inside the PDB) — created explicitly since

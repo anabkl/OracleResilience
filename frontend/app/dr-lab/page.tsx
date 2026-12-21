@@ -95,7 +95,7 @@ export default function DrLabPage() {
         <h1 className="text-xl font-semibold text-text">DR Lab — executed results</h1>
         <p className="mt-1 text-sm text-muted">
           Executed against {data.target}. Never re-triggered from this dashboard — a real disaster
-          recovery scenario requires stopping oracle-free and standing up the isolated recovery
+          recovery scenario requires standing up the isolated recovery
           sandbox, done deliberately and supervised, not by a button click.
         </p>
       </div>

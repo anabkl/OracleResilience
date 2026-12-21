@@ -1,0 +1,54 @@
+{
+  "incident": "accidental mass DELETE + COMMIT (human error)",
+  "recovery": "RMAN PDB PITR (SET UNTIL SCN)",
+  "good_scn": 2333749,
+  "t_incident": "2026-12-18T03:00:08.594+00:00",
+  "t_detected": "2026-12-18T03:00:09.425+00:00",
+  "t_restored": "2026-12-18T03:00:17.830+00:00",
+  "mttd_seconds": 0.8,
+  "rto_seconds": 8.4,
+  "rman_seconds": 6.8,
+  "rpo": {
+    "acked_commits_before_incident": 8,
+    "last_recovered_seq": 5,
+    "lost_commits": 3,
+    "rpo_seconds": 6.2,
+    "first_lost_uid": "STREAM-C_pitr_human_error_20261218T025944Z-000006",
+    "note": "PITR rolls back to the chosen SCN; lost_commits = legitimate work between that SCN and the error",
+    "rewind_window_seconds": 5.5
+  },
+  "counts_before": {
+    "clients": 50000,
+    "policies": 103730,
+    "claims": 27892,
+    "payments": 1220000,
+    "settlements": 16247,
+    "audit": 1401622
+  },
+  "counts_after": {
+    "clients": 50000,
+    "policies": 103730,
+    "claims": 27892,
+    "payments": 1220000,
+    "settlements": 16247,
+    "audit": 1401622
+  },
+  "verified": true,
+  "run_id": "C_pitr_human_error_20261218T025944Z",
+  "scenario": "C_pitr_human_error",
+  "rto_target_seconds": 900,
+  "rpo_target_seconds": 300,
+  "rto_met": true,
+  "rpo_met": true,
+  "timeline": [
+    "2026-12-18T02:59:44.659+00:00  taking a fresh archivelog backup (baseline for the drill)",
+    "2026-12-18T03:00:03.089+00:00  last known good point: SCN 2333749; settlements=16247",
+    "2026-12-18T03:00:09.230+00:00  INCIDENT: operator ran DELETE FROM payments WHERE payment_type='CLAIM_SETTLEMENT' and COMMITTED",
+    "2026-12-18T03:00:09.425+00:00  DETECTED by integrity check: settlements 16247 -> 0",
+    "2026-12-18T03:00:11.075+00:00  PDB FREEPDB1 closed (CDB and other PDBs stay open)",
+    "2026-12-18T03:00:17.830+00:00  RMAN PDB point-in-time recovery to SCN 2333749: rc=0 in 6.8s; PDB open RESETLOGS",
+    "2026-12-18T03:00:18.293+00:00  post-PITR protection: new Level 0 backup of the new PDB incarnation",
+    "2026-12-18T03:01:11.046+00:00  post-PITR Level 0 backup exit code 0",
+    "2026-12-18T03:01:11.046+00:00  verification: settlements restored 16247/16247; ledger={'acked_commits_before_incident': 8, 'last_recovered_seq': 5, 'lost_commits': 3, 'rpo_seconds': 6.2, 'first_lost_uid': 'STREAM-C_pitr_human_error_20261218T025944Z-000006', 'note': 'PITR rolls back to the chosen SCN; lost_commits = legitimate work between that SCN and the error', 'rewind_window_seconds': 5.5}"
+  ]
+}

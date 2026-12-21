@@ -1,105 +1,125 @@
-# OracleResilience — Docker Compose environment.
+# OracleResilience — Docker Compose environment (self-contained).
 #
-# IMPORTANT (see docs/decisions/0003-*.md): this project does NOT run its own
-# primary Oracle container. It reuses the user's existing, separately
-# managed `oracle-free` container (their university coursework instance,
-# now repurposed to also host the OracleResilience schema) directly via
-# `docker exec` — that container is intentionally outside this Compose
-# file's scope and must never be defined, recreated, or removed here.
+# One `docker compose up -d db-primary` + `scripts/bootstrap.sh` builds the
+# whole production-like environment from nothing on any machine with Docker
+# (Linux, macOS, or Windows + WSL2). See docs/decisions/0004-*.md for why the
+# project moved from reusing an external container to owning its primary DB.
 #
-# This file owns two on-demand services, neither started by a bare
-# `docker compose up`:
-#
-#   - db-recovery  (profile "recovery")   — the DR Lab sandbox, used with
-#     oracle-free as the primary (Mode A). See scripts/setup/setup.sh.
-#   - db-standalone (profile "standalone") — a complete, from-scratch
-#     primary database for anyone who does NOT already have oracle-free
-#     (Mode B). See scripts/setup/setup_standalone.sh and
-#     docs/architecture/mode-b-standalone.md.
+# Storage layout (mirrors the mandated architecture, Projects.pdf §02):
+#   primary_oradata  -> datafiles, control files, online redo   (db-primary)
+#   primary_fra      -> Fast Recovery Area: archived redo logs  (db-primary)
+#   primary_backups  -> PRIMARY backup storage: RMAN backup sets (db-primary)
+#   ./backups/secondary (host folder) -> SEPARATE backup copy, SHA-256
+#                       verified, written by scripts/backup/sync_secondary.py
+#   db-recovery      -> isolated recovery environment, restores ONLY from
+#                       the separate copy (read-only mount)
 #
 # Usage:
-#   docker compose --profile recovery up -d db-recovery      # DR Lab only
-#   docker compose --profile recovery down                   # tear down after a drill
-#   docker compose --profile standalone up -d db-standalone   # Mode B primary
-#   docker compose --profile standalone down                  # tear down (see warning below)
+#   docker compose up -d db-primary                       # production-like DB
+#   docker compose --profile recovery up -d db-recovery   # DR Lab sandbox
+#   docker compose --profile recovery down                # tear down sandbox
 #
-# Safety notes:
-#   - oracle-free, db-recovery, and db-standalone should not run
-#     concurrently under the ~3.83 GiB Docker Desktop VM memory ceiling
-#     documented in docs/architecture/environment.md. Automation stops
-#     oracle-free before starting db-recovery and restarts it afterward
-#     (non-destructive, reversible, authorized per docs/decisions/0003-*.md
-#     §8); the same one-primary-at-a-time discipline applies to
-#     db-standalone — never run it alongside oracle-free on a
-#     resource-constrained machine.
-#   - `docker compose --profile standalone down` alone does NOT delete
-#     db-standalone's data volume (Compose only removes volumes with
-#     `-v`/`--volumes`, which this project's own tooling never passes).
-#     Removing db-standalone's volume is real, permanent data loss for
-#     whatever you built on it — do it deliberately, never automatically.
+# Security notes:
+#   - No secret is written in this file: every password comes from .env
+#     (generated with random values by scripts/bootstrap.sh, gitignored).
 #   - No Docker socket is mounted into any service.
+#   - Backups mounted read-only into db-recovery: the recovery environment can
+#     never alter or delete the copy it restores from.
+
+x-oracle-image: &oracle_image ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
 
 services:
-  db-recovery:
-    image: ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
-    container_name: oracleresilience-db-recovery
-    hostname: db-recovery
-    profiles: ["recovery"]
-    mem_limit: "2200m"
-    memswap_limit: "2200m"
+  db-primary:
+    image: *oracle_image
+    container_name: ${ORACLE_CONTAINER_NAME:-oracleresilience-db-primary}
+    hostname: db-primary
+    mem_limit: "${ORACLE_PRIMARY_MEM_LIMIT:-3g}"
     ports:
-      - "${ORACLE_RECOVERY_HOST_PORT:-1523}:1521"
+      - "${ORACLE_HOST_PORT:-1521}:1521"
     environment:
-      ORACLE_PASSWORD: ${ORACLE_RECOVERY_PASSWORD}
+      # Used by the image only at first boot to set SYS/SYSTEM. Day-to-day
+      # administration uses OS authentication (`/ as sysdba` inside the
+      # container) and RMAN uses the SYSBACKUP-only account.
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:?run scripts/bootstrap.sh or set ORACLE_SYS_PASSWORD in .env}
     volumes:
-      - db_recovery_data:/opt/oracle/oradata
-      # The host-side export of RMAN backups (see ADR-0003 §6) — read-only,
-      # this container only ever restores FROM backups, never writes to them.
-      - ./backups/secondary:/backups/secondary:ro
-      - ./rman:/rman:ro
-      - ./scripts:/scripts:ro
-      - ./config:/config:ro
+      - primary_oradata:/opt/oracle/oradata
+      - primary_fra:/opt/oracle/fra
+      - primary_backups:/backups/primary
     networks:
       - oracleresilience-net
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 180s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
 
-  db-standalone:
-    image: ${ORACLE_IMAGE:-gvenzl/oracle-free@sha256:7ed34d0ade89c91a553c9cbe9d42457c758fa29a762aaaa3137541ff30a2d1cb}
-    container_name: oracleresilience-db-standalone
-    hostname: db-standalone
-    profiles: ["standalone"]
-    mem_limit: "2200m"
-    memswap_limit: "2200m"
+  db-recovery:
+    image: *oracle_image
+    container_name: oracleresilience-db-recovery
+    hostname: db-recovery
+    profiles: ["recovery"]
+    mem_limit: "${ORACLE_RECOVERY_MEM_LIMIT:-3g}"
     ports:
-      - "${ORACLE_STANDALONE_HOST_PORT:-1525}:1521"
+      - "${ORACLE_RECOVERY_HOST_PORT:-1523}:1521"
     environment:
-      ORACLE_PASSWORD: ${ORACLE_STANDALONE_SYS_PASSWORD}
+      ORACLE_PASSWORD: ${ORACLE_RECOVERY_PASSWORD:?run scripts/bootstrap.sh or set ORACLE_RECOVERY_PASSWORD in .env}
     volumes:
-      - db_standalone_data:/opt/oracle/oradata
+      - db_recovery_data:/opt/oracle/oradata
+      - ./backups/secondary:/backups/secondary:ro
+      - ./rman:/rman:ro
     networks:
-      - oracleresilience-standalone-net
+      - oracleresilience-net
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 180s
+      retries: 30
+      start_period: 60s
+
+  # Optional (profile "whatsapp"): OpenWA, a self-hosted WhatsApp API gateway, so that incident and
+  # recovery messages reach the manager's phone (on-call alerting, like PagerDuty / Opsgenie).
+  # Unofficial WhatsApp client: use a dedicated number; production would call Meta's official Cloud API.
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:${OPENWA_VERSION:-latest}
+    container_name: oracleresilience-openwa
+    profiles: ["whatsapp"]
+    restart: unless-stopped
+    mem_limit: "${OPENWA_MEM_LIMIT:-1g}"
+    ports:
+      - "127.0.0.1:${OPENWA_HOST_PORT:-2785}:2785"
+    environment:
+      NODE_ENV: development
+      PORT: "2785"
+      HOME: /tmp
+      TZ: UTC
+      AUTO_START_SESSIONS: "true"
+      DATABASE_TYPE: sqlite
+      ENGINE_TYPE: ${OPENWA_ENGINE:-}
+      SESSION_DATA_PATH: /app/data/sessions
+      STORAGE_TYPE: local
+      STORAGE_LOCAL_PATH: /app/data/media
+      PUPPETEER_HEADLESS: "true"
+      PUPPETEER_ARGS: "--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-gpu"
+    volumes:
+      - openwa_data:/app/data
+    networks:
+      - oracleresilience-net
 
 volumes:
+  primary_oradata:
+    name: oracleresilience_primary_oradata
+  primary_fra:
+    name: oracleresilience_primary_fra
+  primary_backups:
+    name: oracleresilience_primary_backups
   db_recovery_data:
     name: oracleresilience_db_recovery_data
-  db_standalone_data:
-    name: oracleresilience_db_standalone_data
+  openwa_data:
+    name: oracleresilience_openwa_data
 
 networks:
   oracleresilience-net:
     name: oracleresilience-net
-    driver: bridge
-  oracleresilience-standalone-net:
-    name: oracleresilience-standalone-net
     driver: bridge

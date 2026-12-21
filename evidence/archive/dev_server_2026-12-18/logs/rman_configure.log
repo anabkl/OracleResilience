@@ -1,0 +1,91 @@
+2026-12-18T00:41:21.754Z [INFO] Acquired lock for job 'rman_00_configure_environment' (pid 7253).
+2026-12-18T00:41:21.784Z [INFO] Copying rman/config/00_configure_environment.rman (substituted: 7 /backups/primary) into oracleresilience-db-primary:/tmp/oracleresilience_00_configure_environment.rman...
+2026-12-18T00:41:21.820Z [INFO] Running RMAN (rman/config/00_configure_environment.rman) as C##BACKUP_OPERATOR AS SYSBACKUP...
+
+Recovery Manager: Release 23.26.3.0.0 - Production on Fri Dec 18 00:41:21 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+RMAN> connect target *
+
+connected to target database: FREE (DBID=1514744796)
+
+RMAN> @/tmp/oracleresilience_00_configure_environment.rman
+RMAN> # OracleResilience — one-time (idempotent) RMAN persistent configuration.
+2> # CDB-level: connect TARGET at the CDB root (service FREE) so these settings
+3> # apply to the whole container database, including every PDB.
+4> #
+5> # Pure RMAN syntax only — no CONNECT TARGET, no credentials. The caller
+6> # (scripts/backup/run_rman.sh) is responsible for connecting and must pass
+7> # these two positional values:
+8> #   7 = recovery window, in days (RECOVERY_WINDOW_DAYS)
+9> #   /backups/primary = primary backup path, in-container (BACKUP_PRIMARY_PATH)
+10> #
+11> # Invocation: scripts/backup/run_rman.sh rman/config/00_configure_environment.rman 7 /opt/oracle/oracleresilience_backups/primary
+12> # (the wrapper substitutes 7//backups/primary itself before running this file — see its
+13> # header comment for why; it does not rely on RMAN's own @file arg syntax)
+14> 
+15> CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+using target database control file instead of recovery catalog
+new RMAN configuration parameters:
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE CONTROLFILE AUTOBACKUP ON;
+new RMAN configuration parameters:
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/backups/primary/autobackup_%F.bkp';
+new RMAN configuration parameters:
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/backups/primary/autobackup_%F.bkp';
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE BACKUP OPTIMIZATION ON;
+new RMAN configuration parameters:
+CONFIGURE BACKUP OPTIMIZATION ON;
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+new RMAN configuration parameters:
+CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE DEVICE TYPE DISK PARALLELISM 1;
+new RMAN configuration parameters:
+CONFIGURE DEVICE TYPE DISK PARALLELISM 1 BACKUP TYPE TO BACKUPSET;
+new RMAN configuration parameters are successfully stored
+
+RMAN> CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+new RMAN configuration parameters:
+CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+new RMAN configuration parameters are successfully stored
+
+RMAN> 
+RMAN> SHOW ALL;
+RMAN configuration parameters for database with db_unique_name FREE are:
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+CONFIGURE BACKUP OPTIMIZATION ON;
+CONFIGURE DEFAULT DEVICE TYPE TO DISK;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/backups/primary/autobackup_%F.bkp';
+CONFIGURE DEVICE TYPE DISK PARALLELISM 1 BACKUP TYPE TO BACKUPSET;
+CONFIGURE DATAFILE BACKUP COPIES FOR DEVICE TYPE DISK TO 1; # default
+CONFIGURE ARCHIVELOG BACKUP COPIES FOR DEVICE TYPE DISK TO 1; # default
+CONFIGURE MAXSETSIZE TO UNLIMITED; # default
+CONFIGURE ENCRYPTION FOR DATABASE OFF; # default
+CONFIGURE ENCRYPTION ALGORITHM 'AES256'; # default
+CONFIGURE COMPRESSION ALGORITHM 'BASIC' AS OF RELEASE 'DEFAULT' OPTIMIZE FOR LOAD TRUE ; # default
+CONFIGURE RMAN OUTPUT TO KEEP FOR 7 DAYS; # default
+CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+CONFIGURE SNAPSHOT CONTROLFILE NAME TO '/opt/oracle/product/26ai/dbhomeFree/dbs/snapcf_FREE.f'; # default
+
+RMAN> **end-of-file**
+
+
+RMAN> exit
+
+
+Recovery Manager complete.
+2026-12-18T00:41:25.488Z [INFO] RMAN job 'rman_00_configure_environment' finished.

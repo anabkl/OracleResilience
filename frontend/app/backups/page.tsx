@@ -84,7 +84,7 @@ export default function BackupsPage() {
       <Panel title="Trigger a backup job">
         <p className="mb-4 text-sm text-muted">
           Runs <code className="font-mono text-dim">scripts/backup/run_backup_job.sh</code> for
-          real against oracle-free (preflight → RMAN → crosscheck → secondary sync → job history →
+          real against the production database (preflight → RMAN → crosscheck → secondary sync → job history →
           notification). Only these four fixed job types can ever be triggered — never arbitrary
           RMAN or shell input.
         </p>
